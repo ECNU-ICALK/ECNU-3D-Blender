@@ -1,0 +1,17 @@
+走进中北 · ECNU Zhongbei Campus
+Copyright (c) 2026 ECNU-ICALK/ECNU-3D-Blender contributors
+
+本项目按内容类型分别授权。
+
+1. 原创程序代码（包括 JavaScript、HTML/CSS、构建工具和 Blender Python 脚本）
+   采用 MIT 许可证。全文见 LICENSES/MIT.txt。
+2. 原创三维模型和渲染作品（包括网页中的模型资产、全景、渲染图和导览视频中的原创画面）
+   采用知识共享署名 4.0 国际许可协议，简称 CC BY 4.0。
+   全文见 LICENSES/CC-BY-4.0.txt 和 https://creativecommons.org/licenses/by/4.0/ 。
+3. 第三方地图、天空、软件、校方标识以及链接指向的外部实拍均按各自权利与适用条款使用。
+   具体来源、第三方署名与示例见 docs/CREDITS.md。
+
+Original code is licensed under the MIT License.
+Original 3D models and renders, including original video imagery, are licensed
+under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Third-party material remains subject to its own terms. See docs/CREDITS.md.

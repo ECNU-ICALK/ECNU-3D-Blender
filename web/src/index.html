@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+MIT License
+
+Copyright (c) 2026 ECNU-ICALK/ECNU-3D-Blender contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Original models and renders © 2026 ECNU-ICALK/ECNU-3D-Blender contributors, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/ECNU-ICALK/ECNU-3D-Blender
+Map © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
+Sky: Poly Haven, Kloofendal 38d Partly Cloudy (Pure Sky), CC0.
+-->
+  <head>
+    <meta charset="utf-8" />
+    <title>走进中北 · 校园全景与计算机学院导览</title>
+    <meta
+      name="viewport"
+      content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,viewport-fit=cover"
+    />
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <svg style="position:absolute;width:0;height:0">
+      <defs>
+        <symbol id="gate" viewBox="0 0 44 44">
+          <path
+            d="M3 37V10h4V6h4v31H8V11M11 17h22M11 12h22M33 37V6h4v4h4v27h-4V11M11 32c0-17 22-17 22 0M17 37h10M1.5 37h12m17 0h12M22 10V3h6l-1 2 1 2h-6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="world" aria-label="中北校区三维漫游，拖动环视，WASD 移动"></canvas>
+    <div id="loading">
+      <div>
+        <svg><use href="#gate" /></svg><b>走进中北</b>
+        <p id="status">正在展开中北校区全景…</p>
+        <i></i>
+      </div>
+    </div>
+    <canvas id="dissolve"></canvas>
+    <div id="hud">
+      <div id="shade"></div>
+      <div id="pins"></div>
+      <nav id="journey" class="glass">
+        <button data-phase="0"><i>01</i>校园全景</button><small>›</small>
+        <button data-phase="1"><i>02</i>步行入校</button><small>›</small>
+        <button data-phase="2"><i>03</i>计算机学院</button>
+      </nav>
+      <div id="arrived" hidden>
+        <button class="primary" id="visit">进入计算机学院 <span>→</span></button>
+        <div>室内按公开影像独立重建</div>
+      </div>
+      <header id="header">
+        <div id="brand">
+          <svg><use href="#gate" /></svg><b>走进中北</b><span>华东师范大学 · 普陀校区</span>
+        </div>
+        <div class="tools glass">
+          <button id="mapBtn" title="步行地图 M" data-icon="map"><span>地图</span></button>
+          <button id="refs" title="实拍依据" data-icon="album"><span>实拍依据</span></button>
+          <div class="sep"></div>
+          <button
+            id="labelsBtn"
+            title="显示或隐藏标记"
+            data-icon="pin"
+            class="symbol"
+            aria-label="显示或隐藏标记"
+          ></button
+          ><button
+            id="help"
+            title="操作说明和画质设置"
+            aria-label="帮助与设置"
+            data-icon="help"
+            class="symbol"
+          ></button>
+          <button id="hide" title="隐藏界面 H" aria-label="隐藏界面" data-icon="hide" class="symbol"></button>
+          <button id="full" title="全屏 F" aria-label="全屏" data-icon="full" class="symbol"></button>
+        </div>
+      </header>
+      <button id="pad" aria-label="步行摇杆"><i></i></button>
+      <div id="foot">
+        <div id="place">
+          <button id="room" class="glass chip" hidden data-icon="in">学院室内</button>
+          <div class="kicker">
+            <i class="dot"></i><span id="mode">自由行走</span><span>·</span><span id="distance"></span>
+          </div>
+          <h1 id="heading">中山北路正门</h1>
+          <button id="direction" title="转向前进方向"></button>
+        </div>
+        <div id="bar">
+          <div id="hint">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动　拖动环视　<kbd>Shift</kbd> 加速
+          </div>
+          <div id="dock" class="glass">
+            <button id="panoButton" data-icon="pano">
+              附近全景 <kbd class="desk" style="background:#0001">P</kbd>
+            </button>
+            <button id="auto"></button><button id="speed" title="更改带路速度">1×</button>
+            <button id="nextRoom" hidden>下一站 →</button
+            ><button id="outside" hidden data-icon="back">返回校园</button
+            ><button
+              id="lock"
+              class="desk"
+              data-icon="mouse"
+              title="鼠标跟随视角，Esc 退出"
+              aria-label="跟随鼠标环视"
+            ></button>
+          </div>
+        </div>
+        <div id="miniBox">
+          <button id="mini" title="查看步行地图" aria-label="展开步行地图">
+            <canvas width="380" height="380" id="radar"></canvas>
+          </button>
+          <a target="_blank" rel="noopener" id="credit" href="https://www.openstreetmap.org/copyright"
+            >© OpenStreetMap 贡献者</a
+          >
+        </div>
+      </div>
+      <div id="progress"></div>
+      <div id="panels" hidden>
+        <div id="panoTop">
+          <div>
+            <div class="kicker" id="pk"></div>
+            <h2 id="title"></h2>
+            <div id="pHint">拖动环视 · 滚轮缩放 · 方向键切换全景</div>
+          </div>
+          <div class="row" id="touractions">
+            <button class="glass chip" id="overview" data-icon="map">回到鸟瞰</button
+            ><button class="glass chip" id="explain" data-icon="help">设施说明</button
+            ><button class="glass chip" id="here">从这里走</button
+            ><button class="glass chip" id="toRoom" hidden>室内走动</button
+            ><button id="forward" class="primary"></button
+            ><button class="chip" id="exit" data-icon="back">
+              返回原位 <kbd class="desk" style="background:#0001">Esc</kbd>
+            </button>
+          </div>
+        </div>
+        <div id="panNav" class="row">
+          <div class="row" id="tabs"></div>
+          <div class="row">
+            <button id="prev" class="glass round" aria-label="上一个全景" data-icon="left"></button
+            ><button id="next" class="glass round" aria-label="下一个全景" data-icon="right"></button>
+          </div>
+        </div>
+        <div id="strip" class="live"></div>
+      </div>
+      <div id="toast" class="glass" hidden></div>
+      <i id="reticle" hidden></i>
+    </div>
+    <button id="restore" class="glass round" data-icon="eye" aria-label="显示界面" hidden></button>
+    <div id="dim" class="overlay" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="mt" id="panel">
+        <header>
+          <h2 id="mt"></h2>
+          <button id="close" data-icon="x" aria-label="关闭"></button>
+        </header>
+        <main id="content"></main>
+      </section>
+    </div>
+    <script type="application/json" id="store">
+      /*DATASET*/
+    </script>
+    <script>
+      /*PROGRAM*/
+    </script>
+  </body>
+</html>

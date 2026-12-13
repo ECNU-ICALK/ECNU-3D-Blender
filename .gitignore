@@ -1,0 +1,24 @@
+.DS_Store
+node_modules/
+build/
+dist/
+renders/
+__pycache__/
+*.pyc
+*.blend[0-9]*
+*.blend
+*.mp4
+.env*
+# 本地导览、预览图和外部参考照片不随源码提交
+ECNU-Tour.html
+*.jpg
+*.jpeg
+*.webp
+*.tiff
+*.png
+*.heic
+*.exr
+*.hdr
+*.avif
+*.gif
+*.bmp

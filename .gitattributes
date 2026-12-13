@@ -1,0 +1,9 @@
+* text=auto
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.gz binary
+*.jpg binary
+*.png binary
+*.zip binary
+web/data/** linguist-vendored
