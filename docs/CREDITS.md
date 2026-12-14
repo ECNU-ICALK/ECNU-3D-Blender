@@ -4,6 +4,7 @@
 | --- | --- |
 | 项目原创代码 | [MIT](../LICENSES/MIT.txt)，包括网页、构建工具和 Blender 脚本 |
 | 原创模型与渲染 | [CC BY 4.0 中文说明](https://creativecommons.org/licenses/by/4.0/deed.zh-hans) · [协议全文](../LICENSES/CC-BY-4.0.txt)，包括原创全景、渲染图和导览视频中的原创画面 |
+| 影片声音 | 两部导览的配乐与环境声由程序合成，普通话旁白使用 Microsoft Edge 合成语音。 |
 | 地理数据 | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[本项目使用的衍生数据库](../data/ECNU-Map-ODbL.zip)内有坐标转换说明 |
 | 天空环境 | Poly Haven，[Kloofendal 38d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky)，CC0 |
 | 网页渲染引擎 | [Three.js](https://threejs.org/)，[MIT 许可和原作者声明](../LICENSES/Three.js.txt)已随离线 HTML 提供 |

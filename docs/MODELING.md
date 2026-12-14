@@ -59,8 +59,11 @@ v1.2.0 更新了校园鸟瞰、大草坪、群贤堂、思群堂和丽娃河历�
 
 ## 5. 把导览做成视频
 
-[逐楼与户外短片（v1.2.0）](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Atlas.mp4)由网页实时三维场景逐帧输出。22 个镜头每段 72 帧，以 24 帧/秒播放，合计 66 秒。地面镜头轻微横移或抬头，空中镜头绕建筑中心旋转。分辨率 1440 × 810，全片静音。
+[双片选集](https://ecnu-icalk.github.io/ECNU-3D-Blender/)收录两条 1920 × 1080、24 帧/秒的模型导览。画面标出地点，室外路线图上的标记随镜头移动。长路段加速，地标附近放慢，穿插俯瞰与近景。
 
-[正门至学院的完整导览（v1.1.0）](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.1.0/ECNU-Guide.mp4)的开场和结尾从球面全景投影出透视画面，逐帧改变视线方向。中段从校外公交切到正门，沿主线加速前进，穿插骑行和赠石近景。全片静音，1600 × 900，30 帧/秒，共 3,638 帧，约 2 分 01 秒。也可看 [18 秒校园日常片段](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.1.0/Campus-Life.mp4)。Blender 工程另有可编辑的摄影机动画，节奏与成片不同。
+- [从正门走进理科大楼](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science)全长 3 分 39 秒。从校园鸟瞰转到中山北路正门，沿华夏路过赤水桥和丽虹桥。02:39 进入学院，依次参观 B112、B504 会议室、场景重建平台、双臂工作台和计算机工程实验教学示范中心。
+- [中北校园环线漫步](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop)全长 7 分 15 秒。沿约 2.03 公里的模拟路线经过大草坪、群贤堂、图书馆、夏雨岛和共青场，从理科教学区绕回正门。
 
-计算机学院位于理科大楼，计算机楼是另一栋建筑。B112 和 B504 是有房号依据的会议室。科研及实验教学设施按实拍可见范围独立重建，展示次序不代表楼内通道或房间相邻关系。
+室外按路径逐帧输出三维画面。室内用 Blender Cycles 在 9 个机位渲染局部球面全景，再按视线和视场角生成透视画面。计算机学院位于理科大楼，计算机楼是另一栋建筑。室内各参观点按照片独立重建，参观顺序不代表实际楼层或通道。
+
+[下载选集 HTML](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Player.html)及[第一部 MP4](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Science.mp4)、[第二部 MP4](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Loop.mp4)，保留文件名并放在同一文件夹，即可离线选章。视频内已有中文字幕，[可编辑的 SRT 字幕](../films/)可用于学习和剪辑。
