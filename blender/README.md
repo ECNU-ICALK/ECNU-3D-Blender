@@ -2,9 +2,45 @@
 
 用 Blender 4.5 LTS 打开 `ECNU-Zhongbei.blend`，鼠标停在三维视图内按空格播放。输入帧号跳到指定镜头，按 F12 渲染当前帧。主场景默认从 81 帧开始，24 帧/秒。实体预览简化了光照和植物，最终画面以 Cycles 渲染为准。
 
-## 从室内小图开始
+将下载的 `ECNU-Zhongbei.blend`、[focus.py](focus.py) 和 [tour.py](tour.py) 放入同一目录，在该目录打开终端。脚本使用 Blender 自带的 Python，无需另装依赖。若找不到 `blender` 命令，请换成本机 Blender 可执行文件的路径。脚本只在后台进程中调整场景，不会保存工程。
 
-将下载的 `ECNU-Zhongbei.blend` 和 [tour.py](tour.py) 放到同一个目录，在该目录打开终端。下例用 Blender 自带的 Python 执行，无需安装 Python 包。若系统找不到 `blender` 命令，请用本机 Blender 可执行文件的路径替换它。
+如果只需要某段立面、长椅、桥面或花境，可以[单独生成 PLY 部件](../web/README.md#导出可编辑的外观部件)。
+
+## 按楼名、院系或室外地点取景
+
+在主场景的「19  逐楼细部」集合查看窗框、入口和室外构件。「20  校园取景」为标注地点分别设置了步行和俯瞰两种机位。先查看索引，再按楼名或院系关键词缩小范围。
+
+```sh
+blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P focus.py -- list
+blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P focus.py -- list 图书馆
+blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P focus.py -- list 心理
+```
+
+渲染时只复制相机全名，保留中点和空格，省去后面的单位列表。用下面两张图对比图书馆门厅和屋顶。PNG 存入当前目录的 `renders/`，重复运行会更新同名图片。
+
+```sh
+blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P focus.py -- still "步行 · 图书馆" --width 768 --samples 8
+blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P focus.py -- still "俯瞰 · 图书馆" --width 768 --samples 8
+```
+
+在 Blender 文本编辑器打开「逐楼导览 · 建筑与院系.json」。用名称或对象的「索引」查找地点，`units` 中的 `note` 和 `url` 分别说明该单位与这处建筑的关系及资料出处。办公地点、授课场所和活动场地可能不同。
+
+主时间轴会自动切换导览相机。下面是 `focus.py` 的关键步骤，先在后台进程中临时解除相机绑定，再用第 1330 帧的室外光照取景。
+
+```python
+import bpy
+
+scene = bpy.context.scene
+for marker in scene.timeline_markers:
+    if marker.camera:
+        marker.camera = None
+scene.frame_set(1330)
+camera = bpy.data.objects["步行 · 图书馆"]
+camera.hide_render = False
+scene.camera = camera
+```
+
+## 从室内小图开始
 
 列出所有场景和镜头起始帧。
 
@@ -21,7 +57,7 @@ blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P tour.py -- panorama --sce
 
 ## 观察人车动画
 
-主场景 00 有 16 个镜头。在第 842 帧看中山北路上的模拟 67 路公交车，在第 1330 帧看华夏路上的骑车人。展开「18  校园日常」集合，可分别找到公交、骑行、步行和慢跑对象。选中车架或人物关节，在曲线编辑器中观察位置与旋转随帧号的变化。
+主场景 00 的时间轴有 16 个导览镜头。在第 842 帧看中山北路上的模拟 67 路公交车，在第 1330 帧看华夏路上的骑车人。展开「18  校园日常」集合，可分别找到公交、骑行、步行和慢跑对象。选中车架或人物关节，在曲线编辑器中观察位置与旋转随帧号的变化。
 
 ## 沿步行路线选择任意一帧
 
@@ -50,7 +86,7 @@ blender -b ECNU-Zhongbei.blend --python-exit-code 1 -P tour.py -- panorama --sce
 
 ## 修改模型与查阅来源
 
-[botany.py](botany.py) 演示如何在 v1.0 工程中调整七种乔木的叶形、叶脉和冠幅。v1.1.0 已应用这些修改，无需再次运行。
+[botany.py](botany.py) 演示如何在 v1.0 工程中调整七种乔木的叶形、叶脉和冠幅。自 v1.1.0 起已应用这些修改，无需再次运行。
 
 场景 00 和 01 共享校园模型。可在场景 02–05 编辑各室内布景，主场景通过集合实例引用它们。室内视点依据公开照片独立搭建，镜头顺序不代表实际楼内通道。计算机科学与技术学院位于理科大楼。
 

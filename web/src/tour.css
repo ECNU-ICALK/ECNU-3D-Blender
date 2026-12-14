@@ -1689,3 +1689,446 @@ body[data-step='2'] #strip button {
     padding: 9px 5px;
   }
 }
+
+/* 楼宇、院系与室外场地 */
+#header #directory {
+  background: #f8f3e8;
+  color: #252d2d;
+  border-radius: 24px;
+  gap: 7px;
+  letter-spacing: 0.02em;
+}
+#header #directory:hover {
+  background: white;
+  color: var(--red);
+}
+#panel.directory {
+  width: min(1060px, 96vw);
+  overflow: hidden;
+}
+#panel.directory header {
+  padding-bottom: 16px;
+}
+#panel.directory main {
+  padding: 0 24px 24px;
+}
+.finder {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  height: min(620px, 91dvh - 104px);
+  min-height: 0;
+  gap: 27px;
+}
+.shelf,
+#brief,
+#addresses {
+  min-height: 0;
+  min-width: 0;
+}
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border-right: 1px solid #dbded9;
+  padding-right: 16px;
+}
+#lookup {
+  width: 100%;
+  height: 43px;
+  padding: 0 14px;
+  border: 1px solid #ccd6d1;
+  background: white;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  outline-offset: 2px;
+  outline-color: #245450;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+#categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+#panel #categories button {
+  padding: 7px 6px;
+  justify-content: center;
+  font-size: 13px;
+  border-radius: 8px;
+}
+#panel #categories .picked {
+  background: #284e4b;
+  color: white;
+}
+#resultCount,
+.keyline,
+#panel #brief .sourceHint {
+  font-size: 12px;
+  color: #536861;
+  line-height: 1.6;
+}
+#addresses,
+#brief {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ced6d2 transparent;
+  position: relative;
+}
+#addresses {
+  flex: 1;
+}
+#panel #addresses button {
+  background: transparent;
+  border-radius: 11px;
+  padding: 10px 9px;
+  text-align: left;
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  line-height: 1.45;
+}
+#panel #addresses button:hover {
+  background: #f1efea;
+}
+#panel #addresses .picked {
+  color: #862840;
+  background: #f1e6e3;
+}
+#addresses button i {
+  font: 500 13px system-ui;
+  text-align: center;
+  flex: 0 0 32px;
+  opacity: 0.78;
+}
+#addresses button b {
+  margin-left: auto;
+  font-size: 19px;
+  opacity: 0.6;
+  font-weight: 400;
+}
+#addresses small {
+  font-size: 11px;
+  color: #526460;
+  display: block;
+  margin-top: 3px;
+}
+#brief {
+  padding: 1px 13px 22px 0;
+}
+#brief .keyline {
+  color: #8d3747;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+#panel #brief h3 {
+  margin: 4px 0 14px;
+  font-size: 26px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+}
+#location {
+  width: 100%;
+  display: block;
+  border-radius: 13px;
+  border: 1px solid #d0dbd5;
+}
+#brief .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+#panel #brief .choices button {
+  font-size: 14px;
+  padding: 10px 17px;
+}
+#panel #brief h4 {
+  font-size: 15px;
+  margin: 16px 0 5px;
+}
+#brief > section {
+  border-top: 1px solid #d8dcd5;
+  padding-top: 11px;
+  margin-top: 11px;
+  font-size: 14px;
+}
+#brief > section a {
+  float: right;
+  font-size: 12px;
+}
+#panel #brief > section p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+.footnote {
+  font-size: 12px;
+  padding: 12px 0 2px;
+}
+.noHits {
+  color: #556965;
+  line-height: 2;
+  padding: 50px 0;
+}
+#browse {
+  pointer-events: auto;
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 8px;
+  white-space: nowrap;
+  max-width: 96vw;
+}
+#browse button {
+  font-size: 21px;
+  padding: 4px 8px;
+  line-height: 1.2;
+}
+#browse #buildingName {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  max-width: min(388px, 42vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+#browse #flipView {
+  background: #f7f3e9;
+  color: #263b36;
+  font-size: 13px;
+  padding: 8px 13px;
+  border-radius: 18px;
+}
+#browse button:hover {
+  color: #ffc7b8;
+}
+#browse #flipView:hover {
+  background: #fff;
+}
+#panel #indexFromMap {
+  margin: 4px 0 9px 9px;
+}
+body.orbiting #foot,
+body.orbiting #pad,
+body.orbiting #arrived,
+body.orbiting #progress {
+  display: none !important;
+}
+body.orbiting #browse:after {
+  content: '拖动旋转　·　滚轮缩放　·　按 Esc 落地';
+  color: white;
+  font-size: 12px;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-shadow: 0 2px 8px #000b;
+  background: #192628bd;
+  border-radius: 16px;
+  padding: 6px 12px;
+}
+@media (max-width: 1500px) {
+  #header #brand span {
+    display: none;
+  }
+  #header .tools #refs span {
+    display: none;
+  }
+}
+@media (max-width: 1370px) {
+  #header .tools #mapBtn span {
+    display: none;
+  }
+  #header .tools button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 1200px) {
+  #header #brand b {
+    display: none;
+  }
+  #header .tools #directory span {
+    display: none;
+  }
+}
+@media (max-width: 1010px) {
+  #browse {
+    top: 132px;
+  }
+  .finder {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 17px;
+  }
+}
+@media (max-width: 740px) {
+  #panel.directory header {
+    padding: 12px 16px 7px;
+  }
+  #panel.directory main {
+    padding: 4px 13px 13px;
+  }
+  #panel.directory h2 {
+    font-size: 19px;
+  }
+  .finder {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 38%) minmax(0, 1fr);
+    gap: 9px;
+    height: calc(90dvh - 68px);
+  }
+  .shelf {
+    border-right: 0;
+    border-bottom: 1px solid #d0dcd6;
+    padding: 0 0 6px;
+    gap: 6px;
+  }
+  #categories {
+    display: flex;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  #panel #categories button {
+    font-size: 12px;
+    flex-shrink: 0;
+    padding: 7px 9px;
+  }
+  #panel #addresses button {
+    padding: 6px 7px;
+    font-size: 13px;
+  }
+  #addresses button small {
+    display: inline;
+    margin-left: 8px;
+  }
+  #resultCount {
+    display: none;
+  }
+  #lookup {
+    height: 36px;
+    font-size: 16px;
+  }
+  #brief {
+    padding: 2px 0 12px;
+  }
+  #panel #brief h3 {
+    font-size: 20px;
+    margin: 3px 0 7px;
+  }
+  #panel #brief .choices button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  #browse {
+    top: 119px;
+    gap: 0;
+  }
+  #browse button {
+    padding: 4px 6px;
+  }
+  #header #directory {
+    padding: 7px;
+  }
+  #browse #buildingName {
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) {
+  #browse {
+    top: 65px;
+  }
+  .finder {
+    grid-template-rows: auto;
+    grid-template-columns: 42% minmax(0, 1fr);
+    height: calc(91dvh - 88px);
+  }
+  #header .tools #directory span {
+    display: none;
+  }
+  #resultCount {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  body:has(#browse:not([hidden])) #miniBox {
+    top: 178px;
+  }
+  body:has(#browse:not([hidden])) #miniBox #mini {
+    width: 76px;
+    height: 76px;
+  }
+}
+@media (max-height: 530px) {
+  body:has(#browse:not([hidden])) #miniBox {
+    display: none;
+  }
+  #browse {
+    top: 109px;
+  }
+}
+
+@media (max-width: 800px) {
+  body:has(#browse:not([hidden])) #room {
+    top: 178px;
+  }
+}
+@media (max-height: 530px) {
+  body:has(#browse:not([hidden])) #room {
+    display: none;
+  }
+}
+
+.siteView {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.siteView figure {
+  position: relative;
+  margin: 0;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.siteView img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.siteView figure,
+.siteView #location {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.siteView figcaption {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  background: #102822c7;
+  color: #fff;
+  font-size: 11px;
+  padding: 3px 7px;
+  line-height: 1.4;
+  border-radius: 8px;
+}
+@media (max-width: 800px) {
+  .siteView {
+    gap: 5px;
+  }
+  .siteView figcaption {
+    font-size: 10px;
+    padding: 2px 5px;
+    left: 4px;
+    bottom: 4px;
+  }
+}
+
+/* 让目录在小屏幕上留出对称的左右边距。 */
+.overlay {
+  padding-inline: min(18px, 1vw);
+}

@@ -1,6 +1,6 @@
 {
   "name": "ecnu-zhongbei-tour",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "走进中北 · 校园全景、实时步行和计算机学院导览",
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.10.0"
   },
   "dependencies": {
     "three": "0.187.0"

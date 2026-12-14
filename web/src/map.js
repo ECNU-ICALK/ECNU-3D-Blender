@@ -11,7 +11,22 @@ const segs = [
 export function mapTools(data) {
   const img = new Image();
   img.src = 'data:image/svg+xml;base64,' + data.map;
-  function map(canvas, walk, wide = false, panCam = null) {
+  function connector(ctx, walk, path, u, v, width) {
+    if (!path?.length) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(u(walk.x), v(walk.y));
+    for (const [x, y] of path) ctx.lineTo(u(x), v(y));
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = width + 4;
+    ctx.stroke();
+    ctx.strokeStyle = '#08716b';
+    ctx.lineWidth = width;
+    ctx.setLineDash([2 * width, width]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function map(canvas, walk, wide = false, panCam = null, path = null) {
     const ctx = canvas.getContext('2d'),
       w = canvas.width,
       h = canvas.height;
@@ -32,6 +47,7 @@ export function mapTools(data) {
     ctx.strokeStyle = '#9f3549';
     ctx.lineWidth = 7;
     ctx.stroke();
+    connector(ctx, walk, path, u, v, 7);
     const marker = (x, y, r, c) => {
       ctx.fillStyle = c;
       ctx.beginPath();
@@ -134,7 +150,7 @@ export function mapTools(data) {
     }
     return res;
   }
-  function campus(cv, walk) {
+  function campus(cv, walk, path = null) {
     const g = cv.getContext('2d');
     g.setTransform(2, 0, 0, 2, 740, 1100);
     if (img.complete) g.drawImage(img, -370, -550, 900, 1200);
@@ -148,13 +164,21 @@ export function mapTools(data) {
     g.strokeStyle = '#a12942';
     g.lineWidth = 5;
     g.stroke();
+    connector(
+      g,
+      walk,
+      path,
+      (x) => x,
+      (y) => -y,
+      5,
+    );
     g.textAlign = 'center';
     g.font = 'bold 23px system-ui';
     for (const [txt, x, y] of [
-      ['文史楼', 289, 180],
+      ['群贤堂', 289, 180],
       ['中山北路正门', 394, 75],
       ['图书馆', 79, 144],
-      ['田径场', -108, 151],
+      ['共青场', -108, 151],
       ['理科大楼', -200, 82],
       ['大学生活动中心', -11, 334],
       ['体育馆', 367, 23],

@@ -78,6 +78,7 @@ function growTree(t, w, q, colors, step) {
 }
 // 顶点以毫米为单位分块存放，先加原点偏移，再转为米。
 function loadWorld(b, parts, mat, scene) {
+  const fine = [];
   const get = reader(b);
   for (let a of parts) {
     const [n, m, sm, x, y, z, big] = a,
@@ -97,7 +98,14 @@ function loadWorld(b, parts, mat, scene) {
     g.computeBoundingSphere();
     const tile = new T.Mesh(g, mat);
     scene.add(tile);
+    if (a[7]) fine.push(tile);
   }
+  return (x, y, z) => {
+    for (const item of fine) {
+      const { center, radius } = item.geometry.boundingSphere;
+      item.visible = (center.x - x) ** 2 + (center.y - y) ** 2 < (176 + radius + z) ** 2;
+    }
+  };
 }
 // 复用树种网格和实例矩阵，根据距离切换树叶密度。
 function loadTrees(b, data, ground, mat, scene, lite) {
@@ -147,10 +155,12 @@ function loadTrees(b, data, ground, mat, scene, lite) {
     }
     groups.push({ trees: items, list: groupsL, kind });
   }
-  let ox = -1000,
+  let skyHeight = -1000,
+    ox = -1000,
     oy = -1000;
-  return function update(x, y) {
-    if ((x - ox) ** 2 + (y - oy) ** 2 < 24) return;
+  return function update(x, y, z) {
+    if (Math.abs(z - skyHeight) < 8 && (x - ox) ** 2 + (y - oy) ** 2 < 24) return;
+    skyHeight = z;
     ox = x;
     oy = y;
     for (const group of groups) {
@@ -158,7 +168,8 @@ function loadTrees(b, data, ground, mat, scene, lite) {
       for (let o of list) o.count = 0;
       for (let t of trees) {
         const d2 = (x - t.x) ** 2 + (y - t.y) ** 2;
-        if (d2 > (kind === 2 ? (lite ? 1900 : 4096) : lite ? 5700 : 14700)) continue;
+        if (d2 > (kind === 2 ? (lite ? 1900 : 4096) : (lite ? 5700 : 14700) + Math.min(z * z * 2.3, 23100)))
+          continue;
         let ob = list[d2 < (kind == 2 ? 380 : lite ? 590 : 1350) ? 0 : 1];
         ob.setMatrixAt(ob.count++, t.m);
       }
@@ -268,7 +279,7 @@ export async function renderer(canvas, data, ground, update) {
   });
   const u = mat.uniforms;
   update('加载校舍与路面');
-  loadWorld(await unpack(data.mesh), data.chunks, mat, scene);
+  const detailTiles = loadWorld(await unpack(data.mesh), data.chunks, mat, scene);
   data.mesh = '';
   update('种植沿途林木');
   let grow = loadTrees(await unpack(data.leaf), data.trees, ground, mat, scene, lite);
@@ -435,7 +446,8 @@ export async function renderer(canvas, data, ground, update) {
       return;
     }
     if (!p.scene) {
-      grow(x, y);
+      detailTiles(x, y, z);
+      grow(x, y, z);
       dynamic(u.time.value, x, y);
       let m = Infinity;
       for (let pr of probes) {

@@ -55,5 +55,11 @@ export function loadData(dir, html) {
   for (const [key, file] of Object.entries(assets))
     data[key] = file ? readFileSync(join(dir, file), 'base64') : embedded[key];
   for (const key of images) data[key] = embedded[key];
+  // 楼宇目录的模型预览可随版本更新。旧版没有预览时保留完整区位图。
+  data.album = embedded.album || {};
+  for (const [key, image] of Object.entries(data.album)) {
+    if (!/^[a-z0-9_-]+$/i.test(key) || !/^\/9j\/[a-zA-Z0-9+/]*={0,2}$/.test(image))
+      throw Error('无效模型预览 ' + key);
+  }
   return check(data);
 }

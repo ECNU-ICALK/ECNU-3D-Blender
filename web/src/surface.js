@@ -170,7 +170,8 @@ void main(){
  
  if(an.z<.62)rgb*=.67+.33*smoothstep(-.02,.46,p.z);
  rgb=rgb-.32*max(vec3(0.),rgb-.88);
- float mist=1.-exp(-.00103*dist-.000012*dist*dist);
+ float hazeDistance = dist * mix(1.,.57,smoothstep(7.,50.,cameraPosition.z));
+ float mist=1.-exp(-.00103*hazeDistance-.000012*hazeDistance*hazeDistance);
  gl_FragColor=vec4(mix(rgb,vec3(.811,.857,.889),mist),1.);
 }`;
 export const screen = `

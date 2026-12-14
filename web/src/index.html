@@ -76,6 +76,7 @@ Sky: Poly Haven, Kloofendal 38d Partly Cloudy (Pure Sky), CC0.
           <svg><use href="#gate" /></svg><b>走进中北</b><span>华东师范大学 · 普陀校区</span>
         </div>
         <div class="tools glass">
+          <button id="directory" data-icon="blocks" title="楼宇与院系 B" aria-label="楼宇与院系"><span>楼宇与院系</span></button>
           <button id="mapBtn" title="校园地图 M" data-icon="map"><span>地图</span></button>
           <button id="refs" title="实拍依据" data-icon="album"><span>实拍依据</span></button>
           <div class="sep"></div>
@@ -97,6 +98,13 @@ Sky: Poly Haven, Kloofendal 38d Partly Cloudy (Pure Sky), CC0.
           <button id="full" title="全屏 F" aria-label="全屏" data-icon="full" class="symbol"></button>
         </div>
       </header>
+      <div id="browse" class="glass" hidden>
+        <button id="buildingPrev" aria-label="上一处">‹</button>
+        <button id="buildingName" title="查看地点资料"></button>
+        <button id="buildingNext" aria-label="下一处">›</button>
+        <button id="flipView">环绕俯瞰</button>
+        <button id="unfocus" aria-label="关闭地点选框">×</button>
+      </div>
       <button id="pad" aria-label="步行摇杆"><i></i></button>
       <div id="foot">
         <div id="place">
@@ -113,7 +121,7 @@ Sky: Poly Haven, Kloofendal 38d Partly Cloudy (Pure Sky), CC0.
           </div>
           <div id="dock" class="glass">
             <button id="panoButton" data-icon="pano">
-              附近全景 <kbd class="desk" style="background:#0001">P</kbd>
+              沿线全景 <kbd class="desk" style="background:#0001">P</kbd>
             </button>
             <button id="auto"></button><button id="speed" title="更改带路速度">1×</button>
             <button id="nextRoom" hidden>下一站 →</button

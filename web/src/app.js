@@ -1,3 +1,4 @@
+import { directory } from './directory';
 import { campus, colleges, lane, roots, names, views, rooms as exhibits, intros, places } from './config';
 import { interiors } from './interior';
 import { course, clamp, dist, wrap } from './path';
@@ -8,6 +9,7 @@ const $ = (s) => document.getElementById(s),
   on = (s, f) => ($(s).onclick = f),
   PI = Math.PI;
 const ic = {
+  blocks: 'M3 21V7h8v14M11 3h9v18M1 21h22M6 11h2M6 15h2M14 7h3M14 11h3M14 15h3',
   pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M12 7a3 3 0 1 0 .01 0',
   map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
   album: 'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zM3 17l6-6 5 5 3-3 4 4M15 7a1.5 1.5 0 1 0 .01 0',
@@ -109,6 +111,91 @@ function note(txt, ms = 2400) {
   $('toast').hidden = false;
   toastId = setTimeout(() => ($('toast').hidden = true), ms);
 }
+let visiting = null,
+  overhead = null;
+const indexBook = directory({
+  modal,
+  map: data.map,
+  album: data.album,
+  openPlace: arrive,
+  panorama() {
+    close();
+    beginWalk();
+  },
+});
+function dismissVisit() {
+  visiting = null;
+  overhead = null;
+  $('browse').hidden = true;
+  document.body.classList.remove('orbiting');
+}
+function arrive(a, above) {
+  if (!a.walk) return;
+  let [x, y, dx, dy, pitch] = a.walk;
+  const ok = (x, y) =>
+    road.landing(x, y) &&
+    road.open(x + 0.14, y) &&
+    road.open(x - 0.14, y) &&
+    road.open(x, y + 0.14) &&
+    road.open(x, y - 0.14);
+  if (!ok(x, y)) {
+    outer: for (let r = 0.25; r < 18; r += 0.45)
+      for (let j = 0; j < 6.28; j += 0.33)
+        if (ok(x + Math.sin(j) * r, y + Math.cos(j) * r)) {
+          x += Math.sin(j) * r;
+          y += Math.cos(j) * r;
+          break outer;
+        }
+  }
+  if (!ok(x, y)) {
+    note('当前位置不可通行，请从附近道路出发');
+    return;
+  }
+  stop();
+  selected = true;
+  arrival = false;
+  trail = [];
+  setIndoor(0);
+  leave();
+  visiting = a;
+  Object.assign(walk, { x, y, z: height(x, y) + 1.62, yaw: vector(x, y, dx, dy), pitch, fov: 58 });
+  if (above) {
+    overhead = { a, az: vector(x, y, a.x, a.y), rise: 0.77, fov: 52 };
+    document.body.classList.add('orbiting');
+  }
+  $('browse').hidden = false;
+  $('buildingName').textContent = a.name;
+  $('flipView').textContent = above ? '落地步行' : '环绕俯瞰';
+  $('hint').style.opacity = 0;
+  $('toast').hidden = true;
+  dirty = true;
+  info();
+}
+function flyCam() {
+  const { a, az, rise, fov } = overhead;
+  const d = Math.max(27, a.r * 1.18),
+    h = Math.min(a.h, 86);
+  const z = Math.max(23, h + d * rise + 7);
+  return {
+    x: a.x - d * Math.sin(az),
+    y: a.y - d * Math.cos(az),
+    z,
+    yaw: az,
+    pitch: Math.atan2(h * 0.4 - z, d),
+    fov,
+  };
+}
+on('directory', () => indexBook.show());
+on('buildingName', () => indexBook.show(visiting));
+on('buildingPrev', () => indexBook.step(-1, !!overhead));
+on('buildingNext', () => indexBook.step(1, !!overhead));
+on('flipView', () => arrive(visiting, !overhead));
+on('unfocus', () => {
+  dismissVisit();
+  dirty = true;
+  info();
+});
+
 function resetInput() {
   fingers.clear();
   keys.clear();
@@ -143,6 +230,7 @@ function stop() {
 }
 // 从当前位置接入路线。遇到遮挡时，尝试按之前的脚印退回主路。
 function start() {
+  dismissVisit();
   if (id || changing || inside) return;
   if (auto) {
     stop();
@@ -163,10 +251,44 @@ function start() {
   }
   if (!goals) {
     goals = [];
-    note('前方有遮挡，请走回小路再开启带路');
+    const point = road.exit(walk.x, walk.y);
+    const shift = point
+      ? '<button id="nearRoad" class="select">切换到约 ' +
+        Math.ceil(dist(walk.x, walk.y, ...point)) +
+        ' 米外再带路</button>'
+      : '';
+    modal(
+      'blocked',
+      '未找到接回主路的通路',
+      '<p>这个位置可能与主路隔着水面、围墙或狭窄通道。可自行走到附近开阔处再试，或从中山北路正门重新出发。</p><div class="row"><button id="keepWalking">留在这里</button>' +
+        shift +
+        '<button id="tryGate">从正门出发</button><button id="directVisit">直接参观学院</button></div>',
+    );
+    on('keepWalking', close);
+    if (point)
+      on('nearRoad', () => {
+        close();
+        trail = [];
+        arrival = false;
+        [walk.x, walk.y] = point;
+        walk.z = height(...point) + 1.62;
+        walk.pitch = 0.02;
+        dirty = true;
+        info();
+        start();
+      });
+    on('tryGate', () => {
+      close();
+      beginWalk();
+    });
+    on('directVisit', () => {
+      close();
+      visit();
+    });
     return;
   }
-  ss = to.s;
+  // 从远处接入时，实际抵达的路段可能与直线距离最近的路段不同。
+  ss = goals.length ? road.near(...goals.at(-1)).s : to.s;
   auto = true;
   looking = 0;
   $('hint').style.opacity = 0;
@@ -198,9 +320,19 @@ function info() {
     $('auto').innerHTML = icon('in') + '进入学院';
   } else if (!auto && $('auto').textContent.includes('进入学院')) stop();
   const mk = marks.find((m) => m[0] > s + 1.3) || marks.at(-1);
-  const dest = q.d > 5 ? [q.x, q.y] : road.pos(Math.min(s + Math.max(4, q.d * 2 + 4), road.total));
+  const dest =
+    auto && goals.length
+      ? goals[0]
+      : q.d > 5
+        ? [q.x, q.y]
+        : road.pos(Math.min(s + Math.max(4, q.d * 2 + 4), road.total));
   wayDir = done ? angle(73) : vector(walk.x, walk.y, ...dest);
-  $('heading').textContent = q.d > 44 ? '校园漫游' : regions.filter((a) => a[0] <= s).at(-1)[1];
+  const localPlace = visiting && dist(walk.x, walk.y, ...visiting.walk) < 38;
+  $('heading').textContent = localPlace
+    ? visiting.name
+    : q.d > 44
+      ? '校园漫游'
+      : regions.filter((a) => a[0] <= s).at(-1)[1];
   $('mode').textContent = done ? '已抵达' : auto ? (goals.length ? '返回主路' : '自动带路') : '自由行走';
   $('distance').textContent = done
     ? '计算机科学与技术学院'
@@ -217,7 +349,7 @@ function info() {
   $('progress').style.width = (100 * s) / road.total + '%';
   $('room').hidden = s < 658 || q.d > 48;
   $('room').lastChild.textContent = '双塔全景';
-  board.map($('radar'), walk);
+  board.map($('radar'), walk, false, null, auto ? goals : null);
 }
 let trail = [];
 function remember() {
@@ -303,6 +435,12 @@ function follow(dt, t) {
   dirty = true;
 }
 function adjust(dx, dy) {
+  if (overhead) {
+    overhead.az -= dx * 0.006;
+    overhead.rise = clamp(overhead.rise - dy * 0.005, 0.2, 2.1);
+    dirty = true;
+    return;
+  }
   cam.yaw -= (dx * cam.fov * PI) / (180 * innerHeight);
   cam.pitch = clamp(cam.pitch + (dy * cam.fov * PI) / (180 * innerHeight), -1.43, 1.47);
   dirty = true;
@@ -316,7 +454,15 @@ function loop(t) {
   let dt = Math.min(0.1, (t - last) * 0.001);
   last = t;
   if (ready && !overlay && !document.hidden && !changing) {
-    if (!id) {
+    if (overhead) {
+      const a = has('KeyD') + has('ArrowRight') - has('KeyA') - has('ArrowLeft');
+      const b = has('KeyS') + has('ArrowDown') - has('KeyW') - has('ArrowUp');
+      if (a || b) {
+        overhead.az += a * dt * 0.8;
+        overhead.rise = clamp(overhead.rise + b * dt, 0.2, 2.1);
+        dirty = true;
+      }
+    } else if (!id) {
       let f = Math.max(has('KeyW'), has('ArrowUp')) - Math.max(has('KeyS'), has('ArrowDown')) - joy[1],
         s = has('KeyD') - has('KeyA') + joy[0];
       let turn = has('ArrowRight') - has('ArrowLeft'),
@@ -363,7 +509,7 @@ function loop(t) {
         info();
         refreshUI = t;
       }
-      r.draw(cam, !!id);
+      r.draw(overhead ? flyCam() : cam, !!id);
       if (id) project();
       dirty = false;
     }
@@ -391,7 +537,7 @@ function setIndoor(n) {
   $('outside').hidden = !n;
   document.body.classList.toggle('interior', !!inside);
   $('panoButton').innerHTML =
-    icon('pano') + (inside ? '室内全景' : '附近全景') + ' <kbd class="desk" style="background:#0001">P</kbd>';
+    icon('pano') + (inside ? '室内全景' : '沿线全景') + ' <kbd class="desk" style="background:#0001">P</kbd>';
 }
 function home() {
   setIndoor(0);
@@ -421,6 +567,7 @@ async function enter() {
 on('outside', home);
 on('toRoom', enter);
 function leave(jump = false) {
+  dismissVisit();
   if (id && !changing) dissolve();
   nodes = [];
   $('pins').replaceChildren();
@@ -494,7 +641,7 @@ function phase(i) {
 function dissolve() {
   if (!ready || opening || changing || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const f = $('dissolve');
-  r.draw(cam, !!id);
+  r.draw(overhead ? flyCam() : cam, !!id);
   f.width = stage.width;
   f.height = stage.height;
   f.getContext('2d').drawImage(stage, 0, 0);
@@ -725,17 +872,20 @@ function arriveMessage() {
   modal(
     'enter',
     '计算机科学与技术学院',
-    '<p>学院位于理科大楼。选中理科大楼后，从中山北路正门连续步行约 714 米，抵达玻璃门前会出现“进入计算机学院”。</p><p>参观点包括 B112、B504、场景重建平台、双臂工作台和实验教学中心。室内以公开照片为依据，各场景独立展示。</p><div class="row"><button id="beginWalk" class="select">' +
-      (selected ? '继续步行' : '选中理科大楼，从正门出发') +
-      '</button><button id="shortcut">直接预览设施</button></div>',
+    '<p>学院位于理科大楼。选中理科大楼后，从中山北路正门连续步行约 714 米，抵达玻璃门前会出现“进入计算机学院”。</p><p>参观点包括 B112、B504、场景重建平台、双臂工作台和实验教学中心。室内以公开照片为依据，各场景独立展示。</p><div class="row"><button id="beginWalk" class="select">从正门出发</button>' +
+      (selected ? '<button id="resumeHere">从当前位置带路</button>' : '') +
+      '<button id="shortcut">直接预览设施</button></div>',
   );
   on('beginWalk', () => {
     close();
-    if (selected) {
+    beginWalk();
+  });
+  if (selected)
+    on('resumeHere', () => {
+      close();
       if (id) leave();
       if (!auto) start();
-    } else beginWalk();
-  });
+    });
   on('shortcut', () => {
     close();
     visit();
@@ -936,6 +1086,7 @@ function panel(n, previous) {
 }
 async function view(n) {
   if (!data.panos[n]) return;
+  dismissVisit();
   let seq = ++request;
   release();
   stop();
@@ -1021,7 +1172,8 @@ function close() {
 function modal(k, title, body) {
   release();
   overlay = k;
-  $('panel').classList.toggle('big', k === 'map');
+  $('panel').classList.toggle('big', k === 'map' || k === 'directory');
+  $('panel').classList.toggle('directory', k === 'directory');
   $('mt').textContent = title;
   $('content').innerHTML = body;
   $('dim').hidden = false;
@@ -1069,6 +1221,11 @@ function showMap() {
   const text = cv.previousElementSibling;
   const intro = text.textContent;
   text.after(swap);
+  const atlasButton = document.createElement('button');
+  atlasButton.id = 'indexFromMap';
+  atlasButton.textContent = '楼宇与院系　↗';
+  atlasButton.onclick = () => indexBook.show();
+  swap.after(atlasButton);
   const layout = document.createElement('div'),
     picker = document.createElement('aside');
   layout.id = 'campusLayout';
@@ -1117,8 +1274,9 @@ function showMap() {
       : intro;
     cv.width = whole ? 1800 : 2040;
     cv.height = whole ? 2400 : 1020;
-    if (whole) board.campus(cv, walk);
-    else board.map(cv, walk, true, id && group === 0 ? data.cam[id] : null);
+    if (auto && goals.length) text.textContent += ' 绿色虚线表示接回主路的路径。';
+    if (whole) board.campus(cv, walk, auto ? goals : null);
+    else board.map(cv, walk, true, id && group === 0 ? data.cam[id] : null, auto ? goals : null);
   }
   swap.onclick = () => {
     whole = !whole;
@@ -1258,9 +1416,9 @@ function help() {
   modal(
     'help',
     '漫游与画质',
-    '<p>步行时按 M 打开校园地图。正门外的公交与校内人流为动画模拟，不代表实时车次和行人。全景为静态模型渲染。</p><p>在校园全景里点开任一标记，或按“逐点参观”依次看七处地标。点红色的“理科大楼”后，从正门以 2 倍速自动出发。可切换 1、2、4 倍速。抵达门口，点“进入计算机学院”，按标记了解设施。</p><div class="bindings"><kbd>W A S D</kbd>前后左右移动　<kbd>Shift</kbd>加速<br><kbd>← →</kbd>转向　<kbd>↑ ↓</kbd>前进后退　<kbd>Q E</kbd>低头抬头<br><kbd>P</kbd>切换全景　<kbd>M</kbd>地图与全校漫游　<kbd>L</kbd>暂停人车　<kbd>R</kbd>回正门<br><kbd>空格</kbd>开始或暂停带路　<kbd>H</kbd>隐藏或显示界面　<kbd>F</kbd>全屏</div><p>按住鼠标拖动环视，滚轮或双指缩放。点击上方的定位标记图标，可隐藏或显示标记。点底部鼠标图标后移动鼠标即可转头，按 Esc 松开。触屏用左下摇杆移动，右侧拖动环视。点击左下方的方向箭头可转向主路。</p><div class="row"><button id="quality">切换到' +
+    '<p>按 B 查看楼宇与院系，搜索地址后可在楼前步行或拖动俯瞰。按 M 打开校园地图。正门外的公交与校内人流为动画模拟，不代表实时车次和行人。全景为静态模型渲染。</p><p>在校园全景里点开任一标记，或按“逐点参观”依次看七处地标。点红色的“理科大楼”后，从正门以 2 倍速自动出发。可切换 1、2、4 倍速。抵达门口，点“进入计算机学院”，按标记了解设施。</p><div class="bindings"><kbd>W A S D</kbd>前后左右移动　<kbd>Shift</kbd>加速<br><kbd>← →</kbd>转向　<kbd>↑ ↓</kbd>前进后退　<kbd>Q E</kbd>低头抬头<br><kbd>P</kbd>切换全景　<kbd>M</kbd>地图与全校漫游　<kbd>L</kbd>暂停人车　<kbd>R</kbd>回正门<br><kbd>空格</kbd>开始或暂停带路　<kbd>H</kbd>隐藏或显示界面　<kbd>F</kbd>全屏</div><p>按住鼠标拖动环视，滚轮或双指缩放。点击上方的定位标记图标，可隐藏或显示标记。点底部鼠标图标后移动鼠标即可转头，按 Esc 松开。触屏用左下摇杆移动，右侧拖动环视。点击左下方的方向箭头可转向主路。</p><div class="row"><button id="quality">切换到' +
       (r.low ? '高清' : '流畅') +
-      '画质</button><button id="restart">回到正门</button><button id="seeIndoor" class="select">学院室内全景</button></div><h3>一路走到理科大楼</h3><p>从中山北路正门沿华夏路过赤水桥，绕过办公楼前的绿岛，经丽虹桥和校训碑走向理科大楼。按 M 后选择“全校地图 · 自选起点”，再点一个地名或可通行的空地，即可到操场、图书馆等区域自由走动。自动带路会先尝试绕开障碍回主路，按移动键即可接管。</p><p>全景中用左右方向键切换，按 P 或 Esc 返回原位，保留步行朝向。“从这里走”会以选中全景的方向回到对应路段。想看近处建筑，可用滚轮放大。</p><h3>计算机科学与技术学院</h3><p>学院位于理科大楼。公开照片不足以核实从玻璃门到教室的路线，B504、B112 和科研设备场景独立展示。打开室内全景后，点“室内自由行走”进入独立房间。“返回校园”会回到你进屋前站的位置。</p><p>步行与全景来自同一个校园项目，地标及室内另有早期机位，开门状态或光照可能有差异。景观、位置和尺度均有估算，仅供漫游体验。</p><p class="credit">' +
+      '画质</button><button id="restart">回到正门</button><button id="seeIndoor" class="select">学院室内全景</button></div><h3>一路走到理科大楼</h3><p>从中山北路正门沿华夏路过赤水桥，绕过办公楼前的绿岛，经丽虹桥和校训碑走向理科大楼。按 M 后选择“全校地图 · 自选起点”，再点一个地名或可通行的空地，即可到操场、图书馆等区域自由走动。自动带路会先尝试绕开障碍回主路，按移动键即可接管。如被围网隔开，可留在原地或选择切换到附近可接回主路的位置。</p><p>全景中用左右方向键切换，按 P 或 Esc 返回原位，保留步行朝向。“从这里走”会以选中全景的方向回到对应路段。想看近处建筑，可用滚轮放大。</p><h3>计算机科学与技术学院</h3><p>学院位于理科大楼。公开照片不足以核实从玻璃门到教室的路线，B504、B112 和科研设备场景独立展示。打开室内全景后，点“室内自由行走”进入独立房间。“返回校园”会回到你进屋前站的位置。</p><p>步行与全景来自同一个校园项目，地标及室内另有早期机位，开门状态或光照可能有差异。景观、位置和尺度均有估算，仅供漫游体验。</p><p class="credit">' +
       link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors · ODbL') +
       '　' +
       link('https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky', '天空 · Poly Haven CC0') +
@@ -1327,7 +1485,8 @@ stage.onpointermove = (e) => {
   pt.x = e.clientX;
   pt.y = e.clientY;
   if (before) {
-    cam.fov = clamp((cam.fov * before) / Math.max(span(), 2), 23, 88);
+    const target = overhead || cam;
+    target.fov = clamp((target.fov * before) / Math.max(span(), 2), 23, 88);
     dirty = true;
   }
 };
@@ -1342,6 +1501,11 @@ stage.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
+    if (overhead) {
+      overhead.fov = clamp(overhead.fov + e.deltaY * 0.04, 21, 78);
+      dirty = true;
+      return;
+    }
     cam.fov = clamp(cam.fov + e.deltaY * 0.039, 23, 88);
     dirty = true;
   },
@@ -1379,14 +1543,26 @@ window.onkeydown = (e) => {
   const k = e.code;
   if (k === 'Escape') {
     if (overlay) close();
+    else if (overhead) arrive(visiting, false);
+    else if (visiting) dismissVisit();
     else if (id || changing) quitPano();
     else if (!visible) hud();
     else if (inside) home();
     else stop();
     return;
   }
+  if (e.target instanceof HTMLInputElement) return;
+  if (k === 'KeyB' && !e.repeat) {
+    if (overlay === 'directory') close();
+    else indexBook.show();
+    return;
+  }
   if (k === 'KeyM' && !e.repeat) {
     showMap();
+    return;
+  }
+  if (overlay === 'map' && k === 'KeyR') {
+    returnStart();
     return;
   }
   if (overlay) return;
@@ -1451,6 +1627,9 @@ async function run() {
   await view(data.panos[target] ? target : 74);
   if (location.search.includes('studio'))
     window.studio = {
+      indexBook,
+      arrive,
+      flyCam,
       road,
       r,
       walk,

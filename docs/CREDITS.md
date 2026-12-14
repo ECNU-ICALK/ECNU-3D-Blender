@@ -7,7 +7,7 @@
 | 地理数据 | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[本项目使用的衍生数据库](../data/ECNU-Map-ODbL.zip)内有坐标转换说明 |
 | 天空环境 | Poly Haven，[Kloofendal 38d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky)，CC0 |
 | 网页渲染引擎 | [Three.js](https://threejs.org/)，[MIT 许可和原作者声明](../LICENSES/Three.js.txt)已随离线 HTML 提供 |
-| 参考照片与学校标识 | [地标机位与依据](LANDMARKS.md)、[沿线和学院资料](REFERENCES.md)。原图、报道和标识权利归各自权利人。项目授权不涵盖第三方权利，也不代表校方认可或授权 |
+| 参考照片与学校标识 | [地标机位与依据](LANDMARKS.md)、[沿线和学院资料](REFERENCES.md)、[楼宇与户外索引](ATLAS.md)、[院系与设施](UNITS.md)。原图、报道和标识权利归各自权利人。项目授权不涵盖第三方权利，也不代表校方认可或授权 |
 
 ## 复用示例
 
