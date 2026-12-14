@@ -196,7 +196,14 @@ void main(){
   high=mix(high,1.,smoothstep(1090.,1710.,dist));
   mist=mix(mist,high,smoothstep(22.,130.,cameraPosition.z));
  }
- gl_FragColor=vec4(mix(rgb,vec3(.811,.857,.889),mist),1.);
+ // Match distant objects to the actual horizon rather than a solid white strip.
+ vec3 air=vec3(.811,.857,.889);
+ if(mist>.12){
+  vec3 ray=-e;
+  vec3 horizon=texture2D(sky,vec2(.104+atan(ray.x,ray.y)/6.283185307,.5+asin(clamp(ray.z,-1.,1.))/3.14159265)).rgb;
+  air=mix(air,horizon,smoothstep(-.14,.03,ray.z)*smoothstep(.12,.94,mist));
+ }
+ gl_FragColor=vec4(mix(rgb,air,mist),1.);
 }`;
 export const screen = `
 varying vec2 u;

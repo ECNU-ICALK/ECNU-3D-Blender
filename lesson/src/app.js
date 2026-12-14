@@ -20,18 +20,19 @@ function setEra(y,carry=true){
  }
  let i=years.indexOf(player.year),[yr,title,txt,u]=spans[i]
  $('year').textContent=yr;$('uni').textContent=u;$('headline').textContent=title;$('summary').textContent=txt
- $('range').value=i;$('slider').style.setProperty('--pos',i*100/(years.length-1)+'%')
+ $('range').value=i;$('range').setAttribute('aria-valuetext',yr+' 年');$('slider').style.setProperty('--pos',i*100/(years.length-1)+'%')
  for(const b of $('years').children)b.classList.toggle('on',b.textContent==yr)
  $('today').textContent='人物与往事  ›'
  $('current').textContent=yr+' 年';$('bird').textContent=flight?'落地':'升空'
 
  mark();where()
 }
+const appears={towers:2005,computer:1984,edu:2026,math:1956,west:1956,geo:1956,physics:1965,hall:1946,arts:1995,books:1995,bridge:1946,office:1946,river:1956}
 let storyNearby=null
 function where(){
  let k='gate',d=Infinity
  for(const [name,[,x,y,,,p,z]] of Object.entries(spots)){
-  if(z&&!flight)continue
+  if(z&&!flight||player.year<(appears[name]||1930))continue
   const r=hypot(player.x-x,player.y-y)
   if(r<d){k=name;d=r}
  }
@@ -60,7 +61,7 @@ function compare(en=true,yr=player.year===2026?1956:2026){
  comparison=en?yr:null
  document.body.classList.toggle('split',en);$('compare').classList.toggle('active',en)
  $('compare').textContent=en?'退出对照':'今昔对照'
- if(en){$('fixed').value=yr;$('current').textContent=player.year+' 年';tip('左上角选左侧年份，底部选右侧年份。拖动中线对照。')}
+ if(en){$('divider').firstChild.setAttribute('aria-valuenow',parseFloat(document.body.style.getPropertyValue('--cut'))||50);$('fixed').value=yr;$('current').textContent=player.year+' 年';tip('左上角选左侧年份，底部选右侧年份。拖动中线对照。')}
  mark()
 }
 function fly(){if(flight){flight=0;[player.x,player.y]=sim.safe(clamp(player.x,-308,451),clamp(player.y,-542,480),player.year);player.pitch=.05}
@@ -109,6 +110,23 @@ function play(){if(timer)return stop();if(player.year===2026)setEra(1930)
  $('play').textContent='Ⅱ';timer=setInterval(()=>{if(player.year===2026){stop();return}setEra(years[1+years.indexOf(player.year)])},4700)}
 function close(){active='';$('pane').hidden=true}
 function wire(){
+ $('range').max=years.length-1
+ const handle=$('divider').firstChild
+ handle.setAttribute('role','slider')
+ handle.setAttribute('aria-label','对照分界线')
+ handle.setAttribute('aria-valuemin','2');handle.setAttribute('aria-valuemax','98')
+ handle.setAttribute('aria-valuenow','50')
+ const moveDivider=p=>{
+  const value=clamp(Math.round(p),2,98)
+  document.body.style.setProperty('--cut',value+'%')
+  handle.setAttribute('aria-valuenow',value)
+ }
+ handle.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault();e.stopPropagation()
+  const current=parseFloat(document.body.style.getPropertyValue('--cut'))||50
+  moveDivider(e.key==='Home'?2:e.key==='End'?98:current+(e.key==='ArrowRight'?3:-3))
+ }
  for(let y of years){let b=document.createElement('button');b.textContent=y;b.style.left=(years.indexOf(y)*100/(years.length-1))+'%';b.onclick=()=>{stop();setEra(y)};$('years').append(b)}
  $('range').oninput=e=>{stop();setEra(years[+e.target.value])}
  for(const y of years)$('fixed').add(new Option(y+' 年',y))
@@ -117,7 +135,7 @@ function wire(){
  $('play').onclick=play;$('bird').onclick=fly;$('home').onclick=()=>{stop();goto('gate')};$('compare').onclick=()=>compare(!comparison)
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{tip('按 H 切换沉浸模式')}}
  $('divider').firstChild.onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId)}
- $('divider').firstChild.onpointermove=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))document.body.style.setProperty('--cut',clamp(e.clientX/innerWidth*100,2,98)+'%')}
+ $('divider').firstChild.onpointermove=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveDivider(e.clientX/innerWidth*100)}
  world.onpointerdown=e=>{if(active){close();return}world.setPointerCapture(e.pointerId);hand=[e.clientX,e.clientY]}
  world.onpointermove=e=>{if(!hand||!world.hasPointerCapture(e.pointerId))return
   player.yaw-=(e.clientX-hand[0])*player.fov*.000059;player.pitch=clamp(player.pitch+(e.clientY-hand[1])*player.fov*.000056,-1.53,1.28);hand=[e.clientX,e.clientY];dirty=true}
@@ -133,7 +151,7 @@ function wire(){
  if(e.target.tagName==='SELECT'&&k.startsWith('arrow'))return
  if(active||$('box').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(['w','a','s','d','shift','q','e','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);return}
- if(k==='arrowleft'||k==='arrowright'){e.preventDefault();stop();setEra(years[clamp(years.indexOf(player.year)+(k==='arrowleft'?-1:1),0,years.length-1)]);return}
+ if(k==='arrowleft'||k==='arrowright'){if(e.target.id==='fixed'||e.target.closest?.('#divider'))return;e.preventDefault();stop();setEra(years[clamp(years.indexOf(player.year)+(k==='arrowleft'?-1:1),0,years.length-1)]);return}
  if(e.repeat)return
  if(k==='v')$('showFilm').click()
  if(k==='g')entry()
@@ -180,7 +198,7 @@ async function start(){
  const overview=!query.has('spot')&&!query.has('year')
  goto(Object.hasOwn(spots,query.get('spot'))?query.get('spot'):overview?'air':'gate',nearest(+query.get('year')||(overview?1956:1995)))
  await film.prepare($('phase'))
- if(overview){compare(true);tip('拖动中线看今昔，点「对准门洞」进校。',3800)}
+ if(overview&&query.has('campus')){compare(true);tip('拖动中线看今昔，点「对准门洞」进校。',3800)}
  engine.draw(player);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),480)
  if(overview&&!query.has('campus'))film.show(-1)
  if(query.has('test'))window.test={film,player,sim,goto,setEra,compare,engine,step,fly,panel,stop,mark}
@@ -294,7 +312,7 @@ function mapPage(){
  goto(['',x,b,x+sin(player.yaw),b+cos(player.yaw),.05])}
  for(const [k,[name]] of Object.entries(spots))btn('',name,()=>goto(k),$('spots'))
  const buildings=()=>{const q=$('search').value.trim(),root=$('buildings');root.replaceChildren()
- let results=available.filter(a=>!a.name.includes('未核')&&!a.name.includes('住宅轮廓')&&(a.name+' '+(a.key==='116940017'?'计算机学院 计算机科学与技术学院':'')).includes(q))
+ let results=available.filter(a=>!a.name.includes('未核')&&!a.name.includes('住宅轮廓')&&!a.name.includes('附属轮廓')&&(a.name+' '+(a.key==='116940017'?'计算机学院 计算机科学与技术学院':'')).includes(q))
  const hasEdu=y===2026&&'教育发展大楼'.includes(q)
  if(hasEdu)btn('','教育发展大楼　·　设计图参照',()=>goto('edu'),root,'item')
  if(!results.length&&!hasEdu)root.textContent='这个年代没有匹配楼宇，可试试其他年代。'
@@ -319,7 +337,7 @@ function panel(k){
 import {showComputing} from './computing.js'
 function museum(){stop();close();if(!dlg.open)dlg.showModal();showComputing(area,visit);dlg.scrollTop=0}
 function locate(q){
- const names=[['教育发展|教发','edu'],['照片|相册','album'],['思群|礼堂|典礼','hall'],['老图书馆','river'],['群贤|文史楼|草坪','green'],['计算机学院|理科大楼|双塔','towers'],['理科三馆|地理馆','geo'],['文科楼|文科大楼','arts'],['物理楼|格致楼','physics'],['数学|造机','math'],['校门|东门','gate'],['鸟瞰|全景|全貌','air'],['桥|丽娃河','bridge'],['图书馆|逸夫','books'],['华夏路|林荫','street'],['办公','office'],['运动场|共青场','stadium']]
+ const names=[['教育发展|教发','edu'],['照片|相册','album'],['思群|礼堂|典礼','hall'],['老图书馆','river'],['群贤|文史楼|草坪','green'],['计算机学院|计算机科学与技术学院|理科大楼|双塔','towers'],['计算机楼','computer'],['理科三馆|地理馆','geo'],['文科楼|文科大楼','arts'],['物理楼|格致楼','physics'],['数学|造机','math'],['校门|东门','gate'],['鸟瞰|全景|全貌','air'],['桥|丽娃河','bridge'],['图书馆|逸夫','books'],['华夏路|林荫','street'],['办公','office'],['运动场|共青场','stadium']]
  return names.find(([p])=>new RegExp(p).test(q))?.[1]||''
 }
 function guide(){
@@ -339,7 +357,7 @@ function guide(){
   const site=locate(q)
   if(site==='album'){panel('album');return}
   const number=q.match(/(?:19|20)\d\d/),decade=q.match(/([三四五六七八九])十年代/)?.[1],year=number?+number[0]:decade?1930+10*'三四五六七八九'.indexOf(decade):/今天|现在|现代/.test(q)?2026:0
-  const first=({towers:2005,edu:2026,math:1956,west:1956,geo:1956,physics:1965,hall:1946,arts:1995,books:1995,bridge:1946,office:1946})[site]||1930
+  const first=appears[site]||1930
   const t=nearest(year||(player.year<first?2026:player.year))
   const run=/带我|前往|切换|过去|回到|跳到|看看|去看|我想|转到|飞到|^去|^到|走到|进入|展示|对比|对照|俯瞰/.test(q)
   if(/下雨|雨天|秋天|秋色|黄昏|傍晚|日落|晴天|恢复光照|复原天气/.test(q)){
@@ -352,7 +370,17 @@ function guide(){
   if((run||/^\d{4}年?$/.test(q))&&(site||year)){
    close();if(site)goto(site,t);else setEra(t)
    if(!/对比|对照/.test(q)&&site&&comparison)compare(false)
-   if(/对比|对照/.test(q)){const both=q.match(/(?:19|20)\d\d/g);compare(true,both?.length>1?nearest(+both[1]):undefined)}
+   if(/对比|对照/.test(q)){
+    const both=q.match(/(?:19|20)\d\d/g)
+    if(both?.length>1){
+     const left=nearest(+both[0]),right=nearest(+both[1])
+     if(site)goto(site,right);else setEra(right)
+     compare(true,left)
+     tip('左侧 '+left+' 年　·　右侧 '+right+' 年　·　拖动中线看变化')
+     return
+    }
+    compare(true)
+   }
    if(t<first)tip(t+' 年模型中还没有该建筑，当前查看相同位置。');else if(year&&year!==t)tip('最接近 '+year+' 年的模型档位是 '+t+' 年。')
    return
   }

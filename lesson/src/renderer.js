@@ -117,6 +117,13 @@ function loadWorld(b, parts, mat, scene) {
   };
 }
 // 复用树种网格和实例矩阵，根据距离切换树叶密度。
+// Correspond to the six camera-clearance entries in model/history/lesson.py.
+// Only the crowns in the stated model epochs are affected. Trunks keep their positions.
+const clearances = [
+  [1951,266.9017,135.3932,0.49,0.40], [1956,-18.7567,-49.5233,0.58,0.54],
+  [1984,-18.7567,-49.5233,0.48,0.46], [1984,-18.3423,-59.0780,0.22,0.72],
+  [1984,-133.4298,-60.9923,0.59,0.54], [1984,-140.7468,-62.8956,0.68,0.73]
+]
 function loadTrees(b, data, ground, mat, scene, lite) {
   const get = reader(b),
     groups = [];
@@ -202,7 +209,10 @@ function loadTrees(b, data, ground, mat, scene, lite) {
         let ob = list[d2 < (kind == 2 ? 380 : lite ? 590 : 1350) ? 0 : 1];
         let factor=plantState(t.x,t.y,kind,era);
         if (!factor)continue;
-        ob.setMatrixAt(ob.count++, factor===1?t.m:matrix.copy(t.m).scale(v.set(factor,factor,factor)));
+        if (!t.clearance) t.clearance=clearances.filter(([,x,y])=>Math.abs(x-t.x)<.02 && Math.abs(y-t.y)<.02)
+        const crown=t.clearance.find(c=>c[0]===era)
+        const w=factor*(crown?.[3]??1), h=factor*(crown?.[4]??1)
+        ob.setMatrixAt(ob.count++, w===1?t.m:matrix.copy(t.m).scale(v.set(w,w,h)));
       }
       for (let o of list) {
         o.instanceMatrix.needsUpdate = true;

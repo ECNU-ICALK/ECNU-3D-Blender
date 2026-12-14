@@ -52,7 +52,6 @@ campus = list(sc.objects)
 old_years = {m.frame:int(m.name) for m in sc.timeline_markers}
 year_at = {1+round(t*fps):year for t,year in route['periods']}
 assert set(year_at.values()) == set(old_years.values())
-first = {i:min(j for j,y in year_at.items() if y==year) for i,year in old_years.items()}
 print('Timeline:', year_at, flush=True)
 sc.name = '00 · 丽娃河畔 | 一堂课有多远'
 sc.frame_start, sc.frame_end, sc.frame_step = 1,count,1
@@ -109,6 +108,29 @@ for action in masks:
         curve.update()
 print('Shared campus masks:',len(masks),flush=True)
 sc.frame_set(1)
+# Only these six period-specific, procedurally planted instances intersect
+# the documentary camera. Preserve their trunk positions and other eras.
+clearance = [
+    (1951,'悬铃木',266.9017,135.3932,.49,.40),
+    (1956,'悬铃木',-18.7567,-49.5233,.58,.54),
+    (1984,'悬铃木',-18.7567,-49.5233,.48,.46),
+    (1984,'水杉',-18.3423,-59.0780,.22,.72),
+    (1984,'香樟',-133.4298,-60.9923,.59,.54),
+    (1984,'悬铃木',-140.7468,-62.8956,.68,.73)
+]
+for y,species,x,y0,w,h in clearance:
+    for obj in campus:
+        if not obj.get('种植数量') or not obj.name.startswith(str(y)+' ·') or species not in obj.name:
+            continue
+        for i,v in enumerate(obj.data.vertices):
+            if abs(v.co.x-x)+abs(v.co.y-y0)>.002:
+                continue
+            size=obj.data.attributes['Size'].data[i]
+            size.vector=(size.vector.x*w,size.vector.y*w,size.vector.z*h)
+            obj['镜头净空']='个别模拟树木按镜头留出空间，树位不变。'
+            obj.data.update()
+            print('Adjusted canopy',obj.name,i,flush=True)
+
 def group(name, parent=None, color='COLOR_04'):
     g=bpy.data.collections.new(name)
     (parent if parent is not None else sc.collection).children.link(g)
@@ -509,13 +531,23 @@ schedule(sc,'view_settings.exposure',exposure)
 schedule(sun,'energy',daylight)
 schedule(world.node_tree,sky.path_from_id('default_value'),ambient)
 
-# Show the main camera whenever the project opens in the Layout workspace.
+# Use the current public catalogue even if the input campus was made earlier.
+references=json.loads((R/'assets/references.json').read_text(encoding='utf8'))
 for t in bpy.data.texts:
     if t.name.startswith('02 · 校园人物'):
-        import re
-        content=re.sub(r'参考帧 (\d+)（',lambda match:'参考帧 '+str(first[int(match[1])])+'（',t.as_string())
         t.clear()
-        t.write(content)
+        for event in references['events']:
+            era=event['era']
+            match=min(frame for frame,year in year_at.items() if year==era)
+            t.write(f"{event['year']}  {event['title']}   ·   {event['who']}\n")
+            t.write(f"{event['where']}    参考帧 {match}（{era} 年模型）\n")
+            t.write(f"{event['text']}\n{event['url']}\n\n")
+        continue
+    if t.name.startswith('04 · 时光相册'):
+        t.clear()
+        for item in references['photos']+references['records']:
+            note=item.get('note') or '相册索引，摄年请参见图注'
+            t.write(f"{item['year']}  {item['title']}\n{note}\n{item['url']}\n\n")
         continue
     if t.name.startswith('00 ·'):
         t.name='00 · 一堂课有多远 | 从这里开始'
@@ -525,6 +557,8 @@ for t in bpy.data.texts:
         t.write('大纲中的「23  丽娃河畔」保存七组可编辑网格、灯具和主相机。人物为虚构师生，近景采用形态键表现动作。\n')
         t.write('室内、门廊及相互衔接的位置均为教学示意。北京展览发生在校外。\n')
         t.write('校园建筑使用分期模型。校史事件的年份与模型分期可能不同，例如 1955 年合影采用 1956 年校园模型。\n\n')
+        t.write('默认输出为 1920 × 1080。要按成片取景，请改为 1920 × 960，镜头设置保持不变，合成时再补上下各 60 像素字幕栏。\n')
+        t.write('少数分期树冠按镜头通行需要缩小。模拟树形、楼内路线与构图不能作为实测依据。\n')
         t.write('集合 24 为学院的五段室内镜头，编辑场景 02–05 即可修改。双臂工作台和实验教学中心同属展陈场景。独立的计算机楼 115 教室在场景 06，未作为学院所在地。\n')
         t.write('跨房间和年代用切换衔接。人物动作按每段新时长重排，网页另有叠化过渡。源室内集合在独立坐标中排布，位置不对应实际楼层。\n\n')
         for sec,yr,title in route['sections']:

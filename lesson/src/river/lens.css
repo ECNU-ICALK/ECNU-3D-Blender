@@ -1,0 +1,103 @@
+#film.lensMode > :not(#lens),#lens[hidden]{display:none!important}
+#film #openLens{position:absolute;right:var(--m);top:5%;border:1px solid #fff8dc88;border-radius:30px;letter-spacing:2px;padding:10px 18px;font-size:14px;background:#0b25278c;backdrop-filter:blur(10px);color:#ffe4b9}
+#film #openLens:hover{background:#082323d6}
+#lens,#lens canvas,.seam,.lensTint,#lens input{position:absolute;inset:0;width:100%;height:100%}
+#lens canvas{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.lensTint{background:linear-gradient(180deg,#071e24d6,transparent 28%,transparent 49%,#031d20dd 78%,#051a1dfc 100%);pointer-events:none}
+#lens input{appearance:none;opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+#lens input::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+#lens input::-moz-range-thumb{width:1px;height:1px}
+#lens:has(input:focus-visible) .seam b{outline:2px solid #ecfcfa;outline-offset:5px}
+.seam{top:8%;bottom:28%;height:auto;width:2px;left:var(--split);background:linear-gradient(transparent,#fff4d8 17%,#fff4d8 86%,transparent);pointer-events:none;filter:drop-shadow(0 0 5px #0e1c23a6)}
+.seam b{position:absolute;top:56%;left:0;display:grid;place-content:center;transform:translate(-50%,-50%);width:48px;height:48px;color:#0d282a;border-radius:50%;background:#fff6dd;font:600 20px/1 system-ui;letter-spacing:-1.4px;text-shadow:none}
+.lensNav,.lensDates,.lensDock{position:absolute;left:var(--m);right:var(--m);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#lens button,#lens a{pointer-events:auto}
+.lensNav{top:max(3.2%,env(safe-area-inset-top));font-size:14px}
+.lensNav span{position:absolute;left:50%;transform:translateX(-50%);font:15px var(--serif);letter-spacing:5px;color:#fff1d5}
+.lensDates{top:12%;font:15px var(--serif);color:#fffced}
+.lensDates strong{font:500 clamp(42px,5.7vw,94px)/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-shadow:0 2px 16px #18313599}
+.lensDates span{margin-left:7px}
+.lensDates>div:first-child{color:#ffdfaa}
+.lensDock{bottom:max(3%,env(safe-area-inset-bottom));display:block}
+.lensInfo,.lensActions,.lensNote{display:flex;justify-content:space-between;align-items:center;gap:22px}
+.lensInfo{align-items:flex-end;padding-bottom:3vh}
+.lensInfo small{font-size:13px;letter-spacing:3px;color:var(--gold)}
+.lensInfo h2{font:600 clamp(26px,2.55vw,52px)/1.35 var(--serif);letter-spacing:3px;margin:.4em 0 .26em}
+.lensInfo p{font:14px/1.8 var(--serif);max-width:54em;color:#f7f5ea;margin:0}
+.lensActions{flex:none}
+#film #lensWalk{color:#142c2a;background:var(--gold);padding:13px 18px;border-radius:3px;text-shadow:none}
+#lensStops{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#film #lensStops button{border-top:2px solid #ecf5f16b;justify-content:flex-start;border-radius:0;text-align:left;font-size:15px;padding:16px 0;transition:color .2s}
+#lensStops span{font:italic 14px Georgia;color:#eee8d0b0}
+#film #lensStops [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.lensNote,.lensNote a{font:12px system-ui;color:#cbd4ca;text-decoration:none}
+@media(max-width:920px){
+ .lensInfo{flex-direction:column;align-items:flex-start;gap:9px;padding-bottom:15px}
+ .lensActions{font-size:13px}
+ #film #lensWalk{padding:8px 12px}
+ #film #lensStops button{font-size:13px}
+ #lensStops span{display:none}
+ .lensNav span{font-size:12px;letter-spacing:2px}
+}
+@media(max-width:700px){
+ #film #openLens{font-size:12px;padding:8px 12px;letter-spacing:1px;top:auto;bottom:9%;left:6%;right:auto}
+ #film #bookfoot{bottom:3%}
+ .lensInfo h2{font-size:clamp(19px,5.4vw,25px);letter-spacing:1px}
+ .lensInfo p{font-size:12px;letter-spacing:.2px;line-height:1.62}
+ .lensInfo small{font-size:11px}
+ .lensNav span{display:none}
+ #lensStops{grid-template-columns:repeat(3,1fr)}
+ #film #lensStops button{font-size:12px;justify-content:center;padding:9px 0}
+ .lensNav{font-size:12px}
+ .lensNote,.lensNote a{font-size:10px;letter-spacing:0;margin-top:4px}
+ .lensNote{gap:5px}
+ .lensDates{top:11%}
+ .seam{bottom:37%}
+ .seam b{width:40px;height:40px;top:54%}
+ .lensTint{background:linear-gradient(#061b21d4,transparent 26%,transparent 39%,#031d20eb 65%,#051a1dfc)}
+}
+@media(max-height:625px){
+ .lensDates{top:13%}.lensDates strong{font-size:33px}
+ #film #openLens{font-size:12px;top:3%;bottom:auto;right:4%;left:auto;padding:6px 10px;letter-spacing:0}
+ .lensNav{top:1%}
+ .lensInfo{padding-bottom:9px;flex-direction:row;align-items:flex-end;gap:6px}
+ .lensInfo h2{font-size:18px;margin:3px 0;letter-spacing:1px}
+ .lensInfo small,.lensNav span,#lensStops span{display:none}
+ .lensInfo p{font-size:11px;line-height:1.45}
+ .lensActions{font-size:11px;gap:8px}
+ .lensDock{bottom:2%}
+ #film #lensStops button{font-size:11px;padding:6px 0}
+ .lensNote,.lensNote a{font-size:10px}
+ .seam b{top:50%;width:36px;height:36px}
+}
+@media(max-width:600px) and (max-height:625px){
+ .lensInfo{flex-direction:column;align-items:flex-start}
+ .lensActions{gap:15px}
+}
+#imprint{pointer-events:none}
+#film #openLens{z-index:1}
+#lens.allEarlier .lensDates>div:last-child,#lens.allLater .lensDates>div:first-child{visibility:hidden}
+#lens.allEarlier .seam b,#lens.allLater .seam b{width:27px;height:27px}
+#film #coverCopy h1{white-space:nowrap}
+@media(max-width:700px){
+ #film #coverCopy{width:88vw}
+ #film #coverCopy h1{font-size:min(10.6vw,54px);letter-spacing:.015em}
+ #film #bookfoot{font-size:clamp(9px,2.65vw,12px);white-space:nowrap;gap:5px}
+ #film #imprint{font-size:clamp(11px,3.6vw,14px);gap:7px}
+}
+@media(max-height:625px) and (max-width:470px){
+ #film #imprint{font-size:11px;letter-spacing:.5px;gap:5px}
+ #imprint svg{width:24px}
+ #film #openLens{font-size:11px;padding:5px 8px}
+ #film #coverCopy{top:59%}
+ #film #coverCopy p{font-size:clamp(11.5px,3.45vw,14px);line-height:1.8}
+ #film #beginRow{margin-top:14px;gap:8px 12px}
+ #film #startLesson{padding:10px 12px}
+ #film #book{background:linear-gradient(#071d1fd4,transparent 33%,#031918de 61%,#041c1df5)}
+}
+#film #lensPlay{border:1px solid #f4deb378;position:absolute;left:50%;transform:translateX(-50%);padding:8px 17px;border-radius:30px;letter-spacing:2px;color:#ffedcb;background:#0c25264d;white-space:nowrap}
+#film #lensPlay[aria-pressed=true]{background:#eed4a4;color:#122a28;text-shadow:none}
+@media(max-width:600px),(max-height:500px){
+ #film #lensPlay{font-size:11px;letter-spacing:.4px;padding:6px 10px}
+ .lensNav{font-size:11px}
+}

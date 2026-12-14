@@ -32,7 +32,7 @@ for(const [key,name] of Object.entries(files)){
 }
 const res=await build({entryPoints:['src/app.js'],minify:true,write:false,target:'es2022',bundle:true,legalComments:'inline',format:'iife'})
 const credit='<!--\n'+['MIT','Three.js'].map(n=>read('LICENSES/'+n+'.txt')).join('\n').replaceAll('--','- -')+'\nOriginal models: CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/\nMap (c) OpenStreetMap contributors - https://www.openstreetmap.org/copyright\nSky: Poly Haven CC0.\n-->'
-const html=read('src/index.html').replace('</head>',()=>credit+'</head>').replace('/*CSS*/',()=>read('src/style.css')+'\n'+read('src/river/show.css')).replace('/*JS*/',()=>res.outputFiles[0].text.replaceAll('</script','<\\/script')).replace('DATA_HERE',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
+const html=read('src/index.html').replace('</head>',()=>credit+'</head>').replace('/*CSS*/',()=>read('src/style.css')+'\n'+read('src/river/show.css')+'\n'+read('src/river/lens.css')).replace('/*JS*/',()=>res.outputFiles[0].text.replaceAll('</script','<\\/script')).replace('DATA_HERE',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
 const output=online?dir+'/index.html':args.find(a=>!a.startsWith('--'))||'ECNU-Lesson.html'
 fs.writeFileSync(output,html)
 console.log(output,(Buffer.byteLength(html)/1048576).toFixed(2),'MiB')

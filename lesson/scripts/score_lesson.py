@@ -13,17 +13,15 @@ ASSETS=ROOT/'assets'
 SRC=Path(os.getenv('TAKES_DIR', ASSETS/'voice')).expanduser()
 OUT=Path(os.getenv('LESSON_DIR', ASSETS))
 OUT.mkdir(exist_ok=True,parents=True)
-WORK=ROOT/'build/audio'
-WORK.mkdir(exist_ok=True,parents=True)
 FF=os.getenv('FFMPEG','ffmpeg')
 lesson=json.loads((ASSETS/'lesson.json').read_text(encoding='utf8'))
 names=json.loads((SRC/'takes.json').read_text(encoding='utf8'))
 # First words of the second caption, adjusted to an actual breath in the recording.
-joins=['是在哪儿','一条丽娃河','留下草坪','那时','挨家','大夏和复旦','取名思群堂','这里要',
+joins=['是在哪儿','一条丽娃河','留下草坪','那时','开展乡村教育实验','大夏和复旦','取名思群堂','这里要',
  '华东师范大学','大家先花','院系调整','把小仪器','过了桥','在这里拍下','同学们回到','一个研究人口',
- '徐中玉','河西','要仿制','难的是','研制了一三','黄丽萍','这是我们','第二年','师生手拉着手',
- '王建磐','导师曹锡华','顺着教鞭','读一本','女儿回忆','近三年后','校门要','二十七年后',
- '叶澜','河西','现在我们','在这条','这次向右','和计算机科学','课连着上','怎样让','拼在一起',
+ '徐中玉','河西','要仿制','难的是','还参与了','黄丽萍','这是我们','第二年','师生手拉着手',
+ '王建磐','导师曹锡华','顺着教鞭','要找一本书','女儿回忆','近三年后','校门要','二十七年后',
+ '叶澜','看，河西','现在我们','画册','这次向右','和计算机科学','课连着上','怎样让','拼在一起',
  '一个小动作','硬件实验室','人们又','一堂课','走出校门']
 assert len(lesson)==len(names)==len(joins)==47
 # Voice masters are 24 kHz. Keep the mix buffer at the same rate, then 2x
@@ -207,7 +205,7 @@ def split(text,part,energy):
     idx=np.arange(len(energy))
     floor=np.maximum(energy,.0003)
     weight=np.convolve(np.log(floor),np.ones(9)/9,'same')+((idx-offset)/30)**2
-    # No pause was expected between two parts of a department name.
+    # Use a shorter search window for a break inside a phrase.
     if text[pos-1] not in chars:weight+=((idx-offset)/8)**2
     weight[:64]=100;weight[-64:]=100
     return int(np.argmin(weight))*.01

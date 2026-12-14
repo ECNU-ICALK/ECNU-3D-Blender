@@ -1,13 +1,13 @@
 {
   "name": "ecnu-campus-through-time",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "丽娃河畔 · 一堂课有多远｜华东师大中北校区分期复原与自由漫步",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs ECNU-Lesson.html",
     "build:pages": "node scripts/build.mjs --pages",
-    "test": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs && node scripts/audit.mjs",
     "build:share": "node scripts/build.mjs --share ECNU-Lesson-Share.html"
   },
   "engines": {
