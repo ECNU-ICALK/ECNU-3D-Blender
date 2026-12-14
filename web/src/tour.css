@@ -1617,3 +1617,75 @@ body[data-step='2'] #strip button {
     padding: 7px 12px;
   }
 }
+#panel #campusMap {
+  background: #244d43;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 15px;
+  margin: 0 0 12px;
+  cursor: pointer;
+}
+
+#panel #campusMap:hover {
+  background: #163630;
+}
+#campusLayout.expanded {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(204px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+#campusLayout.expanded #atlas {
+  width: min(100%, 48vh);
+  margin: auto;
+  cursor: crosshair;
+}
+#panel #campusPlaces h3 {
+  margin: 0 0 11px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#panel #campusPlaces button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  border-radius: 0;
+  padding: 9px 10px;
+  color: #18392f;
+  font-weight: 600;
+  background: none;
+  border-top: 1px solid #dde3df;
+}
+#panel #campusPlaces button:hover {
+  background: #e9efeb;
+  border-radius: 8px;
+}
+#panel #campusPlaces small {
+  font-size: 12px;
+  display: block;
+  color: #606d65;
+  font-weight: 400;
+  margin-top: 3px;
+}
+#panel #campusPlaces b {
+  color: #853145;
+}
+@media (max-width: 630px) {
+  #campusLayout.expanded {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #campusPlaces {
+    width: 100%;
+  }
+  #panel #campusPlaces button {
+    display: inline-flex;
+    vertical-align: top;
+    width: 50%;
+    font-size: 13px;
+    padding: 9px 5px;
+  }
+}

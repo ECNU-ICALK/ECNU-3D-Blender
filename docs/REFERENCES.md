@@ -6,6 +6,10 @@
 
 ## 中山北路正门
 
+**校门外的公交**　[华师大交通指引](https://math.ecnu.edu.cn/other/lx.htm)列有途经华东师大站的 67 路。车身比例参考[申沃 iEV12 车型资料](https://chejiahao.m.autohome.com.cn/info/3694498?from=pc)。画面为模拟，无法据此判断实际运营车型、班次或当日车流。
+
+**大夏书店与门楼**　根据[校园导览](https://www.ecnu.edu.cn/info/1094/64583.htm)和[东门修缮记录](https://www.ecnu.edu.cn/info/1094/54917.htm)核对书店与校门的相对位置及门楼外观。
+
 **东门 · 站在门前抬头望**　[来源](https://www.ecnu.edu.cn/info/1094/54917.htm) · [实拍](https://www.ecnu.edu.cn/__local/7/94/40/5E958A0035510E6F1790684AB78_990E7384_251EBE.jpg?e=.jpg)  
 2021 年修缮后，横排金色校名与暖白石材并置，主拱两边的竖向石饰呈高低错落的两组。照片拍摄时移门关闭。
 
@@ -19,6 +23,8 @@
 门楼外侧有狭长的竖窗，底部有小雨篷，正面右侧可见两块方形号牌。
 
 ## 华夏路
+
+**林荫和落叶**　参照[华夏路沿线照片](https://www.ecnu.edu.cn/info/1095/2130.htm)调整树冠遮蔽，结合[落叶景观报道](https://www.ecnu.edu.cn/info/1183/58749.htm)在地面补充散落的叶片。树木尺寸和落叶分布按场景估算。
 
 **华夏路 · 悬铃木与树影**　[来源](https://www.ecnu.edu.cn/info/1095/2130.htm) · [实拍](https://www.ecnu.edu.cn/__local/B/B7/F2/089CE11557165C53F42BE95BD28_FCAAB82F_DF35.jpeg?e=.jpeg)  
 校方转载的沿路实拍。灰色路面有浅黄色虚线，黄色路缘沿浅灰铺砖延伸，两侧悬铃木的树冠在道路上空交叠。
@@ -67,6 +73,8 @@
 坡屋面覆灰瓦，檐口下方为浅色墙面、红色山花边框和深色窗格。
 
 ## 理科大楼
+
+**阶梯旁的赠石**　[校友赠石记录](https://sei.ecnu.edu.cn/86/0a/c33170a361994/page.htm)提供了「开信息之门，启智慧人生」的题字依据。石块形状和位置按照片估算。
 
 **理科大楼 · 从校园上方看双塔**　[来源](https://70.ecnu.edu.cn/styx.htm) · [实拍](https://70.ecnu.edu.cn/__local/F/A6/46/AEAB404CB2D73BD954916232237_B1FCD8CB_FAAC.jpg)  
 可以辨认两座米色塔楼、连续的水平窗带和下部的裙房关系。

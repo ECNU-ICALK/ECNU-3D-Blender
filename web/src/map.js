@@ -21,7 +21,7 @@ export function mapTools(data) {
     const route = data.route;
     ctx.fillStyle = '#dae5db';
     ctx.fillRect(0, 0, w, h);
-    if (img.complete && img.naturalWidth) ctx.drawImage(img, u(-220), v(210), 680 * z, 340 * z);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, u(-370), v(550), 900 * z, 1200 * z);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -134,5 +134,46 @@ export function mapTools(data) {
     }
     return res;
   }
-  return { map, clicked, img };
+  function campus(cv, walk) {
+    const g = cv.getContext('2d');
+    g.setTransform(2, 0, 0, 2, 740, 1100);
+    if (img.complete) g.drawImage(img, -370, -550, 900, 1200);
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.beginPath();
+    for (const [x, y] of data.route) g.lineTo(x, -y);
+    g.strokeStyle = '#fff';
+    g.lineWidth = 10;
+    g.stroke();
+    g.strokeStyle = '#a12942';
+    g.lineWidth = 5;
+    g.stroke();
+    g.textAlign = 'center';
+    g.font = 'bold 23px system-ui';
+    for (const [txt, x, y] of [
+      ['文史楼', 289, 180],
+      ['中山北路正门', 394, 75],
+      ['图书馆', 79, 144],
+      ['田径场', -108, 151],
+      ['理科大楼', -200, 82],
+      ['大学生活动中心', -11, 334],
+      ['体育馆', 367, 23],
+      ['丽娃河', 22, -121],
+      ['N ↑', 481, 488],
+    ]) {
+      g.strokeStyle = '#fffcf3';
+      g.lineWidth = 6;
+      g.strokeText(txt, x, -y);
+      g.fillStyle = '#243d34';
+      g.fillText(txt, x, -y);
+    }
+    g.fillStyle = '#006f99';
+    g.strokeStyle = 'white';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(walk.x, -walk.y, 10, 0, 2 * Math.PI);
+    g.fill();
+    g.stroke();
+  }
+  return { map, clicked, img, campus };
 }

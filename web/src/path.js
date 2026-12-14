@@ -1,4 +1,4 @@
-import { height } from './heights';
+import { height } from './heights.js';
 export const dist = (x, y, a, b) => Math.hypot(x - a, y - b);
 export const clamp = (x, a, b) => Math.min(Math.max(x, a), b);
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -35,24 +35,34 @@ export function course(r, block) {
     }
     return res;
   }
-  function plant(x, y, rad) {
-    let cx = (x + 210) * 10,
-      cy = (y + 96) * 10,
-      r = rad * 10;
-    for (let j = Math.floor(cy - r); j <= cy + r; j++)
-      for (let i = Math.floor(cx - r); i <= cx + r; i++) {
-        if (i >= 0 && j >= 0 && i < 6600 && j < 3000 && (i + 0.5 - cx) ** 2 + (j + 0.5 - cy) ** 2 < r * r)
-          block[j * 6600 + i] = 1;
-      }
+  // Preserve the 10 cm collision grid beside the guided route. The 20 cm grid
+  // covers the whole footprint, including water, building walls and the sports grounds.
+  const fine = block.subarray(0, 19800000),
+    full = block.subarray(19800000);
+  function plant(x, y, radius) {
+    for (const [map, X, Y, W, H, Q] of [
+      [fine, 210, 96, 6600, 3000, 10],
+      [full, 370, 650, 4500, 6000, 5],
+    ]) {
+      const a = (x + X) * Q,
+        b = (y + Y) * Q,
+        r = radius * Q;
+      for (let j = Math.max(0, Math.floor(b - r)); j <= Math.min(H - 1, b + r); j++)
+        for (let i = Math.max(0, Math.floor(a - r)); i <= Math.min(W - 1, a + r); i++)
+          if ((i + 0.5 - a) ** 2 + (j + 0.5 - b) ** 2 <= r * r) map[j * W + i] = 1;
+    }
   }
-  const around = [0];
-  for (let i = -2; i <= 2; i++)
-    for (let j = -2; j <= 2; j++) if (i * i + j * j <= 6 && i * i + j * j > 0) around.push(i + j * 6600);
-  function open(x, y, limit = true) {
-    if (x < -209 || x >= 449 || y < -95 || y >= 203) return false;
-    const k = (((x + 210) * 10) | 0) + 6600 * (((y + 96) * 10) | 0);
-    for (let i of around) if (block[k + i]) return false;
-    return !limit || near(x, y).d < 66;
+  function open(x, y) {
+    if (x < -368 || y < -648 || x >= 528 || y >= 548) return false;
+    const w = 4500,
+      k = Math.floor((y + 650) * 5) * w + Math.floor((x + 370) * 5);
+    if (x > -209 && x < 449 && y > -95 && y < 203 && near(x, y).d < 66) {
+      const z = Math.floor((y + 96) * 10) * 6600 + Math.floor((x + 210) * 10);
+      for (let j = -2; j <= 2; j++)
+        for (let i = -2; i <= 2; i++) if (i * i + j * j <= 6 && fine[z + j * 6600 + i]) return false;
+      return true;
+    }
+    return !(full[k] || full[k + 1] || full[k - 1] || full[k - w] || full[k + w]);
   }
   function can(x, y, a, b) {
     return open(a, b) && Math.abs(height(x, y) - height(a, b)) < 0.229;
@@ -147,5 +157,10 @@ export function course(r, block) {
     }
     return null;
   }
-  return { total, seg, pos, near, plant, open, can, clear, join };
+  function landing(x, y) {
+    if (!open(x, y)) return false;
+    const cell = Math.floor((y + 650) * 5) * 4500 + Math.floor((x + 370) * 5);
+    return full[cell] === 0;
+  }
+  return { total, seg, pos, near, plant, open, can, clear, join, landing };
 }

@@ -1,5 +1,6 @@
 export const vert = `
 attribute vec4 paint;
+uniform float time;
 varying vec4 vpaint;
 varying vec3 wp;
 varying vec2 tc;
@@ -11,6 +12,17 @@ void main(){
 
  #ifdef USE_INSTANCING
  p=instanceMatrix*p;
+ float wave=time*1.39+p.x*.639+p.y*.37;
+ float bud=clamp((position.z-1.9)*.14,0.,1.);
+ p.xy+=vec2(.062,.032)*bud*(sin(wave*.6)+.34*sin(time*1.95+p.z*.8));
+ if(paint.a*255.<12.5){
+   p.xyz+=vec3(.018,.014,.021)*sin(wave*1.7+position.z*3.1)*(.43+uv.x);
+   float seed=sin(dot(instanceMatrix[3].xy,vec2(.84,1.77)));
+   p.xy+=position.xy*seed*.052*sin(position.z*1.18+position.x*.7+position.y*.5);
+   p.z+=.21*seed*sin(position.y*1.1+position.z*.78);
+   float twist=sin(dot(instanceMatrix[3].xy,vec2(.542,.876))+position.y*.85);
+   vpaint.rgb*=vec3(1.0+.071*twist,1.0+.05*twist,1.-.11*twist);
+ }
  float h=fract(dot(instanceMatrix[3].xy,vec2(.4131,.6447)));
  vpaint.rgb*=vec3(.875+h*.19,.92+h*.13,.99-h*.05);
  #endif
@@ -22,7 +34,8 @@ varying vec3 wp;
 varying vec2 tc;
 
 uniform sampler2D leaves,sky,shmap,grain,ao,probe;
-uniform float bearing;
+uniform float bearing,time;
+uniform sampler2D mobileDepth;uniform mat4 mobileMatrix;
 uniform bool writing;
 uniform float dd;
 uniform mat4 lightmat;
@@ -68,37 +81,54 @@ void main(){
  vec3 an=abs(n);
  vec2 xy=an.z>.64?p.xy:vec2(an.x>an.y?p.y:p.x,p.z);
  float vis=shadow(p,facing);
+ vec3 ac=(mobileMatrix*vec4(p,1.)).xyz*.5+.5;
+ if(ac.x>.005&&ac.y>.005&&ac.x<.995&&ac.y<.995&&p.z<5.){
+  float light=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+   light+=step(ac.z-.00012,texture2D(mobileDepth,ac.xy+vec2(float(i),float(j))*.000565).r)/9.;
+  vis=min(vis,light);
+  c*=.84+.16*light;
+ }
  float diffuse=facing*vis;
- vec3 fill=vec3(.607,.627,.675)*(.96+.105*n.z);
+ vec3 fill=vec3(.64,.668,.698)*(.96+.105*n.z);
  vec3 spec=vec3(0.);
  float fres=pow(clamp(1.-dot(e,n),0.,1.),4.);
  vec3 refl=reflect(-e,n);
  if(k==12){
-  float value=.671+.55*leaf.r;
+  float value=.601+.51*leaf.r+.13*leaf.g;
   c*=vec3(1.02,1.105,1.04)*value;
-  fill*=.79+.18*min(p.z*.14,1.);
+  fill*=.85+.17*min(p.z*.14,1.);
+  float sunward=pow(max(0.,dot(-e,sun)),3.);
+  c*=vec3(.92,1.,.98)+vec3(.45,.32,.09)*sunward+.129*(noise2(p.xy*3.4)-.45);
+  fill+=.135*vec3(.89,1.,.46)*smoothstep(.25,.81,leaf.r);
   diffuse*=.82;
  }else if(k>=13){
-  vec2 uv=(p.xy+vec2(.218,-.511)*p.z)*4.28;
+  vec2 uv=p.xy*4.72+vec2(.9,2.8)*p.z+noise2(p.xy*11.+p.z*3.7)*.67;
   float patternBark=stone(uv)*.69+stone(p.xy*24.+p.z*3.)*.31;
   float scale=noise2(uv*17.)-.5;
   if(k==14){
-    c=mix(vec3(.30,.29,.235),vec3(.65,.605,.49),smoothstep(.33,.427,patternBark));
-    c=mix(c,vec3(.88,.854,.76),smoothstep(.577,.67,patternBark));
+    c=mix(vec3(.32,.318,.26),vec3(.554,.557,.471),smoothstep(.33,.427,patternBark));
+    c=mix(c,vec3(.745,.729,.642),smoothstep(.577,.67,patternBark));
     c=mix(vec3(.814,.82,.78),c,smoothstep(1.015,1.07,p.z+.055*scale));
   }else{
     float bark=stone(p.xy*55.+p.z*2.);
     c*=.57+.47*patternBark+.48*bark;
   }
-  c*=.95+.45*scale;
+  c*=.91+.32*scale+.21*stone(p.xy*48.+vec2(.34,3.2)*p.z);
+  c*=.67+.33*smoothstep(.045,.32,p.z);
  }else if(k==3){
   float h=smoothstep(-.22,.47,refl.z+.1*noise2(refl.xy*12.));
   vec3 glass=mix(vec3(.115,.17,.18),env(vec3(refl.xy,max(.06,refl.z)))*vec3(.64,.76,.855),h);
   c=mix(c*.71,glass,.42+.29*fres);
-  spec=glass*(.046+.16*fres)+around(refl)*(.30+.21*fres)*vec3(.76,.895,.98);
+  vec2 windowID=floor(vec2(xy.x*.44,(p.z+.12)*.286));
+  float wb=noise2(windowID*27.44);
+  vec3 warp=normalize(refl+vec3(.006*wb,.008*wb,.002));
+  spec=glass*(.046+.16*fres)+around(warp)*(.26+.245*fres)*vec3(.76,.895,.98);
+  c*=.72+.55*wb;
+  if(an.z<.4&&wb>.71&&p.z>2.)c=mix(c,vec3(.54,.54,.50)+.088*sin(61.*xy.x),.265);
   diffuse*=.24;
  }else if(k==4){
-  float a=stone(p.xy*vec2(3.5,18.));
+  float a=stone(p.xy*vec2(3.5,18.)+vec2(.14,-.61)*time);
   vec3 r=reflect(-e,normalize(n+vec3(a-.48,noise2(p.xy*13.)-.52,0.)*.085));
   c=vec3(.139,.256,.222)*(.88+.45*a);
   spec=around(r)*(.21+.58*fres)*(.6+.47*a);
@@ -106,7 +136,12 @@ void main(){
   float m=stone(xy*.54);
   float fleck=texture2D(grain,xy*.63).g-.5;
   c*=.89+.205*(m-.46)+.15*(noise2(xy*11.)-.45)+.47*fleck;
-  c*=vec3(.99,.999,1.04);
+  c*=vec3(1.125,1.14,1.16);
+  float u=dot(p.xy-vec2(398.47,90.55),vec2(-.28,.96));
+  if(p.x<397.&&p.x>165.&&abs(u)<4.) {
+    float lane=abs(abs(u)-1.94);
+    c*=1.-.084*exp(-3.6*(lane-.64)*(lane-.64));
+  }
   spec+=.046*fres;
  }else if(k==2 || k==6 || k==7){
   vec2 uv=mat2(.966,-.259,.259,.966)*xy;
@@ -125,9 +160,9 @@ void main(){
  }else if(k!=11){
   c*=.98+.083*(stone(xy*1.54)-.45)+.055*(noise2(xy*62.)-.5);
  }
- vec3 light=fill+diffuse*vec3(.657,.583,.476);
+ vec3 light=fill+diffuse*vec3(.674,.618,.528);
  vec3 rgb=c*light+spec;
- if(p.z<5.&&k!=4&&k!=12){
+ if(p.z<5.&&k!=4&&k!=12&&p.x>-209.&&p.x<449.&&p.y>-95.&&p.y<203.){
   float oc=texture2D(ao,(p.xy+vec2(210.,96.))/vec2(660.,300.)).r;
   float contact=mix(.53,1.46,smoothstep(.45,.88,n.z));
   rgb*=1.-oc*(1.-smoothstep(.10,3.5,p.z))*contact;
@@ -135,7 +170,7 @@ void main(){
  
  if(an.z<.62)rgb*=.67+.33*smoothstep(-.02,.46,p.z);
  rgb=rgb-.32*max(vec3(0.),rgb-.88);
- float mist=1.-exp(-.00116*dist-.000016*dist*dist);
+ float mist=1.-exp(-.00103*dist-.000012*dist*dist);
  gl_FragColor=vec4(mix(rgb,vec3(.811,.857,.889),mist),1.);
 }`;
 export const screen = `

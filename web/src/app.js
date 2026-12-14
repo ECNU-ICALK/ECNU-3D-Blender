@@ -200,7 +200,7 @@ function info() {
   const mk = marks.find((m) => m[0] > s + 1.3) || marks.at(-1);
   const dest = q.d > 5 ? [q.x, q.y] : road.pos(Math.min(s + Math.max(4, q.d * 2 + 4), road.total));
   wayDir = done ? angle(73) : vector(walk.x, walk.y, ...dest);
-  $('heading').textContent = regions.filter((a) => a[0] <= s).at(-1)[1];
+  $('heading').textContent = q.d > 44 ? '校园漫游' : regions.filter((a) => a[0] <= s).at(-1)[1];
   $('mode').textContent = done ? '已抵达' : auto ? (goals.length ? '返回主路' : '自动带路') : '自由行走';
   $('distance').textContent = done
     ? '计算机科学与技术学院'
@@ -215,7 +215,7 @@ function info() {
         ? '转向步行路线'
         : mk[1] + '　' + Math.max(1, Math.round(mk[0] - s)) + ' m');
   $('progress').style.width = (100 * s) / road.total + '%';
-  $('room').hidden = s < 658;
+  $('room').hidden = s < 658 || q.d > 48;
   $('room').lastChild.textContent = '双塔全景';
   board.map($('radar'), walk);
 }
@@ -247,7 +247,6 @@ function move(dx, dy) {
     } else if (Math.abs(dx) > 0.00001 && road.can(x, y, x + dx, y)) walk.x += dx;
     else if (Math.abs(dy) > 0.00001 && road.can(x, y, x, y + dy)) walk.y += dy;
     else {
-      if (road.near(x, y).d > 65.5) note('已到漫游边界 · 自动带路可回主路', 1350);
       break;
     }
     remember();
@@ -310,6 +309,9 @@ function adjust(dx, dy) {
   looking = performance.now() + 2900;
 }
 const has = (k) => (keys.has(k) ? 1 : 0);
+let lifeTime = 0,
+  lastFilm = 0,
+  pausedLife = false;
 function loop(t) {
   let dt = Math.min(0.1, (t - last) * 0.001);
   last = t;
@@ -337,11 +339,27 @@ function loop(t) {
         dirty = true;
         $('hint').style.opacity = 0;
       }
+      // The approach starts on the pavement, with the bus on the street behind the gate.
+      if (auto && leavingAt > t && pointer === null && looking < t && !pausedLife) {
+        const u = lifeTime;
+        const toGate = clamp((u - 1.65) / 3.45, 0, 1),
+          k = toGate * toGate * (3 - 2 * toGate);
+        walk.yaw = (0.44 + 0.22 * Math.min(u, 2.55)) * (1 - k) + angle(61) * k;
+        walk.pitch = -0.02 + 0.22 * k;
+        walk.fov = 56 + 5 * k;
+        dirty = true;
+      }
       if (auto && t > leavingAt) follow(dt, t);
       walk.z = height(walk.x, walk.y) + 1.62;
     }
-    if (dirty) {
-      if (!id && (t - refreshUI > 75 || !auto)) {
+    const animated = !id && !inside && !pausedLife;
+    if (animated) {
+      lifeTime += dt;
+      r.time(lifeTime);
+    }
+    if (dirty || (animated && t - lastFilm > 30)) {
+      lastFilm = t;
+      if (!id && dirty && (t - refreshUI > 75 || !auto)) {
         info();
         refreshUI = t;
       }
@@ -433,6 +451,8 @@ function leave(jump = false) {
   info();
 }
 function returnStart() {
+  lifeTime = 0;
+  r.time(0);
   stop();
   trail = [];
   selected = true;
@@ -682,9 +702,16 @@ function beginWalk() {
   returnStart();
   speed = 2;
   $('speed').textContent = '2×';
-  leavingAt = performance.now() + 1500;
+  pausedLife = false;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  leavingAt = performance.now() + (calm ? 0 : 5300);
   start();
-  note('从中山北路正门出发　·　移动可接管，空格可暂停', 3100);
+  if (!calm) {
+    walk.yaw = 0.44;
+    walk.pitch = -0.02;
+    walk.fov = 56;
+  }
+  note('中山北路 · 正门外　　拖动环视，按空格可暂停带路', 4200);
 }
 function visit() {
   if (inside) setIndoor(0);
@@ -1020,8 +1047,8 @@ function showMap() {
   }
   modal(
     'map',
-    '步行地图',
-    '<p>蓝色箭头是你的步行位置，红线为约 714 米的推荐路线。点红点或地名查看全景，沿途全景可选择“从这里走”。</p><canvas id="atlas" width="2040" height="1020"></canvas><p class="credit">校园模型示意图　·　' +
+    '校园地图',
+    '<p>蓝色箭头是你的步行位置，红线为约 714 米的推荐路线。点红点或地名查看全景，切换全校地图可自选起点。</p><canvas id="atlas" width="2040" height="1020"></canvas><p class="credit">校园模型示意图　·　' +
       link('https://www.openstreetmap.org/copyright', '© OpenStreetMap 贡献者') +
       '　·　' +
       link(
@@ -1035,8 +1062,118 @@ function showMap() {
       '</div>',
   );
   const cv = $('atlas');
-  board.map(cv, walk, true, id && group === 0 ? data.cam[id] : null);
+  const places = $('places');
+  const swap = document.createElement('button');
+  swap.id = 'campusMap';
+  swap.textContent = '全校地图 · 自选起点';
+  const text = cv.previousElementSibling;
+  const intro = text.textContent;
+  text.after(swap);
+  const layout = document.createElement('div'),
+    picker = document.createElement('aside');
+  layout.id = 'campusLayout';
+  picker.id = 'campusPlaces';
+  cv.before(layout);
+  layout.append(cv, picker);
+  const walks = [
+    ['中山北路', '正门外看公交', 422.45, 97.61, 432, 105, 0.012],
+    ['大夏书店', '校门北侧街景', 418, 97, 408, 112, 0.092],
+    ['华夏路', '梧桐与骑车人', 341, 73.4, 313, 65.4, 0.043],
+    ['大草坪', '朝北看群贤堂', 287, 106, 282, 169, 0.05],
+    ['图书馆', '沿河的林荫路', 101, 91, 67, 133, 0.18],
+    ['共青场', '田径跑道与双塔', -141, 152, -155, 82, 0.074],
+    ['理科大楼', '阶梯旁的赠石', -153.9, 57.38, -156.59, 56.68, -0.09],
+    ['南操场', '跑道与看台', -122, -404, -116, -372, 0.014],
+  ];
+  picker.innerHTML =
+    '<h3>从这里出发</h3>' +
+    walks
+      .map(
+        ([name, hint], i) =>
+          '<button data-walk="' +
+          i +
+          '"><span>' +
+          name +
+          '<small>' +
+          hint +
+          '</small></span><b>↗</b></button>',
+      )
+      .join('');
+  picker.querySelectorAll('[data-walk]').forEach(
+    (button, j) =>
+      (button.onclick = () => {
+        const [, , x, y, a, b, pitch] = walks[j];
+        relocate(x, y, a, b, pitch, j);
+      }),
+  );
+  let whole = road.near(walk.x, walk.y).d > 67;
+  function refresh() {
+    swap.textContent = whole ? '查看导览路线' : '全校地图 · 自选起点';
+    places.hidden = whole;
+    picker.hidden = !whole;
+    layout.classList.toggle('expanded', whole);
+    text.textContent = whole
+      ? '点击道路或空地自由行走，也可选择下方地点。蓝点是你的位置，红线通往理科大楼。按 R 回正门。'
+      : intro;
+    cv.width = whole ? 1800 : 2040;
+    cv.height = whole ? 2400 : 1020;
+    if (whole) board.campus(cv, walk);
+    else board.map(cv, walk, true, id && group === 0 ? data.cam[id] : null);
+  }
+  swap.onclick = () => {
+    whole = !whole;
+    refresh();
+  };
+  refresh();
+  function relocate(x, y, targetX, targetY, pitch = 0.028, index = -1) {
+    for (let d = 0; d <= (index < 0 ? 10 : 16); d += 0.55)
+      for (let a = 0; a < 6.28; a += 0.28) {
+        const X = x + d * Math.cos(a),
+          Y = y + d * Math.sin(a);
+        if (
+          !road.landing(X, Y) ||
+          !road.landing(X + 0.48, Y) ||
+          !road.landing(X - 0.48, Y) ||
+          !road.landing(X, Y + 0.48) ||
+          !road.landing(X, Y - 0.48)
+        )
+          continue;
+        const n = road.near(X, Y);
+        let yaw = vector(X, Y, targetX ?? n.x, targetY ?? n.y),
+          ok = false;
+        for (let off of [0, 0.42, -0.42, 0.94, -0.94, 1.57, -1.57, 2.45, -2.45, 3.14]) {
+          if (index >= 0 && Math.abs(off) > 0.42) break;
+          if (road.clear(X, Y, X + Math.sin(yaw + off) * 2.1, Y + Math.cos(yaw + off) * 2.1)) {
+            yaw += off;
+            ok = true;
+            break;
+          }
+        }
+        if (!ok) continue;
+        stop();
+        selected = true;
+        setIndoor(0);
+        leave();
+        trail = [];
+        if (index >= 0) {
+          lifeTime = [1.56, 0, 1.3, 4, 5, 13, 7, 14][index];
+          pausedLife = false;
+          r.time(lifeTime);
+        }
+        Object.assign(walk, { x: X, y: Y, z: height(X, Y) + 1.62, yaw, pitch, fov: index === 6 ? 52 : 61 });
+        dirty = true;
+        info();
+        note('自由行走 · 按 M 选位置，R 回正门');
+        return;
+      }
+    text.textContent = '请点校内道路或空地，避开建筑、水域和围墙。';
+  }
   cv.onclick = (e) => {
+    if (whole) {
+      const b = cv.getBoundingClientRect();
+      relocate(((e.clientX - b.left) / b.width) * 900 - 370, 550 - ((e.clientY - b.top) / b.height) * 1200);
+      return;
+    }
     let n = board.clicked(e, cv);
     if (n) routePoint(n);
   };
@@ -1121,15 +1258,17 @@ function help() {
   modal(
     'help',
     '漫游与画质',
-    '<p>在校园全景里点开任一标记，或按“逐点参观”依次看七处地标。点红色的“理科大楼”后，从正门以 2 倍速自动出发。可切换 1、2、4 倍速。抵达门口，点“进入计算机学院”，按标记了解设施。</p><div class="bindings"><kbd>W A S D</kbd>前后左右移动　<kbd>Shift</kbd>加速<br><kbd>← →</kbd>转向　<kbd>↑ ↓</kbd>前进后退　<kbd>Q E</kbd>低头抬头<br><kbd>P</kbd>切换全景　<kbd>M</kbd>地图　<kbd>R</kbd>回正门<br><kbd>空格</kbd>开始或暂停带路　<kbd>H</kbd>隐藏或显示界面　<kbd>F</kbd>全屏</div><p>按住鼠标拖动环视，滚轮或双指缩放。点击上方的定位标记图标，可隐藏或显示标记。点底部鼠标图标后移动鼠标即可转头，按 Esc 松开。触屏用左下摇杆移动，右侧拖动环视。点击左下方的方向箭头可转向主路。</p><div class="row"><button id="quality">切换到' +
+    '<p>步行时按 M 打开校园地图。正门外的公交与校内人流为动画模拟，不代表实时车次和行人。全景为静态模型渲染。</p><p>在校园全景里点开任一标记，或按“逐点参观”依次看七处地标。点红色的“理科大楼”后，从正门以 2 倍速自动出发。可切换 1、2、4 倍速。抵达门口，点“进入计算机学院”，按标记了解设施。</p><div class="bindings"><kbd>W A S D</kbd>前后左右移动　<kbd>Shift</kbd>加速<br><kbd>← →</kbd>转向　<kbd>↑ ↓</kbd>前进后退　<kbd>Q E</kbd>低头抬头<br><kbd>P</kbd>切换全景　<kbd>M</kbd>地图与全校漫游　<kbd>L</kbd>暂停人车　<kbd>R</kbd>回正门<br><kbd>空格</kbd>开始或暂停带路　<kbd>H</kbd>隐藏或显示界面　<kbd>F</kbd>全屏</div><p>按住鼠标拖动环视，滚轮或双指缩放。点击上方的定位标记图标，可隐藏或显示标记。点底部鼠标图标后移动鼠标即可转头，按 Esc 松开。触屏用左下摇杆移动，右侧拖动环视。点击左下方的方向箭头可转向主路。</p><div class="row"><button id="quality">切换到' +
       (r.low ? '高清' : '流畅') +
-      '画质</button><button id="restart">回到正门</button><button id="seeIndoor" class="select">学院室内全景</button></div><h3>一路走到理科大楼</h3><p>从中山北路正门沿华夏路过赤水桥，绕过办公楼前的绿岛，经丽虹桥和校训碑走向理科大楼。你可以离开推荐路线，探索周边约 66 米内的区域。自动带路会先尝试绕开障碍回主路，按移动键即可接管。</p><p>全景中用左右方向键切换，按 P 或 Esc 返回原位，保留步行朝向。“从这里走”会以选中全景的方向回到对应路段。想看近处建筑，可用滚轮放大。</p><h3>计算机科学与技术学院</h3><p>学院位于理科大楼。公开照片不足以核实从玻璃门到教室的路线，B504、B112 和科研设备场景独立展示。打开室内全景后，点“室内自由行走”进入独立房间。“返回校园”会回到你进屋前站的位置。</p><p>步行与全景来自同一个校园项目，地标及室内另有早期机位，开门状态或光照可能有差异。景观、位置和尺度均有估算，仅供漫游体验。</p><p class="credit">' +
+      '画质</button><button id="restart">回到正门</button><button id="seeIndoor" class="select">学院室内全景</button></div><h3>一路走到理科大楼</h3><p>从中山北路正门沿华夏路过赤水桥，绕过办公楼前的绿岛，经丽虹桥和校训碑走向理科大楼。按 M 后选择“全校地图 · 自选起点”，再点一个地名或可通行的空地，即可到操场、图书馆等区域自由走动。自动带路会先尝试绕开障碍回主路，按移动键即可接管。</p><p>全景中用左右方向键切换，按 P 或 Esc 返回原位，保留步行朝向。“从这里走”会以选中全景的方向回到对应路段。想看近处建筑，可用滚轮放大。</p><h3>计算机科学与技术学院</h3><p>学院位于理科大楼。公开照片不足以核实从玻璃门到教室的路线，B504、B112 和科研设备场景独立展示。打开室内全景后，点“室内自由行走”进入独立房间。“返回校园”会回到你进屋前站的位置。</p><p>步行与全景来自同一个校园项目，地标及室内另有早期机位，开门状态或光照可能有差异。景观、位置和尺度均有估算，仅供漫游体验。</p><p class="credit">' +
       link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors · ODbL') +
       '　' +
       link('https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky', '天空 · Poly Haven CC0') +
       '　Three.js · MIT</p><p class="credit">' +
-      link('https://github.com/ECNU-ICALK/ECNU-3D-Blender', 'ECNU-ICALK · 走进中北') + '　原创代码 MIT　' +
-      link('https://creativecommons.org/licenses/by/4.0/', '原创模型和渲染 CC BY 4.0') + '</p>',
+      link('https://github.com/ECNU-ICALK/ECNU-3D-Blender', 'ECNU-ICALK · 走进中北') +
+      '　原创代码 MIT　' +
+      link('https://creativecommons.org/licenses/by/4.0/', '原创模型和渲染 CC BY 4.0') +
+      '</p>',
   );
   on('quality', () => {
     r.quality();
@@ -1255,6 +1394,10 @@ window.onkeydown = (e) => {
   keys.add(k);
   if (e.repeat) return;
   switch (k) {
+    case 'KeyL':
+      pausedLife = !pausedLife;
+      note(pausedLife ? '已暂停人车与风景动画' : '已恢复人车与风景动画');
+      break;
     case 'KeyR':
       returnStart();
       break;
@@ -1306,6 +1449,19 @@ async function run() {
   info();
   const target = Number(location.hash.slice(1));
   await view(data.panos[target] ? target : 74);
+  if (location.search.includes('studio'))
+    window.studio = {
+      road,
+      r,
+      walk,
+      stage,
+      frame(x, y, z, yaw, pitch, fov, t) {
+        ready = false;
+        r.time(t);
+        r.draw({ x, y, z, yaw, pitch, fov }, false);
+        return stage.toDataURL('image/jpeg', 0.957).split(',')[1];
+      },
+    };
   ready = true;
   opening = false;
   dirty = true;
