@@ -26,3 +26,12 @@ ECNU-Tour.html
 # 独立的离线网页由 lesson/ 源码构建，成品通过 Releases 发布
 /lesson/ECNU-Lesson*.html
 /lesson/私藏参考/
+
+/lesson/ECNU-Bell.html
+/director/filmframes/
+/director/mobileframes/
+/director/release/
+/director/*.wav
+/director/music/*.wav
+/director/frames.json
+/director/film.srt

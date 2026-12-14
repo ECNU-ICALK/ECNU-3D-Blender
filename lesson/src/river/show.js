@@ -1,3 +1,10 @@
+import {tallFrame,tallPicture} from './bellMobile.js'
+import {picture} from './bellPicture.js'
+import {frameAt} from './track.js'
+import {portrait} from './portrait.js'
+import {reunion} from './alumni.js'
+import {master as exportFilm} from './screen.js'
+import {director as makeShort} from './short.js'
 import {projection,lengthSec,notes,stops,sections,lastAt,flightAt,roomIndex,roomTimes,exhibits} from './lesson.js'
 import {createLens,views} from './lens.js'
 import {traceAt} from './traces.js'
@@ -29,7 +36,7 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
  let card=-1,cut=-1,initial=0
  const captions=data.cues||notes.map(([t,s],i)=>[t,notes[i+1]?.[0]||lengthSec,s])
  root.innerHTML=`
- <div id="book">
+ <div id="book"><button id="alumniBack">校友短片 · 同学，这边！</button>
   ${button('openLens',icon('M3 4h18v16H3zM12 1v22M8 9l-3 3 3 3m8-6 3 3-3 3')+'今昔对照')}<div id="imprint">${wave} 华东师范大学 <i></i> 中北校区</div>
   <div id="coverCopy"><small>丽 娃 河 畔　 /　 时 空 漫 游</small>
    <h1>一堂课有多远<span>？</span></h1>
@@ -74,6 +81,18 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
    }
  })
  $('openLens').onclick=()=>lens.open()
+ let alumniReturn=-1
+ const alumni=studio?null:reunion({engine,art,root,world,music:data.reunion,
+  quit(){showBook()},
+  walk(i,sec){
+   branch=null
+   if(roomIndex(sec)>=0){go(sec,false,false);look();return}
+   go(sec,false,false);alumniReturn=i
+   document.getElementById('showFilm').textContent='回到短片'
+   exit()
+  }
+ })
+ $('alumniBack').onclick=()=>alumni.enter()
  const nav={paths,newSite,water:data.water,atlas:data.atlas,eras:data.eras,stops}
  const mini=makeChart($('mini'),{...nav,mini:true})
  const chart=makeChart($('chart'),{...nav,onSelect:i=>{branch=null;go(landmarks[i])}})
@@ -261,13 +280,32 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
  function show(i=-1){
   if(!open){
    begin();open=true;root.hidden=false;document.body.classList.add('reel')
-   if(studio){window.river={render:t=>{art.draw(t)},world,engine,lengthSec};return}
-   if(i===-2){if(cover||t>=lengthSec-.1)showBook();else go(t,true,false)}
-   else if(i>=0)go(eventsAt[i],true,false)
+   if(studio){
+    if(qs.has('bell')){
+     const tall=qs.has('tall'), camera=tall?tallFrame:frameAt
+     const print=qs.has('print'),exportCanvas=print?document.createElement('canvas'):world
+     if(print){exportCanvas.width=world.width;exportCanvas.height=world.height}
+     window.river={engine,world:exportCanvas,lengthSec:96,frameAt,render(t){
+       if(print){
+         const p=camera(t+.125/24);p.save=true
+         engine.time(p.t);engine.draw(p)
+       }
+       const p=camera(t+(print?.375/24:0))
+       if(print)p.dissolve=.5
+       engine.time(p.t);engine.draw(p)
+       if(print)(tall?tallPicture:picture)(exportCanvas,world,t)
+       return p
+     }};return
+    }
+    const draw=makeShort(engine,art);window.river={...(qs.has('raw')?{render:draw,world}:qs.has('vertical')?portrait(world,draw):exportFilm(world,draw)),art,engine,lengthSec:84};return}
+   if(i===-2&&alumniReturn>=0){showBook();alumni.enter(alumniReturn);alumniReturn=-1;document.getElementById('showFilm').textContent='接着听'}
+   else if(i===-2){if(cover||t>=lengthSec-.1)showBook();else go(t,true,false)}
+   else if(i>=0){alumniReturn=-1;document.getElementById('showFilm').textContent='接着听';go(eventsAt[i],true,false)}
    else if(qs.has('time'))go(+qs.get('time')||0,!qs.has('pause'),false)
    else {
     showBook()
     const idx=views.findIndex(v=>v.id===qs.get('lens'))
+    if(idx<0&&!qs.has('lesson'))alumni.enter()
     if(idx>=0){
       lens.open(idx,qs.has('cut')&&Number.isFinite(+qs.get('cut'))?+qs.get('cut'):null)
       if(qs.has('tour')&&!reduce)$('lensPlay').click()
@@ -279,7 +317,7 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
  function loop(n){
   if(!open)return
   raf=requestAnimationFrame(loop)
-  if(document.hidden||drawer||lens.active||n-lastDraw<(cover?65:engine.low?33:16))return
+  if(document.hidden||drawer||alumni?.active||lens.active||n-lastDraw<(cover?65:engine.low?33:16))return
   const dt=prior?clamp((n-prior)/1000,0,.15):0;prior=n;lastDraw=n
   if(cover){
    if(!reduce){initial=365.1+.72*Math.sin(n*.00021);art.draw(initial)}
@@ -302,6 +340,7 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
  }
  function key(e){
   if(e.altKey||e.metaKey||e.ctrlKey)return
+  if(alumni?.active){alumni.key(e);return}
   if(lens.active){lens.key(e);return}
   const k=e.key.toLowerCase()
   if(k==='escape'){
@@ -365,12 +404,12 @@ export function theatre({root,events,engine,esc,world,begin,leave,music,data}){
  }
  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
  window.addEventListener('blur',()=>{held.clear();down=null})
- window.addEventListener('resize',()=>{if(!open||studio)return;if(lens.active)lens.resize();else if(cover)art.draw(initial);else render()})
+ window.addEventListener('resize',()=>{if(!open||studio)return;if(alumni?.active)alumni.resize();else if(lens.active)lens.resize();else if(cover)art.draw(initial);else render()})
  document.addEventListener('visibilitychange',()=>{prior=0;soundSync()})
  async function prepare(phase){
   await art.rooms.ready
   if(studio)return
-  const stops=engine.low?[74]:[74,102,128,182,210,253,267,394]
+  const stops=engine.low?[102]:[74,102,128,182,395]
   for(const [i,sec] of stops.entries()){
    phase.textContent='准备沿途场景　'+(i+1)+' / '+stops.length
    await new Promise(ok=>setTimeout(ok,12));art.draw(sec)

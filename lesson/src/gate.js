@@ -279,7 +279,7 @@ export function buildGate(year) {
   function arch() {
     const early=year<2003, later=year>=2012;
     const graniteTone=()=>early?pick(granite):later?pick(worn):pick(stone);
-    const edgeTone=early?0xcbbcae:0x968f89;
+    const edgeTone=early?0xcdbeb1:0xaba49f;
     // Dressed stone. Only the outer surface is tiled. A continuous grout plane lies behind it.
     function wall(a,b,z,H,side=1,skip=null){
       const w=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -379,11 +379,29 @@ export function buildGate(year) {
       if(early&&year>=1995){
         const u=s*6.53,v=-5.72;
         slab(0xd6d4c8,u,v,.53,1.745,1.807,1.06);
-        slab(0x325061,u,v,1.577,1.697,1.766,1.108);
+        // Retain the opening bounds of these two historical side bays.
+        // The previous solid blue cuboid had coplanar jambs at each corner.
+        // Recess the panes behind the frame. Corners meet at a single post.
+        for(const face of [-1,1])for(const part of [-1,1]){
+          const pane=(pt)=>{
+            const t=ps.length;
+            quad(0x486574,pt(.029,1.06),pt(.82,1.06),pt(.82,2.096),pt(.029,2.096));
+            // A soft sky return on the upper glazing, the lower sash in shade.
+            for(let i=t;i<ps.length;i+=3){
+              const amt=ps[i+2]<1.5?.49:1.31;
+              for(let ch=0;ch<3;ch++)cs[i+ch]*=amt;
+            }
+          };
+          pane((x,z)=>[u+x*part,v+face*.877,z]);
+          pane((y,z)=>[u+face*.834,v+y*part*1.039,z]);
+        }
         for(const i of [-1,1])for(const t of [-1,0,1]){
           slab(0xf2edda,u+.839*t,v+.881*i,1.596,.058,.061,1.233);
-          slab(0xdcd9c9,u+.838*i,v+.881*t,1.596,.065,.071,1.233);
+          if(!t)slab(0xdcd9c9,u+.838*i,v,1.596,.065,.071,1.233);
         }
+        slab(0xb4aea2,u,v,1.072,1.828,1.899,.045);
+        slab(0x655c54,u,v,2.077,1.874,1.944,.046);
+        slab(0xc4bdb1,u,v,.154,1.793,1.851,.132);
         slab(0xd8d2c3,u,v,2.193,2.013,2.056,.197,1.896,1.965);
         slab(0xefe8d7,u,v,2.307,1.893,1.962,.077,1.565,1.639);
       }
@@ -416,14 +434,21 @@ export function buildGate(year) {
         const v=2.10*s;
         const pts=[[a,v,l],[b,v,h],[b,v,12.6],[a,v,12.6]];
         quad(early?0xe2d4c7:0xd3cbc5,...(s<0?pts:pts.reverse()));
-        if(j%5===0) slab(edgeTone,a,v+s*.005,(12.6+l)/2,.012,.009,12.6-l);
+        if(j%5===0&&j!==-60) {
+          const base=Math.max(arc(a-.006),arc(a+.006));
+          const x=a-.007,X=a+.007,y=v+s*.006;
+          quad(edgeTone,[x,y,base],[X,y,base],[X,y,12.6],[x,y,12.6]);
+        }
       }
       quad(0xbfb6aa,[a,-2.10,l],[a,2.10,l],[b,2.10,h],[b,-2.10,h]);
       quad(0xc7c0b5,[a,-2.10,12.6],[b,-2.10,12.6],[b,2.10,12.6],[a,2.10,12.6]);
     }
     for(let j=1;j<=9;j++){
       const z=12.60-.5*j,m=Math.sqrt(Math.max(0,36-(z-4.20)**2));
-      for(const s of [-1,1])for(const d of [-1,1])slab(edgeTone,d*(6+m)*.5,s*2.105,z,6-m,.012,.008);
+      for(const s of [-1,1])for(const d of [-1,1]){
+        const y=s*2.108,x=d*m;
+        quad(edgeTone,[x,y,z-.006],[d*6,y,z-.006],[d*6,y,z+.006],[x,y,z+.006]);
+      }
     }
     [...'華東師範大學'].forEach((k,j)=>{
       const x=(j-2.5)*1.72;
@@ -479,6 +504,13 @@ export function buildGate(year) {
       float freq=max(length(fwidth(gateLocal)),.001);
       float gn=gateGrain(floor(gateLocal*65.));
       float gs=gateGrain(floor(gateLocal*18.));
+      if(gateLocal.z<.10){
+        float ripple=gateGrain(floor(gateLocal*vec3(4.1,1.9,1.)));
+        float trail=abs(abs(gateLocal.x+.085*sin(gateLocal.y*.4))-.84);
+        float stones=gateGrain(floor(gateLocal*33.));
+        diffuseColor.rgb*=.895+.12*ripple+.20*(gs-.5)+.36*(gn-.5)*(1.-smoothstep(.012,.047,freq))-.084*exp(-23.*trail*trail);
+        diffuseColor.rgb+=vec3(.04,.039,.032)*smoothstep(.923,.997,stones);
+      }
       diffuseColor.rgb*=1.+(gn-.5)*.135*(1.-smoothstep(.01,.055,freq))+(gs-.5)*.057*(1.-smoothstep(.02,.12,freq));
     `);
   };

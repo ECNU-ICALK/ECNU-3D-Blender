@@ -12,27 +12,38 @@ export function layout(id){
  return root
 }
 const toneCache=new Map()
-function shade(m,key){
- const skin=key.endsWith('skin'),fabric=key.endsWith('cloth')
- m.customProgramCacheKey=()=>skin?'epidermis':fabric?'linen':'historic'
+export function shade(m,key){
+ const skin=key.endsWith('skin'),fabric=key.endsWith('cloth'),hair=key.endsWith('silk'),eye=key.endsWith('glass')
+ m.customProgramCacheKey=()=>skin?'epidermis':fabric?'linen':hair?'hair':eye?'iris':'historic'
  m.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 localP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n localP=position;')
   s.fragmentShader='varying vec3 localP;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
   vec3 g=localP;
   float fre=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
   ${skin?`
-    // Warm diffuse return and narrow specular along cheek and ear.
-    outgoingLight+=diffuseColor.rgb*(.125+.15*fre)*vec3(1.,.51,.31);
-    outgoingLight+=vec3(.047,.023,.014)*fre;
+    // Approximate soft diffuse light in shadow with a warm grazing return.
+    vec3 subsurface=diffuseColor.rgb*vec3(1.,.62,.47);
+    float shadow=1.-smoothstep(.085,.40,dot(outgoingLight,vec3(.23,.64,.13)));
+    outgoingLight+=subsurface*(.056+.143*shadow+.131*fre);
+    outgoingLight+=vec3(.016,.011,.009)*fre;
+    // Microvariation fades before its wavelength falls below a screen pixel.
+    float m=1.-smoothstep(.001,.0035,length(fwidth(g)));
+    float pores=fract(sin(dot(floor(g*965.),vec3(43.2,73.7,128.1)))*4321.);
+    outgoingLight*=1.+m*.042*(pores-.5);
   `:fabric?`
-    float fiber = sin(g.z*3350.+sin(210.*g.x))*sin((g.x+g.y*.8)*2980.);
-    outgoingLight*=1.+fiber*.09*(1.-smoothstep(.45,2.4,length(vViewPosition)));
-    outgoingLight+=vec3(.022,.024,.027)*fre;
+    vec2 p=vec2(g.z*2180.,(g.x+g.y*.81)*2330.);
+    float weave=sin(p.x+sin(210.*g.x))*sin(p.y);
+    outgoingLight*=1.+weave*.067*(1.-smoothstep(.8,3.26,length(fwidth(p))));
+    outgoingLight+=vec3(.009,.0095,.011)*fre;
+  `:hair?`
+    outgoingLight=outgoingLight*1.24+vec3(.009,.006,.004)*fre;
+  `:eye?`
+    outgoingLight+=diffuseColor.rgb*.12;
   `:''}
   // PBR is linear here. The shared campus buffer already contains display RGB.
-  vec3 L=outgoingLight;
+  vec3 L=max(vec3(0.),outgoingLight);
   vec3 F=clamp((L*(1.76*L+.07))/(L*(1.78*L+.72)+.123),0.,1.);
-  outgoingLight=sRGBTransferOETF(vec4(mix(F,L/(L+vec3(1.)),.28),1.)).rgb;
+  outgoingLight=sRGBTransferOETF(vec4(mix(F,L/(L+vec3(1.)),.40),1.)).rgb;
   #include <opaque_fragment>`)
  }
  return m

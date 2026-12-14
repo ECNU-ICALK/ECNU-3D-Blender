@@ -105,7 +105,7 @@ function cue(j,t,phase){
 
 // Face vertices are converted once to the local space in which the eyes were
 // built. Eye frames do not deform when lids close. Glass contains the eyeballs.
-function prepare(mesh,meta,o,rig,params){
+function prepare(mesh,meta,o,rig,params,mouthRig){
  const {by,bz,sy,cy,sp,cp,eye,eyeSlant,seed,shift,arms}=params
  const geo=mesh.geometry,pa=geo.getAttribute('position'),na=geo.getAttribute('normal')
  const base=pa.array.slice(),normal=na.array.slice(),dst=pa.array,nor=na.array
@@ -124,13 +124,15 @@ function prepare(mesh,meta,o,rig,params){
    h.push(n,a,ty,tz,nx*cy+ny*sy,nb,nc)
    if((skin||glass)&&ty<-.04){
     const v=tz-.055,k=a<0?-1:1,l=(abs(a)-eye)/.015
-    const line=eyeSlant*l+.00047*k*cos(seed)-.0016*max(0,1-l*l)
+    const line=eyeSlant*l+.00039*k*cos(seed)-.0015*max(0,1-l*l)
     const lid=glass?1:(1-ramp(abs(v),.006,.014))*(1-ramp(abs(l),1,1.24))
     const smile=skin?(1-ramp(abs(a),.019,.033))*(1-ramp(abs(v+.065),.007,.018)):0
     const brow=skin?(1-ramp(abs(v-.018),.005,.013))*(1-ramp(abs(l),1,1.76)):0
     const iris=glass&&i%eyeCount>=irisStart?1:0
     if(lid||smile||iris||brow){
-     const lip=smile*((v<-.065?-1:.54)*ramp(abs(v+.065),0,.003))
+     const off=mouthRig?i-mouthRig.begin:-1
+     const lip=off>=0&&off<mouthRig.weights.length?mouthRig.weights[off]:
+      smile*(v<-.065?-.38:.117)*ramp(abs(v+.065),0,.006)
      f.push(h.length-7,lid*(line-v),lip,iris,brow,glass?1:0)
     }
    }
@@ -215,14 +217,31 @@ function prepare(mesh,meta,o,rig,params){
  }
 }
 
+// RMS envelopes from the individual narration takes, 20 samples/s.
+// The vowels lead sound by about one video frame. No recording is needed at run time.
+const speech={
+ arrive:[[1.48,'01365457851000004465796200000694998777844678752000']],
+ answer:[[7.34,'01576478930000395673000'],[9.68,'024997646158854252100']],
+ steps:[[.48,'0366653000000009996300000002349852000'],[3.04,'04655310000000668834677987987863000']]
+}
+function spoken(id,t){
+ for(const [start,data] of speech[id]||[]){
+  const pos=(t-start+.043)*20,i=Math.floor(pos)
+  if(i<0||i>=data.length)continue
+  const val=k=>Number(data[k]||0)
+  const at=k=>(val(k-1)+3*val(k)+val(k+1))/45
+  return at(i)+(at(i+1)-at(i))*smooth(pos-i)
+ }
+ return 0
+}
 function makeActor(node,id,order){
  const {motion:o,rig}=node.userData
  if(!o||!rig||rig.length!==3)return null
  const seed=o.seed??1,f=o.sex==='f',sit=o.pose==='sit',lean=o.lean||0
  const scale=(o.height??(f?1.62:1.70))/1.7,shift=sit?.45/scale-.869:0
  const w=(o.build??1)*(f?.92:1),yaw=o.yaw||0,pitch=(o.pitch||0)-.56*lean
- const eye=.0315*(o.faceWidth??1)*(f?.964:1)*(1+sin(4.1*seed)*.044)+cos(3*seed)*.0027
- const eyeSlant=.00038+.0013*sin(seed)
+ const eye=.0317*(o.faceWidth??1)*(f?.964:1)*(1+sin(4.1*seed)*.044)+cos(3*seed)*.0020
+ const eyeSlant=.00046+.0011*sin(seed)
  const by=-.009*cos(lean)-.585*sin(lean),bz=.94+.585*cos(lean)-.009*sin(lean)+shift
  const arms=[-1,1].map(k=>joint(o,k,w,scale,shift,lean))
  for(let j of arms)j.act=plan(j,id,o)
@@ -232,7 +251,7 @@ function makeActor(node,id,order){
   if(!mesh.isMesh||!mesh.material?.name?.startsWith('人物 · '))continue
   // Geometry ownership is local, including when an extra clones another mesh.
   mesh.geometry=mesh.geometry.clone()
-  const fn=prepare(mesh,mesh.material.name.slice(5),o,rig,p)
+  const fn=prepare(mesh,mesh.material.name.slice(5),o,rig,p,node.userData.mouthRig)
   if(fn)apply.push(fn)
  }
  if(!apply.length)return null
@@ -282,6 +301,24 @@ function makeActor(node,id,order){
    if(id==='defense'&&sit)tilt-=.209*pulse(mod(t*.951+phase,7.46),2.13,2.83,4.29,5.088)
    if(id==='inaugural'&&!sit)tilt-=.116*pulse(r,1,1.711,2.22,3.03)
   }
+  // The short film gives the two gate speakers and the lead dancing
+  // student separate dialogue curves. The historic scenes keep their timing.
+  let syllable=0
+  if(o.voice){
+   syllable=spoken(o.voice,t)
+   const student=o.voice==='arrive',dance=o.voice==='steps'||o.voice==='partner'
+   const listen=student?pulse(t,6.83,7.4,8.18,8.89):pulse(t,2.17,2.72,3.41,4.12)
+   const luggage=pulse(t,9.29,9.99,10.74,11.61)
+   const respond=pulse(t,11.05,11.42,11.54,11.95)
+   if(dance){
+    look=.046*sin(2.6*t)
+    tilt=-.355*pulse(t,2.04,2.71,3.24,3.82)+.045*sin(t*3.57)
+   }else{
+    look=smallMove+(student?-.05:.037)*listen+(student?.083:-.107)*luggage
+    tilt=-.03*listen-.292*luggage-(student?.12:.034)*respond+.019*sin(6.12*t)
+   }
+   tilt+=.022*syllable
+  }
   const blink=mod(t+bphase,blinkPeriod)
   p.close=pulse(blink,0,.069,.088,.19)
   if(cos(phase*4)>.37)p.close+=.71*pulse(blink,.325,.387,.40,.507)
@@ -293,6 +330,10 @@ function makeActor(node,id,order){
   p.look=(1-p.close)*(.00056*sin(v*2.276)+.0014*look)
   p.brow=.00056*sin(v*1.915)+(talk?.00125*glance:0)
   p.lip=talk?(1-pulse(r,2.178,2.432,2.99,3.244))*(.00186*sin(t*22.539)+.00129*sin(t*13.21+.36)+.0009):wave?.00069*sin(v*4.3):0
+  if(o.voice){
+   p.lip=.0087*syllable
+   p.brow+=.0012*syllable+.0015*pulse(t,1.27,1.62,2.21,2.57)
+  }
   for(let j of arms)cue(j,t,phase)
   for(let fn of apply)fn(p,t)
  }

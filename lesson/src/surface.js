@@ -12,19 +12,24 @@ void main(){
 
  #ifdef USE_INSTANCING
  p=instanceMatrix*p;
+ #ifdef USE_INSTANCING_COLOR
+ if(paint.a*255.>16.5)vpaint.rgb=instanceColor;
+ #else
  float wave=time*1.39+p.x*.639+p.y*.37;
  float bud=clamp((position.z-1.9)*.14,0.,1.);
  p.xy+=vec2(.062,.032)*bud*(sin(wave*.6)+.34*sin(time*1.95+p.z*.8));
  if(paint.a*255.<12.5){
-   p.xyz+=vec3(.018,.014,.021)*sin(wave*1.7+position.z*3.1)*(.43+uv.x);
+   float stem=smoothstep(.035,1.15,position.z);
+   p.xyz+=stem*vec3(.018,.014,.021)*sin(wave*1.7+position.z*3.1)*(.43+uv.x);
    float seed=sin(dot(instanceMatrix[3].xy,vec2(.84,1.77)));
-   p.xy+=position.xy*seed*.052*sin(position.z*1.18+position.x*.7+position.y*.5);
-   p.z+=.21*seed*sin(position.y*1.1+position.z*.78);
+   p.xy+=stem*position.xy*seed*.052*sin(position.z*1.18+position.x*.7+position.y*.5);
+   p.z+=stem*.21*seed*sin(position.y*1.1+position.z*.78);
    float twist=sin(dot(instanceMatrix[3].xy,vec2(.542,.876))+position.y*.85);
    vpaint.rgb*=vec3(1.0+.071*twist,1.0+.05*twist,1.-.11*twist);
  }
  float h=fract(dot(instanceMatrix[3].xy,vec2(.4131,.6447)));
  vpaint.rgb*=vec3(.875+h*.19,.92+h*.13,.99-h*.05);
+ #endif
  #endif
  wp=p.xyz; gl_Position=projectionMatrix*viewMatrix*p;
 }`;
@@ -50,18 +55,22 @@ float seam(vec2 uv,float w){
 float shadow(vec3 p,float n){
  vec4 s=lightmat*vec4(p,1.);
  vec3 v=s.xyz*.5+.5;
- float edge=smoothstep(.396,.496,max(abs(v.x-.5),abs(v.y-.5)));
+ vec3 ng=cross(dFdx(v),dFdy(v));
+ vec2 slope=clamp(-ng.xy*sign(ng.z)/max(abs(ng.z),1.e-15),vec2(-2.2),vec2(2.2));
+ float edge=smoothstep(.376,.496,max(abs(v.x-.5),abs(v.y-.5)));
  if(edge>.9999)return .82;
- float b=.000046+min(.00105,dd*.765*sqrt(max(1.-n*n,0.))/max(n,.16));float z=v.z-b;
- vec2 uv=v.xy/dd-.5;
- vec2 r=fract(uv);vec2 q=(floor(uv)+.5)*dd;
- float a=0.;
+ vec2 centre=floor(v.xy/dd)+.5;
+ float a=0.,ws=0.;
  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
- vec2 d=vec2(float(i),float(j));
- vec2 w=vec2(1.5)-abs(d-r+.5);
- a+=step(z,texture2D(shmap,q+dd*d).x)*w.x*w.y;}
- vec2 sum=vec2(2.5)-abs(r-.5);
- return mix(a/(sum.x*sum.y),.82,edge);
+   vec2 tap=(centre+vec2(float(i),float(j)))*dd;
+   vec2 d=tap-v.xy;
+   vec2 w=max(vec2(0.),1.5-abs(d/dd));
+   float weight=w.x*w.y;
+   float z=v.z+dot(slope,d);
+   a+=smoothstep(-.00022,-.000035,texture2D(shmap,tap).r-z)*weight;
+   ws+=weight;
+ }
+ return mix(a/max(.001,ws),.82,edge);
 }
 vec3 around(vec3 r){return texture2D(probe,vec2(.5+(atan(r.x,r.y)-bearing)/6.2831853,.5+asin(clamp(r.z,-1.,1.))/3.14159265)).rgb;}
 vec3 env(vec3 r){return texture2D(sky,vec2(.104+atan(r.x,r.y)/6.2831853,.505+asin(clamp(r.z,-1.,1.))/3.14159265)).rgb;}
@@ -72,6 +81,13 @@ void main(){
    if(abs(l.x)<cut.x&&l.y>cut.y-1.64&&l.y<4.6&&l.z>cut.z-.02&&l.z<cut.w-.07)discard;
    if((k==11||k==12||k==13||k==14)&&abs(l.x)<4.2&&l.y>cut.y-25.&&l.y<cut.y+1.)discard;
    if(abs(l.x)<2.2&&l.y>cut.y-6.&&l.y<cut.y&&l.z>cut.z&&l.z<cut.z+3.6)discard;
+ }
+ // In the modern lane two legacy transverse kerbs project through the asphalt.
+ // Only clip those stone faces inside the lane and only for the modern road.
+ if(k==6 && year>=2021. && wp.z<.159 && wp.x>429. && wp.y>90. && wp.y<108.
+   && abs(vpaint.r-.7843)<.001 && abs(vpaint.g-.7686)<.001 && abs(vpaint.b-.7255)<.001){
+   float start=436.847-(wp.y-98.29)*(wp.y>98.29?.24541:.28113);
+   if(wp.x>start-5.65 && wp.x<start+5.65)discard;
  }
  vec4 leaf=vec4(1.);
  if(k==12){leaf=texture2D(leaves,tc);if(leaf.a<.38)discard;}
@@ -103,7 +119,7 @@ void main(){
  if(ac.x>.005&&ac.y>.005&&ac.x<.995&&ac.y<.995&&p.z<5.){
   float light=0.;
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
-   light+=step(ac.z-.00012,texture2D(mobileDepth,ac.xy+vec2(float(i),float(j))*.000565).r)/9.;
+   light+=step(ac.z-.00012,texture2D(mobileDepth,ac.xy+vec2(float(i),float(j))/vec2(textureSize(mobileDepth,0))).r)/9.;
   vis=min(vis,light);
   c*=.84+.16*light;
  }
@@ -120,6 +136,10 @@ void main(){
   c*=vec3(.92,1.,.98)+vec3(.45,.32,.09)*sunward+.129*(noise2(p.xy*3.4)-.45);
   fill+=.135*vec3(.89,1.,.46)*smoothstep(.25,.81,leaf.r);
   diffuse*=.82;
+ }else if(k==17){
+  vec3 r=around(refl);
+  c*=.9;spec+=mix(vec3(.047,.053,.061),r*.51,.17+.71*fres);
+  spec+=.32*pow(max(dot(refl,sun),0.),26.)*vis;
  }else if(k>=13){
   vec2 uv=p.xy*4.72+vec2(.9,2.8)*p.z+noise2(p.xy*11.+p.z*3.7)*.67;
   float patternBark=stone(uv)*.69+stone(p.xy*24.+p.z*3.)*.31;
@@ -146,33 +166,62 @@ void main(){
   if(an.z<.4&&wb>.71&&p.z>2.)c=mix(c,vec3(.54,.54,.50)+.088*sin(61.*xy.x),.265);
   diffuse*=.24;
  }else if(k==4){
-  float a=stone(p.xy*vec2(3.5,18.)+vec2(.14,-.61)*time);
-  vec3 r=reflect(-e,normalize(n+vec3(a-.48,noise2(p.xy*13.)-.52,0.)*.085));
-  c=vec3(.139,.256,.222)*(.88+.45*a);
-  spec=around(r)*(.21+.58*fres)*(.6+.47*a);
- }else if(k==1){
-  float m=stone(xy*.54);
-  float fleck=texture2D(grain,xy*.63).g-.5;
-  c*=.89+.205*(m-.46)+.15*(noise2(xy*11.)-.45)+.47*fleck;
-  c*=vec3(1.125,1.14,1.16);
-  float u=dot(p.xy-vec2(398.47,90.55),vec2(-.28,.96));
-  if(p.x<397.&&p.x>165.&&abs(u)<4.) {
-    float lane=abs(abs(u)-1.94);
-    c*=1.-.084*exp(-3.6*(lane-.64)*(lane-.64));
+  vec2 flow=p.xy*vec2(1.9,14.)+vec2(.11,-.49)*time;
+  float a=stone(flow);
+  vec2 waves=vec2(a-.5,stone(flow.yx*vec2(1.7,2.5)+time*.27)-.5);
+  vec3 r=reflect(-e,normalize(n+vec3(waves*.147,0.)));
+  c=vec3(.127,.239,.207)*(.90+.37*a);
+  spec=around(r)*(.205+.71*fres)*(.68+.39*a);
+  spec+=vec3(1.,.93,.74)*vis*.39*pow(max(0.,dot(r,sun)),340.);
+ }else if(k==1||k==10){
+  vec2 local=p.xy-vec2(398.47,90.55);
+  float ax=dot(local,vec2(-.96011134,-.27961798));
+  float u=dot(local,vec2(-.27961798,.96011134))+.007+.00025*ax;
+  float m=stone(xy*.65);
+  float grainy=noise2(xy*63.)-.5;
+  float speckle=texture2D(grain,xy*.57).g-.5;
+  float binder=noise2(xy*9.)-.5;
+  float chips=stone(xy*17.3)+.34*speckle;
+  if(k==10){
+    // Worn thermoplastic markings. Keep the pavement in the same space
+    // so a close moving camera never sees grain sliding under the paint.
+    float loss=smoothstep(.656,.872,chips+.14*m+.06*binder);
+    c=mix(c*vec3(.917,.919,.915),vec3(.31,.299,.294),.36*loss);
+    c*=.995+.116*grainy+.123*binder+.15*(m-.5)+.125*speckle;
+    spec+=.026*fres;
+  }else{
+    c*=vec3(1.005,1.022,1.045)*(1.+.168*(m-.5)+.129*binder+.223*grainy+.334*speckle);
+    c+=.043*smoothstep(.715,.861,chips);
+    c*=1.-.20*(1.-smoothstep(.131,.278,chips));
+    if(year>=1984.&&ax>10.&&ax<240.&&abs(u)<4.){
+      float offset=abs(u);
+      float lane=abs(offset-1.94);
+      float wear=lane-.68-.039*sin(ax*.26);
+      float travel=exp(-12.*wear*wear);
+      c*=1.-.124*travel*(.79+.41*stone(vec2(ax*.27,u*4.1)));
+      c+=vec3(.038,.029,.013)*smoothstep(3.31,3.88,offset)*(.41+m);
+      c*=1.-.27*smoothstep(3.58,3.863,offset);
+      spec+=.037*fres*travel;
+    }
+    spec+=vec3(.058,.064,.072)*fres*(.61+.54*m);
   }
-  spec+=.046*fres;
  }else if(k==2 || k==6 || k==7){
   vec2 uv=mat2(.966,-.259,.259,.966)*xy;
   if(an.z<.64)uv=xy;
   float m=stone(xy*3.);float f=texture2D(grain,xy*.58).g;
   if(k==7){uv/=vec2(.255,.073);uv.x+=.5*floor(uv.y);c=mix(c,vec3(.7,.62,.51),seam(uv,.028)*.69);}
-  if(k==2){uv/=vec2(.68,.435);c*=.958+.086*noise2(floor(uv)*3.45);c*=1.-seam(uv,.0075)*.29;}
+  if(k==2){uv/=vec2(.68,.435);
+    float slab=noise2(floor(uv)*3.45)-.5;
+    float cut=seam(uv,.009);
+    float edge=seam(uv-vec2(.013),.014);
+    c*=vec3(1.+.20*slab,1.+.179*slab,1.+.135*slab)*(1.-cut*.364+.11*edge);
+    c*=1.+.095*(stone(xy*.43)-.5);}
   c*=.987+.106*(m-.48)+.21*(f-.46);
   spec+=.047*fres;
  }else if(k==5){
   float l=stone(p.xy*1.8);
   float b=noise2(xy*51.);float g=noise2(xy*5.);
-  c*=vec3(.917,1.06,1.04)*(.995+.63*(l-.5)+.20*(g-.5)+.64*(b-.5));
+  c*=vec3(.932,1.02,1.005)*(.982+.43*(l-.5)+.16*(g-.5)+.55*(b-.5));
  }else if(k==8||k==9){
   c*=.92;spec=c*(.28+.19*fres)*env(refl)+vec3(.39)*vis*pow(max(0.,dot(refl,sun)),18.);
  }else if(k!=11){
@@ -187,7 +236,9 @@ void main(){
  }
 
  if(an.z<.62)rgb*=.67+.33*smoothstep(-.02,.46,p.z);
- rgb=rgb-.32*max(vec3(0.),rgb-.88);
+ // Smooth shoulder for sunlit pale stone and reflective paint.
+ vec3 excess=max(vec3(0.),rgb-.788);
+ rgb=min(rgb,vec3(.788))+.222*excess/(excess+.222);
  float hazeDistance = dist * mix(1.,.57,smoothstep(7.,50.,cameraPosition.z));
  float mist=1.-exp(-.00103*hazeDistance-.000012*hazeDistance*hazeDistance);if(year<1975.)mist=1.-exp(-.00143*hazeDistance-.0000015*hazeDistance*hazeDistance);
  if(cameraPosition.z>22.){
@@ -209,7 +260,7 @@ export const screen = `
 varying vec2 u;
 uniform sampler2D img,zbuf,past;uniform float dissolve;
 uniform vec2 px;
-uniform float lens;uniform vec4 cinema;
+uniform vec4 printFilm;uniform float lens;uniform vec4 cinema;
 uniform float near;float Z(vec2 p){return near/(1.-texture2D(zbuf,p).x*(1.-near/1780.));}
 float test(float v,vec2 p,float ds){
  float h=v-Z(p);
@@ -232,7 +283,7 @@ void main(){
  if(cinema.x>.001){
    float depth=cinema.x,stage=cinema.y,dist=length(u-.5);
    float diff=abs(1./max(.32,z)-1./max(depth,.32));
-   float coc=min(10.,diff*7.5)*stage;
+   float coc=min(14.,diff*(printFilm.x>.5?12.5:7.5))*stage;
    // Occlusion-aware aperture. The focus distance follows the authored lens track.
    if(coc>.62&&cinema.w<.5){
     vec2 r=vec2(.75,.66);float total=1.;vec3 sum=col;
@@ -244,6 +295,35 @@ void main(){
     }
     col=mix(col,sum/total,smoothstep(.62,2.,coc));
    }
+   if(printFilm.x>.5){
+    // Selective dye retention gives the cord continuity through changing stocks.
+    float phase=printFilm.z, memory=printFilm.y;
+    vec3 soft=vec3(0.);
+    for(int j=0;j<8;j++){
+     float a=float(j)*2.39996;
+     vec2 offset=vec2(cos(a),sin(a))*px*(2.+float(j)*2.35);
+     vec3 tap=texture2D(img,u+offset).rgb;
+     soft+=max(tap-.68,0.);
+    }
+    vec3 grainSalt=vec3(.06711056,.00583715,52.982);
+    float grain=fract(grainSalt.z*fract(dot(floor(gl_FragCoord.xy)+printFilm.w*vec2(2.3,13.7),grainSalt.xy)))-.5;
+    col+=soft*vec3(.044,.037,.028);
+    float y=dot(col,vec3(.2126,.7152,.0722));
+    float red=smoothstep(.06,.25,col.r-max(col.g,col.b));
+    float sunGold=phase==3.||phase==7.?1.:.38;
+    vec3 stock=mix(vec3(.024,.011,-.021),vec3(.065,.012,-.042),memory);
+    vec3 shadow=vec3(-.018,.008,.029)*(1.-memory*.65);
+    col=mix(vec3(y),col,1.04-.77*memory+.31*memory*red);
+    col=(col-.43)*(1.097-.092*memory)+.431;
+    col+=mix(shadow,stock,smoothstep(.08,.82,y));
+    col+=vec3(.059,.018,-.016)*sunGold*smoothstep(.24,.69,y);
+    col+=vec3(.012,.017,.024);
+    float vignette=dot((u-.5)*vec2(1.04,.95),(u-.5)*vec2(1.04,.95));
+    col*=1.035-.48*vignette;
+    col+=grain*(.023+.045*memory);
+    col=max(vec3(.018,.024,.028),col);
+    vec3 v=max(vec3(0.),col-.82);col=min(col,vec3(.82))+.19*(1.-exp(-v/.19));
+   }else{
    vec3 lum=vec3(.213,.715,.072);float y=dot(lum,col);
    vec3 glow=vec3(0.);
    for(int i=0;i<4;i++){
@@ -267,6 +347,7 @@ void main(){
    }
   float snap=cinema.z-136.705;
   if(snap>=0.&&snap<.46)col=mix(col,vec3(1.,.963,.885),.64*exp(-snap*13.7));
+ }
  }
  if(dissolve<1.)col=mix(texture2D(past,u).rgb,col,dissolve);
  gl_FragColor=vec4(col,1.);

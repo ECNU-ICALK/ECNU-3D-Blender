@@ -1,0 +1,237 @@
+#film.alumniActive>:not(#reunion){display:none!important}
+#film #alumniBack{position:absolute;top:calc(5% + 58px);right:var(--m);font-size:14px;background:#092622bf;color:#ffdeae;padding:9px 16px;border-radius:20px;z-index:2}
+#reunion{position:absolute;inset:0;--cream:#fffaeb;--gold:#ffdc9d;--g:clamp(35px,5vw,140px);color:var(--cream);font:400 16px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;user-select:none;touch-action:pan-y}
+#reunion .homeShade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0d2224f5 0%,#102321be 21%,#12262133 43%,transparent 70%),linear-gradient(0deg,#071d1efc 2%,#0b2222ec 15%,transparent 44%,transparent 76%,#0f201e86 100%)}
+#reunion button{font-size:15px;letter-spacing:.09em;outline-offset:4px;line-height:1.5}
+#reunion button[disabled]{opacity:.46;cursor:default}
+.alBar{position:absolute;z-index:3;top:clamp(20px,4vh,58px);left:var(--g);right:var(--g);display:flex;justify-content:space-between;align-items:center}
+#reunion .identity{font:600 23px var(--serif);letter-spacing:4px;padding:0}
+#reunion .identity svg{color:var(--gold)}
+#reunion .identity b{font:400 14px "PingFang SC",sans-serif;padding-left:19px;border-left:1px solid #fff8;letter-spacing:3px}
+#reunion .visit{border-radius:30px;padding:9px 20px;color:var(--cream);background:#162b28a8;border:1px solid #fff8e473;backdrop-filter:blur(10px);font-size:14px}
+#reunion .visit:hover{background:#1c3533}
+#reunion .alIntro,#reunion .alFinal{position:absolute;top:43.6%;left:calc(var(--g) + 1.5%);transform:translateY(-50%);max-width:85%}
+#reunion .eyeline{color:var(--gold);font-size:13px;letter-spacing:.24em;display:flex;align-items:center;gap:16px}
+#reunion .eyeline:before{content:"";height:1px;width:33px;background:currentColor}
+#reunion h1,#reunion h2{margin:0;color:var(--cream);font:600 clamp(56px,min(7.6vw,11.8vh),152px)/1.08 var(--serif);letter-spacing:.09em;text-wrap:balance}
+#reunion h1{margin:.20em 0 .18em -.04em}
+#reunion h1 span{color:var(--gold)}
+#reunion h2{font-size:clamp(33px,4.4vw,88px);line-height:1.32;margin:16px 0 10px}
+#reunion p{font:400 clamp(16px,1.33vw,24px)/1.88 var(--serif);letter-spacing:1.6px;margin:0 0 3.1vh;color:#fffcf3}
+#reunion .cta{background:#ffda98;color:#142626;text-shadow:none;padding:14px 23px;border-radius:3px;font-weight:600;transition:background .2s}
+#reunion .cta:hover{background:#ffeac4}
+#reunion .cta i{font:16px Georgia,serif;letter-spacing:.055em;border-left:1px solid #15252166;padding-left:14px;margin-left:6px}
+.alDates{position:absolute;bottom:max(4.7%,env(safe-area-inset-bottom));left:var(--g);right:var(--g)}
+.alDates .dateline{font-size:14px;display:flex;justify-content:space-between;color:#ffefd1;align-items:baseline;margin-bottom:20px;letter-spacing:.18em}
+.alDates small{font-size:12px;letter-spacing:.11em;color:#fafae0d9}
+.eraTabs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+#reunion .eraTabs button{position:relative;align-items:flex-start;gap:4px;flex-direction:column;border-top:1px solid #f7e8c770;padding:14px 1px 0;transition:color .16s}
+#reunion .eraTabs button:before{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:#fcf5d3;top:-3px}
+#reunion .eraTabs button:hover,#reunion .eraTabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#reunion .eraTabs button:is(:hover,[aria-pressed=true]):before{box-shadow:0 0 0 5px #e6c16844;background:#ffcf82}
+#reunion .eraTabs span{font:normal clamp(22px,2vw,38px) Georgia;letter-spacing:.025em}
+#reunion .eraTabs i{font:400 12px sans-serif;letter-spacing:1px;margin-left:5px}
+#reunion .eraTabs strong{font:400 14px var(--serif);letter-spacing:.14em;opacity:.9}
+#reunion[data-state=playing] .homeShade,#reunion[data-state=reply] .homeShade{background:linear-gradient(0deg,#061618ec,transparent 38%,transparent 72%,#0b1f23ba)}
+#reunion[data-state=reply] .homeShade{background:linear-gradient(0deg,#051618f9,transparent 70%)}
+#reunion .alDate{position:absolute;top:15%;left:var(--g);text-shadow:0 2px 9px #07161a,0 0 34px #001;display:flex;flex-direction:column}
+#reunion .alDate b{font:500 clamp(33px,3.6vw,72px) Georgia,var(--serif);color:#ffe5b7}
+#reunion .alDate span{font-size:16px;letter-spacing:.2em}
+#reunion .screenLines{position:absolute;bottom:14%;left:5%;right:5%;text-align:center;font-size:clamp(19px,2.25vw,56px);text-shadow:0 2px 6px #000,0 1px 14px #000e;font-weight:500;line-height:1.6;letter-spacing:.09em}
+#reunion .alPlayer{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));left:var(--g);right:var(--g);display:flex;align-items:center;gap:21px}
+.alPlayer .at{font:15px Georgia;white-space:nowrap}
+.alPlayer .alSeek{flex:1;min-width:50px;appearance:none;height:30px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.alPlayer .alSeek::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--gold) var(--pct),#fff7 var(--pct))}
+.alPlayer .alSeek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#ffe1ab;margin-top:-6px}
+.alPlayer .alSeek::-moz-range-track{background:#fff7;height:2px}
+.alPlayer .alSeek::-moz-range-thumb{background:#ffe1ab}
+#reunion .pp{border:1px solid #fff9;border-radius:50%;height:38px;width:38px}
+#reunion .reply{position:absolute;bottom:10%;left:4%;right:4%;text-align:center}
+#reunion .reply .eyeline{justify-content:center}
+#reunion .reply .eyeline:before{display:none}
+#reunion .reply h2{margin-bottom:25px}
+#reunion[data-state=memory] .homeShade{background:linear-gradient(0deg,#071d20fe 7%,#061d20de 31%,#051a1b6b 52%,transparent 73%,#051516ba)}
+#reunion .alMemory{position:absolute;left:var(--g);right:var(--g);bottom:clamp(174px,24%,280px)}
+#reunion .alMemory h2{margin:.16em 0;font-size:clamp(29px,3.2vw,58px)}
+#reunion .alMemory p{font:400 15px/1.7 "PingFang SC",sans-serif;letter-spacing:1px;max-width:85%;margin-bottom:18px}
+#reunion .alSource{position:absolute;bottom:8px;right:0;color:var(--cream);font-size:13px;text-decoration:none;border-bottom:1px solid #fff6}
+.memActions{display:flex;align-items:center;gap:26px}
+#reunion[data-state=final] .homeShade{background:linear-gradient(90deg,#08252af0 2%,#0a2425bf 31%,#08191e29 74%),linear-gradient(0deg,#041d2499,transparent 52%,#031e1d6e)}
+#reunion .alFinal{top:52%;left:var(--g)}
+#reunion .alFinal h2{margin:.43em 0}
+#reunion .alPaper{position:absolute;inset:0;overflow:auto;touch-action:pan-y;background:#112e2eeb;color:var(--cream);backdrop-filter:blur(19px);display:flex}
+.paperBody{margin:auto;display:flex;justify-content:center;gap:7vw;padding:35px 6%;align-items:center;max-width:1360px}
+.paperForm{width:min(37vw,485px);display:flex;flex-direction:column;gap:19px}
+#reunion .back{align-self:flex-start;font-size:14px;opacity:.82;margin:0 0 7px;padding:5px 2px}
+#reunion .alPaper h2{font-size:clamp(27px,3vw,42px);margin:0;white-space:nowrap}
+#reunion .alFor{display:flex;gap:24px;border-bottom:1px solid #e4e0ce4d}
+#reunion .alFor button{font-size:16px;padding:4px 0 10px;color:#e4e4d7b0}
+#reunion .alFor [aria-pressed=true]{color:var(--gold);border-bottom:2px solid var(--gold)}
+#reunion .alPaper label{display:flex;flex-direction:column;font-size:14px;gap:6px}
+#reunion .alPaper label span{display:flex;justify-content:space-between}
+#reunion .alPaper label i{font:14px Georgia;color:#fff9}
+#reunion .alPaper :is(input,textarea,select){background:#14292988;border:1px solid #fff4;color:#fffbed;font:16px/1.65 "PingFang SC",sans-serif;padding:10px 12px;border-radius:3px;width:100%;user-select:text;outline-color:#ffe1a4;min-height:49px;touch-action:auto}
+#reunion option{color:#132429;background:#fffaea}
+#reunion textarea{resize:vertical}
+#reunion .sign{display:grid;grid-template-columns:40% 1fr;gap:18px}
+#reunion .sign label{min-width:0}
+.alPaper .saveRow{display:flex;gap:24px}
+.alPaper small{color:#e7ebd9aa;font-size:13px;letter-spacing:1px}
+.alPaper small[role=status]{color:var(--gold);margin-bottom:-10px}
+.alPaper small:empty{display:none}
+.cardPreview{width:min(40vw,59vh,546px);filter:drop-shadow(10px 20px 25px #0514148c);transform:rotate(1.5deg)}
+.cardPreview :is(canvas,img){width:100%;height:auto;user-select:auto;touch-action:auto;display:block}
+@media(max-height:730px){
+ #reunion .alIntro{top:42%}
+ #reunion .alIntro p{font-size:16px;line-height:1.55}
+ #reunion h1{font-size:clamp(50px,10vh,80px)}
+ .paperForm{gap:11px}
+ .alDates .dateline{margin-bottom:13px}
+ #reunion .eraTabs button{padding-top:9px}
+ #reunion .alMemory{bottom:151px}
+ #reunion .cta{padding:11px 16px}
+}
+@media(max-width:830px){
+ #reunion{--g:5vw}
+ #reunion .identity{font-size:18px;letter-spacing:2px}
+ #reunion .identity b{display:none}
+ #reunion .identity svg{width:33px}
+ #reunion .visit{padding:8px 13px;font-size:13px}
+ #reunion .alBar{top:max(2.8%,env(safe-area-inset-top))}
+ #film #alumniBack{top:12%;right:5%;font-size:13px}
+ #reunion .eyeline{font-size:11px;letter-spacing:.13em;gap:9px}
+ #reunion .alDates .dateline{letter-spacing:1px;font-size:12px}
+ #reunion .alDates small{font-size:10px;letter-spacing:0}
+ #reunion .eraTabs strong{font-size:12px}
+ #reunion .eraTabs span{font-size:19px}
+ #reunion .eraTabs i{font-size:10px;letter-spacing:0;margin-left:2px}
+ #reunion .alPlayer{gap:10px}
+ #reunion .alPlayer button{font-size:13px;white-space:nowrap}
+ #reunion .alPlayer .at{font-size:12px}
+ #reunion .pp{width:32px;height:32px}
+ #reunion .alMemory .detail{font-size:13px;margin:8px 0 12px;max-width:none}
+ #reunion .alMemory h2{font-size:25px}
+ #reunion .memActions{gap:15px}
+ #reunion .memActions button{font-size:13px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #reunion .homeShade{background:linear-gradient(0deg,#041d20 0%,#0b2122ef 17%,#0f22228c 37%,transparent 68%,#0a171ca9),linear-gradient(90deg,#091f24a9,transparent 70%)}
+ .eraTabs{grid-template-columns:repeat(4,1fr);gap:12px 6px}
+ #reunion .alDates{bottom:max(3.2%,env(safe-area-inset-bottom))}
+ #reunion .eraTabs button{padding-top:7px;gap:2px}
+ #reunion .alIntro{left:var(--g);top:32%;max-width:93%}
+ #reunion h1{font-size:clamp(51px,8vh,72px)}
+ #reunion .alIntro p{font-size:16px;text-shadow:0 1px 5px #061a1e,0 1px 9px #061a1e}
+ #reunion .alPlayer{gap:8px}
+ #reunion .alDate{top:12%}
+ #reunion .alDate span{font-size:13px}
+ #reunion .alMemory{bottom:clamp(177px,26%,230px)}
+ #reunion .alSource{bottom:auto;top:0;font-size:11px}
+ #reunion .alMemory h2{font-size:clamp(22px,6.7vw,33px);max-width:98%;margin:10px 0}
+ #reunion :is(.memActions,.saveRow){gap:11px}
+ #reunion .cta{padding:11px 15px}
+ #reunion .watch{padding:12px 18px}
+ #reunion .alFinal{top:auto;bottom:9%;transform:none;max-width:92%}
+ #reunion .alFinal p{font-size:15px}
+ #reunion .alFinal h2{font-size:40px}
+ #reunion .alPaper{display:block}
+ .paperBody{display:block;padding:18px 6% 42px}
+ .paperForm{width:100%;gap:11px}
+ #reunion .alPaper textarea{height:111px}
+ .cardPreview{margin-top:33px;width:100%;transform:none}
+ #reunion .alPaper .eyeline{display:none}
+ #reunion .alPaper small{font-size:12px}
+}
+@media(max-width:375px) and (orientation:portrait){
+ #reunion .alDates small{display:none}
+ #reunion .alDates .dateline{margin-bottom:8px}
+ #reunion .alIntro{top:36%}
+ #reunion .alIntro p{font-size:14px}
+ #reunion .memActions button{font-size:12px}
+ #reunion .alMemory{bottom:163px}
+ #reunion .alMemory .detail{font-size:12px}
+ #reunion .alMemory .eyeline:before{display:none}
+ #reunion .memActions{gap:8px}
+ #reunion .alSource{font-size:10px}
+ #reunion .cta{padding:9px 11px}
+ #reunion .pp{width:29px;height:29px}
+ #reunion .alPlayer{gap:4px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .alDates .dateline,#reunion .alIntro .eyeline{display:none}
+ #reunion .alIntro{top:44%;max-width:90%;left:var(--g)}
+ #reunion .alIntro h1{font-size:clamp(35px,10vh,49px);white-space:nowrap}
+ #reunion .alIntro br{display:none}
+ #reunion .alIntro p{font-size:13px;margin:0 0 10px}
+ #reunion .watch{padding:8px 15px}
+ #reunion .alMemory{bottom:91px}
+ #reunion .alMemory h2{margin:5px 0;font-size:23px}
+ #reunion .alMemory p{font-size:12px;margin:4px 0 8px;max-width:80%}
+ #reunion .alDate{top:22%}
+ #reunion .alBar{top:12px}
+ #reunion .alDates{bottom:11px}
+ #reunion .reply{bottom:8%}
+ #reunion .alFinal{top:55%;max-width:90%}
+ #reunion .alFinal h2{font-size:30px}
+ #reunion .alFinal p{font-size:13px}
+ #reunion .alPaper h2{font-size:21px}
+ .paperForm{width:47vw}
+ .paperBody{padding:15px 0}
+ .cardPreview{width:36vw}
+ #reunion .alPlayer{bottom:1%}
+ #reunion .alPlayer button,.alPlayer .at,#reunion .memActions button{font-size:12px}
+ #reunion .screenLines{bottom:18%}
+ #reunion .cta{padding:9px 13px}
+}
+#reunion .eraTabs span,#reunion .eraTabs strong{white-space:nowrap}
+@media (min-width:721px) and (max-width:920px){
+ #reunion .eraTabs span{font-size:19px}
+ #reunion .eraTabs i{font-size:10px;margin-left:3px}
+ #reunion .eraTabs strong{font-size:12px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #reunion .alIntro{top:12.5%;bottom:max(202px,26%);transform:none;left:var(--g);right:var(--g);max-width:none;pointer-events:none}
+ #reunion .alIntro h1{font-size:clamp(34px,12vw,65px);margin:.1em 0 .28em;text-wrap:nowrap}
+ #reunion .alIntro h1 br,#reunion .alIntro .eyeline,#reunion .alIntro p br{display:none}
+ #reunion .alIntro p{font-size:clamp(12px,3.5vw,18px);letter-spacing:.6px;margin:0}
+ #reunion .alIntro p span{display:none}
+ #reunion .alIntro .watch{position:absolute;bottom:0;left:0;pointer-events:auto}
+ #reunion .alDates .dateline{margin-bottom:16px}
+ #reunion .alMemory{bottom:max(201px,26%)}
+ #reunion .homeShade{background:linear-gradient(0deg,#041d20 0%,#0b2122ef 16%,#0f22223c 39%,transparent 62%,#071c249e 82%,#091a1fd9)}
+ #reunion .alDates small{font-size:10px}
+ #reunion .alIntro p{font-family:"PingFang SC",sans-serif;font-weight:500}
+ #reunion .alScreen .alDate{top:12%}
+}
+@media(max-width:375px) and (orientation:portrait){
+ #reunion .eraTabs span{font-size:17px}
+ #reunion .eraTabs strong{font-size:11px}
+ #reunion .eraTabs i{font-size:9px;margin-left:2px}
+ #reunion .alDates .dateline{margin-bottom:12px}
+ #reunion .alDates{bottom:2%}
+ #reunion .alMemory{bottom:max(173px,26%)}
+ #reunion .alIntro{bottom:max(179px,26%)}
+ #reunion .watch{font-size:13px;padding:9px 12px}
+ #reunion .alIntro p{font-size:13px}
+ #reunion .alMemory h2{margin:6px 0}
+}
+@media (max-width:720px) and (orientation:landscape){
+ #reunion .eraTabs i{display:none}
+ #reunion .eraTabs strong{font-size:11px}
+ #reunion .eraTabs span{font-size:17px}
+ #reunion .alIntro p{font-size:12px}
+ #reunion .alPaper h2{font-size:19px}
+}
+@media (max-height:620px) and (min-width:721px){
+ #reunion .alIntro{top:42%}
+ #reunion .alIntro h1{font-size:47px}
+ #reunion .alIntro p{font-size:15px;margin-bottom:14px}
+}
+#reunion .alFinal .next{width:auto;text-align:center;border:0}
+#reunion .memActions button{white-space:nowrap}
+#reunion .alFinal .memActions{flex-wrap:wrap}
+@media(max-width:365px){
+ #reunion .alFinal .memActions{gap:7px}
+ #reunion .alMemory .memActions{gap:7px}
+ #reunion .alMemory .memActions button{font-size:11px}
+}

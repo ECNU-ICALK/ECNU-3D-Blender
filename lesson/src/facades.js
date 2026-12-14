@@ -28,7 +28,8 @@ const marks = {
   人: '4043342608 43557798',
   生: '212304 2282 4148 1675 0888',
 };
-export function makeFacades(ground = () => {}) {
+export function makeFacades(ground = () => {}, campus) {
+  refineArchitecture(campus);
   const group = new T.Group();
   group.name = '东门街面与理科大楼 · 实拍参照细部';
   let state = 99123;
@@ -319,47 +320,51 @@ export function makeFacades(ground = () => {}) {
   finish('正门 · 南侧灰框青玻璃与窗台', 0.29, 0.225);
 
   stationAt = hall;
-  // Tile joints on the inner and outer faces of the two stair parapets.
-  // The 146.5 mm risers, two flights and 1.52 m landing match bstairs.py.
+  // Gaskets & the external aluminium pressure caps follow the 1.221 ×
+  // 1.324 m grid of the existing 16 × 10 glazed curtain wall. These are
+  // profile estimates, not additional doors or openings.
+  const rubber = C(0x28343a), cap = C(0xb2b9b9), trimAlloy = C(0x718389);
+  for (let i = 0; i <= 16; i++) {
+    const x = (i-8)*1.221;
+    const base = Math.abs(x)<4.18 ? 6.49 : 3.57;
+    cuboid(x,21.401,(base+16.8)*.5,.04,.02,16.8-base,cap);
+    for (const sign of [-1,1]) {
+      cuboid(x+sign*.035,21.463,(base+16.8)*.5,.015,.048,16.8-base,rubber);
+    }
+  }
+  for (let row=0;row<10;row++) {
+    const h=3.562+row*1.324;
+    for(let i=-8;i<8;i++){
+      if(row<3 && i>=-4 && i<4)continue;
+      const x=(i+.5)*1.221;
+      cuboid(x,21.418,h,1.163,.018,.033,trimAlloy);
+      cuboid(x,21.452,h+.032,1.141,.029,.018,rubber);
+    }
+  }
+  for (let i=0;i<8;i++) {
+    const x=(i-3.5)*1.027;
+    for(const sign of [-1,1]){
+      cuboid(x+sign*.464,21.203,4.922,.022,.027,2.44,rubber);
+      cuboid(x,21.158,4.92+sign*1.261,.94,.024,.038,trimAlloy);
+    }
+    // Backing plates for the two existing pull fixings.
+    const hx=x+(i%2===0?1:-1)*.383;
+    for(const z of [4.41,5.13])cuboid(hx,21.203,z,.069,.028,.078,cap);
+  }
+  // Hide the exposed edge of the glass at the existing roof's leading
+  // ends; leave the holes in the steel support webs open to the light.
+  for(let i=0;i<14;i++)cuboid((i-6.5)*1.24,15.684,7.112,1.23,.018,.031,trimAlloy);
+  finish('理科大楼 · 幕墙胶条、压盖及玻璃门拉手底座',.34,.31);
+  // Tile joints are now shaded directly on the parapet geometry below.
   const grout = C(0xa4927e);
-  for (let side of [-1, 1]) {
-    for (const [a, b, z1, z2] of [
-      [0.045, 4.905, 0.2025, 1.814],
-      [4.905, 6.425, 1.814, 1.814],
-      [6.425, 11.285, 1.9605, 3.572],
-      [11.285, 14.64, 3.642, 3.642],
-    ]) {
-      for (let x of [side * 3.9423, side * 4.2877]) {
-        for (let j = 0; j <= 22; j++) {
-          const h = -0.337 + j * 0.055;
-          quad([x, a, z1 + h], [x, b, z2 + h], [x, b, z2 + h + 0.0032], [x, a, z1 + h + 0.0032], grout);
-        }
-        for (let y = a + 0.096; y < b - 0.006; y += 0.102) {
-          const z = z1 + ((z2 - z1) * (y - a)) / (b - a);
-          quad(
-            [x, y, z - 0.372],
-            [x, y + 0.0035, z - 0.372],
-            [x, y + 0.0035, z + 0.873],
-            [x, y, z + 0.873],
-            grout,
-          );
-        }
-      }
-    }
-    for (const x of [4.113 * side, 6.93 * side]) {
-      const end = x * side < 5;
-      const [w, v, base, h] = end ? [0.346, 0.012, 0.013, 1.07] : [5.946, 14.234, 3.312, 1.219];
-      for (let u = 0.054; u < h; u += 0.055) cuboid(x, v, u + base, w, 0.004, 0.0035, grout);
-      for (let u = -w / 2 + 0.069; u < w / 2; u += 0.102)
-        cuboid(x + u, v, base + h / 2, 0.003, 0.005, h, grout);
-    }
+  for (const side of [-1,1]) {
     for (let x of [5.744, 8.552]) {
       cuboid(side * x, 14.626, 1.629, 0.358, 0.461, 3.274, C(0xc3b39d));
       cuboid(side * x, 14.391, 1.628, 0.014, 0.018, 3.24, grout);
       cuboid(side * x, 14.22, 3.904, 0.026, 0.052, 1.246, C(0x8b7c71));
     }
   }
-  finish('理科大楼 · 梯帮面砖、伸缩缝及平台支柱');
+  finish('理科大楼 · 伸缩缝及平台支柱');
   // Commemorative stone on the grass left of the Science Building stairs.
   // https://sei.ecnu.edu.cn/86/0a/c33170a361994/page.htm
   const stoneX = -7.17,
@@ -538,4 +543,157 @@ export function makeFacades(ground = () => {}) {
   }
   finish('理科大楼 · 石旁草坪、花带与修剪绿篱');
   return group;
+}
+
+// Existing reconstruction coordinates are quantised to a millimetre. In the
+// original export the dark hairlines on the soffit and the lettering panel
+// shared depth with the stone. Keep the original profiles and all lettering.
+// Replace their overlapping line meshes with footprint-filtered joints.
+const masonry = `
+ if(k==6 && facadeKind>1.5){
+   vec2 delta=p.xy-vec2(398.47,90.55);
+   vec2 gateUV=vec2(dot(delta,vec2(-.282117,.959380)),dot(delta,vec2(-.959380,-.282117)));
+   float u=abs(gateUV.x),v=abs(gateUV.y),h=p.z-.065;
+   vec3 nn=vec3(abs(dot(n.xy,vec2(-.282117,.959380))),abs(dot(n.xy,vec2(-.959380,-.282117))),an.z);
+   if(u<6.01&&v<2.114&&h>7.70&&h<12.601) {
+     vec2 tile=vec2(gateUV.x/1.0,(h-7.8)/.6);
+     bool inside=nn.y<.8;
+     if(inside){
+       float arc=asin(clamp(gateUV.x/6.,-.8,.8))*6.;
+       tile=vec2(arc/.93,gateUV.y/1.05);
+     }
+     float joint=stoneJoint(tile,vec2(.009,.011));
+     c*=1.-.255*joint;
+     if(!inside){
+       float ring=length(vec2(min(4.8,u),h-4.2))-6.;
+       c*=1.-.102*(1.-smoothstep(.006,.083,ring));
+       c*=.985+.027*noise2(floor(tile)*11.31);
+     }
+   }else if(u>5.98&&u<11.12&&v<5.045&&h>0.&&h<15.01){
+     if(nn.y>.94&&v>4.986){
+       vec2 tile=vec2((u-7.84)/.94667,h/.6);
+       c*=1.-.179*stoneJoint(tile,vec2(.008,.012));
+     }
+   }
+ }
+`
+const filmGlass = `
+ if(k==3&&facadeKind>.5&&facadeKind<1.5){
+   // Baked UVs derive from each existing opening, so the reveal appears only
+   // inside an actual glazed rectangle. The glass retains the campus probe.
+   vec2 atEdge=min(tc,1.-tc);
+   vec2 df=max(fwidth(tc),vec2(.001));
+   float gasket=1.-min(smoothstep(.017-df.x*.6,.017+df.x*.6,atEdge.x),
+                       smoothstep(.021-df.y*.6,.021+df.y*.6,atEdge.y));
+   float recess=1.-smoothstep(.015,.111,min(atEdge.x,atEdge.y));
+   float dust=.95+.05*smoothstep(.01,.2,tc.y);
+   float near=1.-smoothstep(.09,.34,max(df.x,df.y));
+   rgb=mix(rgb, rgb*(dust-.175*recess-.39*gasket)+vec3(.04,.053,.057)*gasket,near);
+   rgb+=vec3(.047,.056,.068)*near*smoothstep(.91,.982,tc.y)*(1.-gasket);
+ }
+ if(facadeKind>3.5 && k==0){
+   // bstairs.py uses 102 x 55 mm split tile with 2 mm mortar.
+   vec2 q=p.xy-vec2(-159.629,63.292);
+   vec2 site=vec2(dot(q,vec2(-.258337,.966055)),dot(q,vec2(-.966055,-.258337)));
+   vec2 uv=vec2(abs(dot(n.xy,vec2(-.258337,.966055)))>.7?site.y:site.x,p.z);
+   uv/=vec2(.102,.055);
+   uv.x+=.5*mod(floor(uv.y),2.);
+   float edge=stoneJoint(uv,vec2(.011,.021));
+   rgb*=1.-edge*.315;
+   rgb*=.978+.037*noise2(floor(uv)*7.49);
+ }
+ if(facadeKind>2.5 && facadeKind<3.5 && k==0){
+   // Distant off-campus context masses only. Soft, estimated bays follow
+   // their existing envelopes. They are not surveyed window positions.
+   vec2 tile=tc;
+   vec2 aa=clamp(fwidth(tile),.006,.47);
+   vec2 d=abs(fract(tile)-.5);
+   vec2 bands=1.-smoothstep(vec2(.276,.247)-aa*.48,vec2(.276,.247)+aa*.48,d);
+   float f=bands.x*bands.y;
+   float t=noise2(floor(tile)*7.16);
+   vec3 pane=vec3(.205,.263,.304)*(.73+.48*t)+.206*rgb;
+   rgb=mix(rgb,pane,f*.66);
+   rgb*=1.-.097*stoneJoint(tile,vec2(.022,.029));
+ }
+`
+const joints = `
+float stoneJoint(vec2 uv,vec2 width){
+ vec2 distToEdge=abs(fract(uv+.5)-.5);
+ vec2 aa=max(fwidth(uv),vec2(.0002));
+ vec2 band=1.-smoothstep(width-.61*aa,width+.61*aa,distToEdge);
+ band*=min(vec2(1.),2.*width/aa);
+ return max(band.x,band.y);
+}
+`
+function refineArchitecture(campus) {
+  if(!campus)return;
+  const landmarks=new Set(['116940017','113655498','375944085','5699952','375969083']);
+  const shared = new Map();
+  for(const mesh of campus.children){
+    const key=mesh.userData.key, g=mesh.geometry;
+    if(!key||!g?.attributes.paint||g.index)continue;
+    const gate=key==='y2021'&&g.attributes.position.count>100000;
+    const context=key==='y1995'&&g.boundingSphere?.radius>1000;
+    if(!gate&&!context&&!landmarks.has(key))continue;
+    const base=mesh.material;
+    if(!base.vertexShader.includes('vpaint=paint;')||
+       !['void main(){','vec3 light=','vec3 rgb=c*light+spec;'].every(part=>base.fragmentShader.includes(part))) continue;
+    if(!shared.has(base)){
+      // Keep references to all scene uniforms including shadows and probes.
+      const varying='varying float facadeKind;\n';
+      const vs='attribute float detailKind;\n'+varying+base.vertexShader.replace('vpaint=paint;', 'vpaint=paint;facadeKind=detailKind;');
+      const fs=varying+base.fragmentShader.replace('void main(){',joints+'void main(){')
+        .replace('vec3 light=',masonry+'vec3 light=')
+        .replace('vec3 rgb=c*light+spec;','vec3 rgb=c*light+spec;'+filmGlass);
+      shared.set(base,new T.ShaderMaterial({uniforms:base.uniforms,side:base.side,vertexShader:vs,fragmentShader:fs}));
+    }
+    const {position,paint}=g.attributes, xyz=position.array,raw=paint.array;
+    const kind=new Uint8Array(position.count);
+    const uv=gate?null:context?new Float32Array(position.count*2):new Uint16Array(position.count*2);
+    const keep=gate?[]:null;
+    for(let i=0;i<position.count;i+=3) {
+      const j=i*3, k=raw[i*4+3], red=raw[i*4];
+      if(gate){
+        if(k===6&&(red===137||red===103)){
+          const dx=xyz[j]-398.47,dy=xyz[j+1]-90.55;
+          const u=-.282117*dx+.959380*dy, v=-.959380*dx-.282117*dy;
+          if(Math.abs(u)<6.013&&Math.abs(v)<2.12&&xyz[j+2]>7.76&&xyz[j+2]<12.68)continue;
+          if(red===137&&Math.abs(u)<11.1&&Math.abs(v)<5.04)
+            for(let l=i*4;l<(i+3)*4;l+=4){raw[l]=205;raw[l+1]=201;raw[l+2]=192;}
+        }
+        keep.push(i,i+1,i+2);
+        if(k===6)kind.fill(2,i,i+3);
+        continue;
+      }
+      if(key==='116940017'&&k===0&&red===214&&raw[i*4+1]===198&&raw[i*4+2]===174){
+        kind.fill(4,i,i+3);continue;
+      }
+      if(context?k!==0:k!==3)continue;
+      // A vertical rectangular pane is a pair of right triangles. Each has
+      // two distinct horizontal endpoints and two height values.
+      const x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+      const x1=xyz[j+3],y1=xyz[j+4],z1=xyz[j+5];
+      const x2=xyz[j+6],y2=xyz[j+7],z2=xyz[j+8];
+      const bottom=Math.min(z,z1,z2), top=Math.max(z,z1,z2),height=top-bottom;
+      if(context?(height<26||bottom>1):(height<.5||height>5.1))continue;
+      const lx=Math.min(x,x1,x2),ly=Math.min(y,y1,y2),dx=Math.max(x,x1,x2)-lx,dy=Math.max(y,y1,y2)-ly;
+      if(context&&Math.hypot(lx+dx*.5,ly+dy*.5)<605)continue;
+      const width=Math.hypot(dx,dy);
+      if(context?width<5:(width<.49||width>3.21))continue;
+      if((x!==x1||y!==y1)&&(x!==x2||y!==y2)&&(x1!==x2||y1!==y2))continue;
+      const xmax=context?Math.max(2,Math.round(width/3)):65535;
+      const ymax=context?Math.round(height/3.4):65535;
+      for(let a=i;a<i+3;a++){
+        const b=3*a;
+        uv[2*a]=Math.round(xmax*(dx>dy?(xyz[b]-lx)/dx:(xyz[b+1]-ly)/dy));
+        uv[2*a+1]=Math.round(ymax*(xyz[b+2]-bottom)/height);
+        kind[a]=context?3:1;
+      }
+    }
+    if(!kind.some(v=>v))continue;
+    if(gate)g.setIndex(keep);
+    if(uv)g.setAttribute('uv',new T.BufferAttribute(uv,2,!context));
+    g.setAttribute('detailKind',new T.BufferAttribute(kind,1));
+    mesh.material=shared.get(base);
+  }
 }

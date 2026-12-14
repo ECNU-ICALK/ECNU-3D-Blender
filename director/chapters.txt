@@ -1,0 +1,49 @@
+;FFMETADATA1
+title=这一程，我带你
+artist=ECNU-ICALK
+comment=华东师范大学中北校区三维校史演绎。角色、台词与服装为艺术创作，合成配音。地图数据 © OpenStreetMap contributors，天空 Poly Haven。
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=6000
+title=问路 · 中山北路
+[CHAPTER]
+TIMEBASE=1/1000
+START=6000
+END=16000
+title=1930 · 大夏大学
+[CHAPTER]
+TIMEBASE=1/1000
+START=16000
+END=26000
+title=1951 · 开学典礼
+[CHAPTER]
+TIMEBASE=1/1000
+START=26000
+END=36000
+title=1965 · 那年秋天
+[CHAPTER]
+TIMEBASE=1/1000
+START=36000
+END=48000
+title=1984 · 车铃声里
+[CHAPTER]
+TIMEBASE=1/1000
+START=48000
+END=60000
+title=1995 · 回望新校门
+[CHAPTER]
+TIMEBASE=1/1000
+START=60000
+END=72000
+title=2015 · 丽娃河
+[CHAPTER]
+TIMEBASE=1/1000
+START=72000
+END=84000
+title=2026 · 理科大楼
+[CHAPTER]
+TIMEBASE=1/1000
+START=84000
+END=96000
+title=又一年 · 走，我带你去

@@ -3,7 +3,7 @@ import * as T from 'three';
 // Ground dressing in the unchanged Blender metre grid. The intervals below
 // follow sampled curb, asphalt, grass and paving faces, excluding side streets,
 // both bridge decks and all zebra crossings. The fallen leaves are simulated.
-export function groundDetails() {
+export function groundDetails(streetMaterial) {
   const group = new T.Group();
   group.name = '华夏路 · 路面与草坪近景';
   let seed = 37619;
@@ -25,7 +25,7 @@ export function groundDetails() {
     add(g, d, t);
     g.tri.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
-  function bake(g, name) {
+  function bake(g, name, road=false) {
     if (!g.p.length) return;
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(g.p, 3));
@@ -33,9 +33,17 @@ export function groundDetails() {
     geo.setIndex(g.tri);
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
+    if(road&&streetMaterial){
+      const a=[],col=new T.Color();
+      for(let i=0;i<g.k.length;i+=3){
+        col.fromArray(g.k,i).convertLinearToSRGB();
+        a.push(Math.round(col.r*255),Math.round(col.g*255),Math.round(col.b*255),col.r>.60?10:1)
+      }
+      geo.setAttribute('paint',new T.Uint8BufferAttribute(a,4,true))
+    }
     const mesh = new T.Mesh(
       geo,
-      new T.MeshStandardMaterial({
+      road&&streetMaterial?streetMaterial:new T.MeshStandardMaterial({
         vertexColors: true,
         roughness: 0.93,
         side: T.DoubleSide,
@@ -192,6 +200,13 @@ export function groundDetails() {
       const count = 2 + Math.floor(6 * random());
       for (let k = 0; k < count; k++) clump(g, j + range(-0.31, 0.31), sign * (t + range(-0.109, 0.104)), z);
     }
+    // Uneven taller tufts on the verified grass strip, interspersed with
+    // shorter blades. Keep crosswalks, bridges and paving clear.
+    for (let j=lo+.4; j<hi-.5; j+=range(.21,.73)) {
+      const t=z>.01?range(5.76,6.10):range(5.59,6.01);
+      const n=3+Math.floor(random()*5);
+      for(let k=0;k<n;k++) clump(g,j+range(-.18,.18),sign*(t+range(-.084,.084)),z);
+    }
     bake(g, '华夏路 · 路侧细草 · ' + lo + ' m / ' + (sign > 0 ? '北' : '南'));
   }
 
@@ -255,6 +270,29 @@ export function groundDetails() {
     bake(edge, '华夏路 · 黄漆缘石分缝与磨损 · ' + lo + ' m');
   }
 
+  // Model-space detail study. These locations are illustrative. No survey
+  // or inventory of actual inlets is implied. Keep clear of public crossings.
+  const slots=geometry();
+  for(const side of [-1,1])for(const pos of [35,53.15,74,94,124,144,161,212]) {
+    const s=pos+(side===1?0:2.6);
+    const iron=color(0x52514d),black=color(0x1c1c1b),rim=color(0x777572);
+    const patch=(lo,hi,a,b,z,c)=>{
+      const at=(i,j)=>curb(s+i,side,j,z);
+      quad(slots,at(lo,a),at(lo,b),at(hi,b),at(hi,a),c)
+    }
+    patch(-.34,.34,-.451,-.118,.057,color(0x676765));
+    patch(-.323,.323,-.443,-.125,.058,rim);
+    patch(-.314,.314,-.436,-.13,.059,iron);
+    patch(-.295,.295,-.421,-.147,.0605,black);
+    for(let k=0;k<=12;k++){
+      const u=-.29+.04825*k;
+      patch(u-.009,u+.009,-.42,-.146,.062,iron);
+      patch(u-.009,u-.007,-.42,-.146,.0627,rim);
+    }
+    patch(-.304,.304,-.295,-.272,.063,iron);
+    for(let j of [-.307,.301])for(let k of [-.424,-.154])patch(j-.004,j+.004,k-.004,k+.004,.064,black)
+  }
+  bake(slots,'华夏路 · 侧沟篦子（位置为演绎）');
   // The western island photograph shows a straight arrow in the opposing
   // lane and a transverse white stop bar adjoining the existing right-turn
   // arrow. Do not infer words from the indistinct markings in the tree view.
@@ -275,7 +313,7 @@ export function groundDetails() {
   add(marking, street(11.315, -1.965), paint);
   add(marking, street(10.14, -1.55), paint);
   marking.tri.push(p, p + 1, p + 2);
-  bake(marking, '校训碑前 · 返向直行箭头与横线');
+  bake(marking, '校训碑前 · 返向直行箭头与横线',true);
   // The gate paving in the old mesh extended below the bus lane. Resume the
   // mapped road surface at its west edge and preserve the paint between lanes.
   const lane = geometry();
@@ -286,10 +324,10 @@ export function groundDetails() {
   }
   for (let j = -67; j < 191; j += 0.75) {
     const y = Math.min(j + 0.75, 191);
-    for (let x = -5.65; x < 5.64; x += 0.565) strip(j, y, x, x + 0.565, color(0x57565a, range(0.948, 1.03)));
+    for (let x = -5.65; x < 5.64; x += 0.565) strip(j, y, x, x + 0.565, color(0x606164, range(0.987, 1.01)));
     strip(j, y, -5.35, -5.23, color(0xd5d1bd), 0.088);
     for (let x of [-1.87, 1.87]) if ((j + 70) % 7.5 < 3.6) strip(j, y, x, x + 0.139, color(0xe5e4da), 0.089);
   }
-  bake(lane, '中山北路 · 校门外地面车道');
+  bake(lane, '中山北路 · 校门外地面车道',true);
   return group;
 }

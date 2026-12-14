@@ -1,3 +1,5 @@
+import {ensemble} from './river/procession.js';
+import {parkingDetail} from './coachwork.js';
 import {graduates,welcome} from './sets/memory.js'
 import {gateInfo} from './gate.js'
 import {buildNew} from './new.js';
@@ -6,7 +8,7 @@ import {plantState} from './land.js';
 import { populate } from './life';
 import { groundDetails } from './groundDetails';
 import { makeFacades } from './facades';
-import { foliage } from './foliage';
+import { foliage, buildTree, distantTree } from './foliage';
 import * as T from 'three';
 import { vert, frag, screen } from './surface';
 export const unpack = async (s) => {
@@ -31,61 +33,11 @@ function makeGeom(pos, cs, uv = null) {
   if (uv) g.setAttribute('uv', new T.BufferAttribute(uv, 2, true));
   return g;
 }
-function growTree(t, w, q, colors, step) {
-  const [name, , , nw, nq, pal] = t;
-  const plane = name.includes('悬铃木');
-  let num = nw * 3 + Math.ceil(nq / step) * 6,
-    p = new Float32Array(num * 3),
-    c = new Uint8Array(num * 4),
-    uv = new Uint8Array(num * 2);
-  let off = 0;
-  for (; off < nw * 3; off++) {
-    for (let k = 0; k < 3; k++) {
-      p[off * 3 + k] = w[off * 3 + k] * 0.001;
-      c[off * 4 + k] = pal[0][k];
-    }
-    c[off * 4 + 3] = plane ? 14 : 13;
-  }
-  let order = [0, 1, 2, 0, 2, 3];
-  const grow = Math.min(2.94, 1.07 * Math.pow(step, 0.379));
-  for (let i = 0; i < nq; i += step) {
-    const col = pal[colors[i]],
-      base = i * 12;
-    for (let j of order) {
-      for (let k = 0; k < 3; k++) {
-        const d = (q[base + k] + q[base + 6 + k]) * 0.5;
-        p[off * 3 + k] = 0.001 * (d + grow * (q[base + 3 * j + k] - d));
-        c[off * 4 + k] = col[k];
-      }
-      c[off * 4 + 3] = 12;
-      // Each quarter of the atlas is drawn from a different leaf silhouette.
-      const treeType = plane
-        ? 0
-        : name.includes('水杉')
-          ? 2
-          : name.includes('银杏')
-            ? 3
-            : name.includes('垂柳')
-              ? 4
-              : name.includes('枫香')
-                ? 5
-                : name.includes('榉树')
-                  ? 6
-                  : 1;
-      const row = treeType >> 2,
-        colID = treeType % 4;
-      uv[off * 2] = Math.round((colID + (j == 1 || j == 2 ? 0.988 : 0.012)) * 63.75);
-      uv[off * 2 + 1] = Math.round((row + (j > 1 ? 0.986 : 0.014)) * 127.5);
-      off++;
-    }
-  }
-  return makeGeom(p, c, uv);
-}
 // 顶点以毫米为单位分块存放，先加原点偏移，再转为米。
 function loadWorld(b, parts, mat, scene) {
   const fine = [], ordinary = [];
   const get = reader(b);
-  for (let a of parts) {
+  for (let [index,a] of parts.entries()) {
     const [n, m, sm, x, y, z, big] = a,
       pts = get(sm ? Uint16Array : Int32Array, n * 3),
       idx = get(big ? Uint32Array : Uint16Array, m * 3),
@@ -103,7 +55,7 @@ function loadWorld(b, parts, mat, scene) {
     g.computeBoundingSphere();
     const tile = new T.Mesh(g, mat);
     scene.add(tile);
-    tile.userData.key=a[8]; (a[7]?fine:ordinary).push(tile);
+    tile.userData.lot=index;tile.userData.key=a[8]; (a[7]?fine:ordinary).push(tile);
   }
   let old=-1;
   return (x,y,z,era,eras,pick) => {
@@ -134,7 +86,7 @@ function loadTrees(b, data, ground, mat, scene, lite) {
       q = get(Int16Array, nq * 12),
       colors = get(Uint8Array, nq);
     const groupsL = [lite ? 3 : 1, lite ? 12 : 6].map((step) => {
-      const g = growTree(t, w, q, colors, step);
+      const g = buildTree(t, w, q, colors, step, makeGeom);
       const o = new T.InstancedMesh(g, mat, count);
       o.frustumCulled = false;
       o.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -169,21 +121,15 @@ function loadTrees(b, data, ground, mat, scene, lite) {
       items.push({m,x,y,kind,h:t[7]*sz});
       if (kind != 2) ground(x, y, Math.max(0.13, rad * Math.max(sx, sy) + 0.035),kind);
     }
-    groups.push({ trees: items, list: groupsL, kind });
+    const type=t[0].includes('水杉')?'水杉':t[0].includes('垂柳')?'垂柳':'other';
+    groups.push({ trees: items, list: groupsL, kind, type });
   }
-  // Distant crowns use a single shared cluster with a tapered trunk.
-  const unit=new T.IcosahedronGeometry(1,1), verts=[],paint=[];
-  for(const [dx,dy,dz,w,h,col] of [[0,0,.72,.285,.33,[57,102,40]],[.21,.08,.59,.19,.22,[69,108,41]],[-.17,-.1,.57,.19,.23,[65,98,44]],[0,0,.26,.022,.32,[91,73,51]]]){
-   for(let i=0;i<unit.attributes.position.count;i++){
-    let v=unit.attributes.position;
-    let X=v.getX(i),Y=v.getY(i),Z=v.getZ(i);
-    const t=1+.118*Math.sin(24*X+32*Y+45*Z),f=(.925+.12*Z+.075*X)*t;
-    verts.push(dx+X*w*t,dy+Y*w*t,dz+Z*h*t);paint.push(...col.map(c=>Math.floor(c*f)),11)
-   }
+  const far={};
+  for(const type of ['other','水杉','垂柳']){
+    const capacity=groups.reduce((n,g)=>n+(g.type===type?g.trees.length:0),0);
+    const ob=far[type]=new T.InstancedMesh(distantTree(makeGeom,type),mat,Math.max(1,capacity));
+    ob.frustumCulled=false; ob.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(ob)
   }
-  unit.dispose()
-  const farTrees=new T.InstancedMesh(makeGeom(new Float32Array(verts),new Uint8Array(paint)),mat,groups.reduce((n,g)=>n+g.trees.length,0));
-  farTrees.frustumCulled=false;scene.add(farTrees)
   let skyHeight = -1000,
     ox = -1000,
     oy = -1000;
@@ -194,7 +140,9 @@ function loadTrees(b, data, ground, mat, scene, lite) {
     skyHeight = z;prev=era;
     ox = x;
     oy = y;
-    farTrees.count=0;for (const group of groups) {
+    for(const ob of Object.values(far))ob.count=0;
+    for(const group of groups){
+      const farTrees=far[group.type];
       const { list, trees, kind } = group;
       for (let o of list) o.count = 0;
       for (let t of trees) {
@@ -212,14 +160,14 @@ function loadTrees(b, data, ground, mat, scene, lite) {
         if (!t.clearance) t.clearance=clearances.filter(([,x,y])=>Math.abs(x-t.x)<.02 && Math.abs(y-t.y)<.02)
         const crown=t.clearance.find(c=>c[0]===era)
         const w=factor*(crown?.[3]??1), h=factor*(crown?.[4]??1)
-        ob.setMatrixAt(ob.count++, w===1?t.m:matrix.copy(t.m).scale(v.set(w,w,h)));
+        ob.setMatrixAt(ob.count++, w===1&&h===1?t.m:matrix.copy(t.m).scale(v.set(w,w,h)));
       }
       for (let o of list) {
         o.instanceMatrix.needsUpdate = true;
         o.visible = !!o.count;
       }
     }
-    farTrees.instanceMatrix.needsUpdate=true;
+    for(const ob of Object.values(far)){ob.visible=ob.count>0; ob.instanceMatrix.needsUpdate=true}
   };
 }
 function mountSky(sky, material, scene) {
@@ -339,13 +287,14 @@ export async function renderer(canvas, data, ground, update) {
   update('加载校舍与路面');
   const detailTiles = loadWorld(await unpack(data.mesh), data.chunks, mat, scene);
   data.mesh = '';
+  const park=parkingDetail(scene,mat);
   update('种植沿途林木');
   let grow = loadTrees(await unpack(data.leaf), data.trees, ground, mat, scene, lite);
   data.leaf = '';
   update('布置校门、沿街建筑与校园人车');
   const live = populate(data, scene, sun, lite),
-    details = makeFacades(ground);
-  details.add(groundDetails());
+    details = makeFacades(ground,scene);
+  details.add(groundDetails(mat));
   scene.add(details);
   const footShadows = new T.Group();
   scene.add(footShadows);
@@ -377,10 +326,18 @@ export async function renderer(canvas, data, ground, update) {
   const dress=(parent,porch=false)=>parent.traverse((o) => {
       if (!o.isMesh || Array.isArray(o.material)) return;
       const m = o.material;
-      if (converted.has(m)) return;
+      if (converted.has(m)||m===mat) return;
       converted.add(m);
-      if(porch)m.customProgramCacheKey=()=>"porch-fill"
+      const stoneFinish=parent===gates&&Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null
+      if(stoneFinish)m.customProgramCacheKey=()=>"gate-finish"
+      else if(porch)m.customProgramCacheKey=()=>"porch-fill"
       m.onBeforeCompile = (s) => {
+        if(stoneFinish){
+         stoneFinish(s)
+         s.uniforms.castDepth=u.mobileDepth
+         s.uniforms.castMatrix=u.mobileMatrix
+         s.fragmentShader='uniform sampler2D castDepth; uniform mat4 castMatrix;\n'+s.fragmentShader
+        }
         s.uniforms.sunMap = u.shmap;
         s.uniforms.sunProj = u.lightmat;
         s.vertexShader =
@@ -411,6 +368,17 @@ export async function renderer(canvas, data, ground, update) {
           totalWeight+=weight;
         }
         lit/=max(totalWeight,.01);
+        ${stoneFinish?`
+        if(gateLocal.z<.14){
+          vec3 uvp=(castMatrix*vec4(globalPoint,1.)).xyz*.5+.5;
+          if(all(lessThan(abs(uvp.xy-.5),vec2(.49)))){
+           float shade=0.;
+           vec2 texel=1./vec2(textureSize(castDepth,0));
+           for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+            shade+=step(uvp.z-.00016,texture2D(castDepth,uvp.xy+vec2(float(i),float(j))*texel).r)/9.;
+           lit=min(lit,shade);
+          }
+        }`:''}
         lit=mix(lit,.85,smoothstep(.414,.499,max(abs(qLight.x-.5),abs(qLight.y-.5))));
         outgoingLight=mix(vec3(.805,.853,.88),sRGBTransferOETF(vec4(outgoingLight,1.)).rgb*mix(vec3(${porch?".85,.89,.95":".62,.665,.72"}),vec3(1.),lit),exp(-.0012*length(cameraPosition-globalPoint)));
         #include <opaque_fragment>
@@ -443,10 +411,31 @@ export async function renderer(canvas, data, ground, update) {
    const [a,b]=gate?loc(-2.89,-10.55):loc(0,-10.65),[c,d]=loc(0,0)
    return {camera:['',a,b,c,d,gate?-.003:.014,0,gate?39:37],people}
   }
-  function dynamic(t, x, y) {
-    live.update(t,x,y);
+  let train,story=-1
+  const sun0=sun.clone(),stageLights=scene.children.filter(o=>o.isDirectionalLight)
+  const rim=new T.DirectionalLight(0xffd19b,1.26);rim.position.set(-6,1,4);rim.visible=false;scene.add(rim)
+  const bounce=new T.DirectionalLight(0xffe3bf,1.18);bounce.visible=false;scene.add(bounce)
+  function dynamic(t,x,y,movie){
+    bounce.visible=!!movie
+    if(movie)bounce.position.set(x-movie.hero.x-.4,y-movie.hero.y+1,1.65)
+    if(movie&&!train){
+      train=ensemble(live.group,dress,lite)
+      footShadows.add(train.feet)
+    }
+    train?.move(movie)
+    const phase=movie?movie.idx:-1
+    if(phase!==story){
+      story=phase;lastX=9999
+      if(movie){
+       const directions=[[-.56,-.67,.57],[-.38,-.74,.68],[.39,.68,.77],[-.68,.25,.52],[.2,-.76,.56],[.52,.49,.76],[-.5,-.7,.64],[-.39,.76,.63]]
+       sun.set(...directions[phase]).normalize()
+      }else sun.copy(sun0)
+      for(const lamp of stageLights)lamp.position.copy(sun)
+      rim.visible=!!movie
+    }
+    live.update(movie?2.77+t:t,x,y);
     for(let [i,a] of live.actors.entries()){
-      if(lastYear<1975 || (a.vehicle && lastYear<2015) || (a.kind==='jog' && lastYear<2005) ||
+      if(movie && (!a.vehicle || movie.t>2.58) || lastYear<1975 || (a.vehicle && lastYear<2015) || (a.kind==='jog' && lastYear<2005) ||
         (lastYear<1995 && (i%3!==0 || a.root.position.x>369 || a.root.position.x<0)) ||
         (lastYear<2021 && a.root.position.x>374 && !a.vehicle))a.root.visible=false;
     }
@@ -478,7 +467,7 @@ export async function renderer(canvas, data, ground, update) {
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
       uniforms: {
-        img: { value: frame.texture },
+        img: { value: frame.texture },printFilm:{value:new T.Vector4()},
         zbuf: { value: frame.depthTexture },
         px: { value: new T.Vector2() },
         past:{value:null},dissolve:{value:1},cinema:{value:new T.Vector4()},near:{value:.11},lens: { value: 0.001 },
@@ -492,13 +481,13 @@ export async function renderer(canvas, data, ground, update) {
     lastMode = -1,
     lastX = 9999,
     lastY = 9999;
-  function size(mode = false) {
-    const w = innerWidth,
-      h = innerHeight,
+  function size(mode = false, custom = null) {
+    const w = custom?.[0] ?? innerWidth,
+      h = custom?.[1] ?? innerHeight,
       ratio = Math.min(
         mode ? 2 : low ? 1.1 : 1.65,
         devicePixelRatio,
-        Math.sqrt((mode ? 4100000 : low ? 995000 : 2590000) / (w * h)),
+        Math.sqrt((mode ? 4100000 : low ? 995000 : 2970000) / (w * h)),
       );
     const a = Math.round(w * ratio),
       b = Math.round(h * ratio);
@@ -537,7 +526,8 @@ export async function renderer(canvas, data, ground, update) {
       u.door.value.copy(layer.inverse)
     }else u.cut.value.x=0
     const shot=quad.material.uniforms.cinema.value
-    shot.set(p.focus||0,layer?.deep||0,p.t||0,lite?1:0)
+    shot.set(p.focus||0,p.aperture||layer?.deep||0,p.t||0,lite?1:0)
+    quad.material.uniforms.printFilm.value.set(p.hero?1:0,p.atmosphere||0,p.idx??0,p.t?Math.floor(p.t*24):0)
     if (+pano !== lastMode) size(pano);
     const { x, y, z, yaw, pitch, fov } = p;
     cam.near=layer?.deep>.1?.032:z>80?1.75:z>10?.45:.11;quad.material.uniforms.near.value=cam.near;cam.position.set(x,y,z);
@@ -557,8 +547,8 @@ export async function renderer(canvas, data, ground, update) {
     if (!p.scene&&!layer?.inside) {
       let era=p.year||2026, key=p.pick||0;
       if(memory)memory.visible=era===memory.userData.era
-      applyYear(era,key);detailTiles(x,y,z,era,data.eras,key);grow(x,y,z,era);
-      dynamic(u.time.value, x, y);
+      applyYear(era,key);detailTiles(x,y,z,era,data.eras,key);grow(x,y,z,era);park(x,y,z,era);
+      dynamic(u.time.value,x,y,p.hero?p:null);
       let m = Infinity;
       for (let pr of probes) {
         let dist = (x - pr.x) ** 2 + (y - pr.y) ** 2;

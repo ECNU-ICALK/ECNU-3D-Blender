@@ -1,3 +1,4 @@
+import {foyer} from './river/foyer.js'
 import {theatre} from './river/show.js'
 let film,watching=false,reenact=null
 import {renderer,unpack}from './renderer.js'
@@ -169,19 +170,42 @@ function wire(){
  $('box').querySelector('.x').onclick=()=>$('box').close()
 }
 import { download } from './download.js'
+const query=new URLSearchParams(location.search)
+// download() releases the remote manifest when loading finishes.
+const videoHref=data.online||data.download?'watch-bell.html':'ECNU-Bell.mp4'
+const videoLink=document.createElement('a')
+videoLink.id='bellLoadVideo';videoLink.href=videoHref;videoLink.textContent='直接看视频'
+$('loading').append(videoLink)
+function interrupted(message){
+ $('phase').textContent=message
+ $('loading').querySelector('i')?.remove()
+}
+// Older deep links retain their own controls and scene loops. The director
+// cut owns the page by default, including URLs with tracking parameters.
+const opening=!['studio','spot','year','campus','lesson','alumni','lens','time','tour','cut','test','chapter'].some(k=>query.has(k))
+if(opening){
+ document.title='这一程，我带你 · 华东师范大学中北校区'
+ document.body.classList.add('opening')
+ $('loading').querySelector('b').textContent='这一程，我带你'
+ $('loading').querySelector('small').textContent='华东师范大学 · 中北校区'
+}
 async function start(){
  if(data.download){
-  try{await download(data,$('phase'))}
+  try{await download(data,$('phase'),opening)}
   catch(e){
    console.error(e)
-   $('phase').innerHTML='载入中断，请刷新重试或<a style="color:#fddeac" href="watch.html">观看影片</a>。'
-   $('loading').querySelector('i').remove()
+   interrupted('校园档案未能载入。请刷新页面，或直接观看影片。')
    return
   }
  }
- const query=new URLSearchParams(location.search)
  sim=surface(new Uint8Array(await unpack(data.blocks)));delete data.blocks
  engine=await renderer(world,data,sim.plant,t=>$('phase').textContent=t)
+ if(opening){
+  foyer({world,engine,data,videoHref})
+  $('loading').style.opacity='0';$('loading').style.pointerEvents='none'
+  setTimeout(()=>$('loading')?.remove(),480)
+  return
+ }
  wire()
  film=theatre({root:$('film'),events,engine,esc,world,data,music:data.music,
    begin(){watching=true;keys.clear();stick=[0,0];stop();close();if(dlg.open)dlg.close();$('hint').style.opacity=0;if(comparison)compare(false)},
@@ -198,6 +222,23 @@ async function start(){
  const overview=!query.has('spot')&&!query.has('year')
  goto(Object.hasOwn(spots,query.get('spot'))?query.get('spot'):overview?'air':'gate',nearest(+query.get('year')||(overview?1956:1995)))
  await film.prepare($('phase'))
+ if(!overview&&query.has('versus')&&years.includes(+query.get('versus')))compare(true,+query.get('versus'))
+ if(!overview){
+  if(query.get('spot')==='gate'&&player.year===1930&&!comparison)entry()
+  if(query.get('spot')==='gate'&&(comparison===1930||comparison&&player.year===1930)){
+   // Both views keep the older, southerly gate in frame.
+   player.yaw=-2.14;player.fov=innerWidth<innerHeight?60:46
+   if(player.year===1930){
+    document.body.style.setProperty('--cut','15%')
+    $('divider').firstChild.setAttribute('aria-valuenow','15')
+   }
+  }
+  document.body.classList.add('bellWalk')
+  const home=document.createElement('a')
+  const resume=Number(query.get('resume'))
+  home.className='bellReturn';home.href='?bell'+(resume>0&&resume<96?'&resume='+resume:'');home.textContent='返回影片'
+  $('tools').prepend(home)
+ }
  if(overview&&query.has('campus')){compare(true);tip('拖动中线看今昔，点「对准门洞」进校。',3800)}
  engine.draw(player);$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),480)
  if(overview&&!query.has('campus'))film.show(-1)
@@ -411,5 +452,7 @@ function guide(){
  for(let t of ['去看思群堂的典礼','带我去1951年思群堂','对比1984年和1995年校门','孟宪承','邵逸夫','去2026年教育发展大楼','切换秋色','黄昏','下雨','恢复光照','隐藏细节','恢复细节'])btn('',t,()=>{$('q').value=t;ask(t)},$('suggest'))
 }
 
-start().catch(e=>{console.error(e);$('phase').textContent='请使用支持 WebGL 2 的新版 Chrome 或 Edge。'
- if(location.protocol!=='file:')$('phase').insertAdjacentHTML('beforeend','<a href="watch.html" style="color:#fddeac">观看影片</a>')})
+start().catch(e=>{
+ console.error(e)
+ interrupted('三维场景未能启动。请使用支持 WebGL 2 的浏览器，或直接观看影片。')
+})

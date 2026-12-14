@@ -17,7 +17,7 @@ function tint(a,t){return tone(a).clone().multiplyScalar(t)}
 const mat={}
 function material(k){
  if(!mat[k]){
-  const [roughness,metalness]={skin:[.764,0],cloth:[.887,0],silk:[.668,.02],leather:[.37,.12],glass:[.25,.03],brass:[.3,.55]}[k]
+  const [roughness,metalness]={skin:[.64,0],cloth:[.887,0],silk:[.565,.014],leather:[.37,.12],glass:[.25,.03],brass:[.3,.55]}[k]
   mat[k]=new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,side:T.DoubleSide})
   mat[k].name='人物 · '+k
  }
@@ -124,9 +124,9 @@ function portrait(b,o,s){
   const lip=bell(a/.020,(z+.065)/.010)
   const cheek=bell((a-.041)/.021,(z+.022)/.025)
   const crease=bell((a-(.017-(z+.044)*.51))/.004,(z+.055)/.018)
-  return -.0074*hollow+.0038*bell((a-.031)/.027,(z-.014)/.008)
+  return -.0059*hollow+.00325*bell((a-.031)/.027,(z-.014)/.008)
   +(.0049+.0011*cos(seed*3))*cheek+.00273*lip+.00112*bell((a-.004)/.003,(z+.051)/.008)
-  +nose*(.012*bell(x/.009,(z+.014)/.028)+.0169*bell(x/.012,(z+tip)/.0115)+.0103*wing)
+  +nose*(.012*bell(x/.009,(z+.014)/.028)+.0139*bell(x/.0125,(z+tip)/.0115)+.0103*wing)
   -.0021*(old+.08+.42*smile)*crease-.0018*old*bell((a-.037)/.015,(z+.017)/.004)
    +.0032*bell((a-.041)/.021,(z+.048)/.037)
    +.0016*old*bell((a-.024)/.014,(z+.010)/.004)
@@ -163,17 +163,17 @@ function portrait(b,o,s){
   let c=skin
   if(w>0){
    const flush=bell((x-.046)/.025,(z+.030)/.019)+.63*bell(x/.020,(z+tip)/.015)
-   c=blend(skin,0xaf4238,flush*(.28+.085*f))
-   c=blend(c,0x64382d,.25*bell((x-eye)/.022,(z+.006)/.014))
+   c=blend(skin,0xaf4238,flush*(.225+.052*f))
+   c=blend(c,0x70332d,.145*bell((x-eye)/.022,(z+.006)/.014))
    c=blend(c,0xae6644,.135*bell((x-.021)/.037,(z-.022)/.017))
    c=blend(c,0xc25544,.16*bell(x/.029,(z+.068)/.012))
-   c=blend(c,0x49484a,(1-f)*(.105+.097*old)*clamp((.83+sin(z*11528+x*2156)*.27)*max(0,1-sq(x/.07)))*clamp((-z-.056)*39))
+   c=blend(c,0x594848,(1-f)*(.051+.116*old)*clamp((.83+sin(z*11528+x*2156)*.27)*max(0,1-sq(x/.07)))*clamp((-z-.056)*39))
    c=blend(c,0x67402b,.13*old*clamp(1.42*sin(seed*14+x*780)*sin(z*1178-x*1462))*bell((x-.057)/.017,(z+.023)/.019))
-   glow-=.43*bell((x-eye)/.024,(z-.002)/.012)+.29*bell(x/.017,(z+tip+.009)/.006)
+   glow-=.245*bell((x-eye)/.024,(z-.002)/.012)+.29*bell(x/.017,(z+tip+.009)/.006)
    glow-=.21*bell((x-.017)/.004,(z+tip+.005)/.007)
    glow-=.18*bell((x-(.017-(z+.044)*.51))/.004,(z+.055)/.015)*old
    glow-=.08*bell((x-.055)/.015,(z-.031)/.021)*old
-   glow-=(.14+old*.18)*bell((x-eye)/.019,(z+.011)/.006)
+   glow-=(.072+old*.18)*bell((x-eye)/.019,(z+.011)/.006)
    glow-=(.06+.04*old)*bell((x-.025)/.018,(z+.08)/.012)
    glow-=(1-f)*.053*bell(x/.057,(z+.09)/.034)
    c=blend(c,0x734438,.075*old*bell((x-.027)/.019,(z+.013)/.007))
@@ -190,7 +190,7 @@ function portrait(b,o,s){
   return [q,c,glow]
  },true,false,true)
  const rose=blend(skin,0x873d31,.60),crease=blend(skin,0x672621,.67),brow=blend(0x31211b,base,.43)
- const lips=blend(skin,f?0xa83d39:0x903c31,f?.63:.45)
+ const lips=blend(skin,f?0xbc4843:0x993d35,f?.79:.61)
  for(let k of [-1,1]){
   const a=k*width
   b.oval(blend(skin,0xb04529,.185),a*.073,-.004,-.015,.0125,.016,.031,lo?6:12)
@@ -212,16 +212,16 @@ function portrait(b,o,s){
     b.line(blend(skin,crease,.15+old*.24),[on(a*.015,-.041,.0005),on(a*.021,-.049,.0005),on(a*.029,-.062,.0005),on(a*.030,-.071,.0002)],[.00007,.00017,.00016,.00006],4)
    }
   }
-  const scale=(f?1.00:.94)*(1-old*.105)*(1-.145*smile)*(1+.06*cos(seed*.89)),slant=.00046+.0011*sin(seed)
+  const scale=(f?1.023:.982)*(1-old*.105)*(1-.145*smile)*(1+.06*cos(seed*.89)),slant=.00046+.0011*sin(seed)
   function lid(u,v,h=.0008){
    let x=k*(eye+u*.0147), arch=pow(max(0,1-u*u),.815)
-   let z=slant*u+(.00484*v+.00040-.00040*u)*scale*arch+.00039*k*cos(seed)
+   let z=slant*u+(.00471*v+.00037-.00022*u)*scale*arch+.00039*k*cos(seed)
    return on(x,z,h+.00354*arch*(1-.34*v*v))
   }
   // Almond of visible sclera, irides clipped to the palpebral opening.
   const m=hi?20:lo?5:10
   b.use('glass')
-  b.grid(m,lo?2:6,(u,v)=>[lid(2*u-1,2*v-1),lo?0x684635:blend(0xcbafa0,0xe4dcd0,sin(PI*u)),.54+.32*sin(PI*u)-.31*v*v],false,k<0)
+  b.grid(m,lo?2:6,(u,v)=>[lid(2*u-1,2*v-1),lo?0x684635:blend(0xcbb0a4,0xe7e0d6,sin(PI*u)),.70+.24*sin(PI*u)-.21*v*v],false,k<0)
   const pupil=(o.gaze||0)*.299*k-.028
   const strip=(c,rad,h,iris=false)=>{
    b.grid(lo?5:hi?19:11,lo?1:hi?7:5,(u,v)=>{
@@ -231,11 +231,11 @@ function portrait(b,o,s){
     return [lid(x,t,h),iris&&!lo?blend(c,0x1e1613,falloff):c,.95-.38*t+.075*sin(63*a)]
    },false,k<0)
   }
-  strip(0x58321d,lo?.60:.404,.00116,true)
+  strip(0x603d2d,lo?.60:.389,.00116,true)
   if(!lo){
-   strip(0x120f0f,.225,.00143)
+   strip(0x1e1616,.201,.00143)
    const pt=lid(pupil-.106*k,.341,.00186)
-   b.oval(0xfff6e2,...pt,.00104,.00052,.00085,7,4)
+   b.oval(0xfff6e2,...pt,.00135,.00061,.00116,7,4)
    if(hi){
     b.oval(0xe7e2d5,...lid(pupil-.034*k,.471,.00189),.00049,.00031,.00045,5,3)
     b.oval(0xb4a78e,...lid(pupil+.142*k,-.48,.00159),.00041,.00025,.00033,5,3)
@@ -247,7 +247,7 @@ function portrait(b,o,s){
    p[2]+=adjust*(1-t*t)
    return p
   })
-  b.line(tint(brow,.59),trace(1,.00122,.00014),lo?.0015:.00072,4)
+  b.line(tint(brow,.68),trace(1,.00122,.00014),lo?.0014:.00056,4)
   if(!lo){
    // Three nested crescent patches let the upper eyelid catch a light without a tubular outline.
    for(let sign of [-1,1]){
@@ -282,20 +282,41 @@ function portrait(b,o,s){
   const arc=[]
   for(let i=0;i<=m;i++){
    const t=i/m
-   arc.push(on(k*(.011+.044*t),.0149+.0055*sin(t*2.95)-.0026*t+(.0026*sin(seed*1.75)+(o.browTilt||0))*t+.00125*k*sin(seed*5),.001))
+   arc.push(on(k*(.011+.044*t),.0154+.0048*sin(t*2.77)-.0014*t+(.0021*sin(seed*1.75)+(o.browTilt||0))*t+.00125*k*sin(seed*5),.001))
   }
-  b.line(brow,arc,arc.map((p,i)=>.00018+(.00172-.00046*f)*pow(1-i/m,.48)*(.36+.65*clamp(i/m*5))),lo?3:6)
+  // Give brows a soft, asymmetric taper instead of a round painted outline.
+  b.grid(m,4,(t,v)=>{
+   let u=(v-.5)*2,j=Math.round(t*m),[x,y,z]=arc[j]
+   z+=u*(.00272-.00045*f)*pow(1-t,.55)*(.54+.46*clamp(t*6))
+   return [on(x,z,.00072),blend(brow,skin,.016+.37*u*u+.097*t*t),1]
+  },false,k<0)
   if(hi)for(let i=0;i<m;i++){
    const p=arc[i]
-   b.line(tint(brow,1.33),[[p[0],p[1]-.0004,p[2]-.0011],[p[0]+.0036*k,p[1]-.00093,p[2]+.00117]],[.00032,.00006],3)
+   b.line(tint(brow,1.13),[[p[0],p[1]-.0004,p[2]-.0013],[p[0]+.0036*k,p[1]-.00093,p[2]+.0011]],[.00039,.00008],3)
   }
  }
- const lipWidth=.02355+.00185*sin(seed*2.72)+.0058*smile, seam=u=>-.065+(.0101*smile-.00092)*u*u-.00046*cos(u*8.3)+.00089*u*sin(seed*5)
- b.grid(lo?8:22,lo?3:9,(u,v)=>{
-  let x=(u*2-1),w=max(0,1-x*x),t=v*2-1
-  let z=seam(x)+w*t*(.0059+.0004*f+.005*open-.00044*cos(x*9))
-  return [on(x*lipWidth,z,.00036+.00189*w*(1-t*t)),abs(t)<.137+.36*open?0x441e1b:blend(lips,skin,t*t*.83),.92-.085*t-.19*t*t]
+ const lipWidth=.0227+.0014*sin(seed*2.72)+.004*smile
+ const seam=u=>-.065+(.00785*smile-.00072)*u*u-.00038*cos(u*8.3)+.00078*u*sin(seed*5)
+ // Keep the lip edges and the inner mouth attached at both corners. Use
+ // separate weights for the upper lip, lower lip and the teeth in between.
+ const begin=b.cur.pos.length/3,weights=[]
+ const N=hi?32:lo?8:16
+ b.grid(N,lo?3:9,(u,v)=>{
+   let x=2*u-1,w=1-x*x,z=seam(x)+(.00088+.0049*open)*w*(v*2-1)
+   weights.push((v-.72)*w)
+   const color=v>.63&&v<.99&&abs(x)<.76&&o.voice?0xb99785:0x49231e
+   return [on(x*lipWidth,z,.00106+.00044*w),color,.8]
  })
+ for(const k of [-1,1]){
+  b.grid(N,lo?2:5,(u,v)=>{
+   let x=2*u-1,w=1-x*x
+   const bow=k>0?.0043+.00155*cos(8*x-2.3)*cos(6*x):.0056
+   const z=seam(x)+k*w*(.00067+.00456*open+v*bow)
+   weights.push((k>0?.28:-.72)*w*(1-.54*v*v))
+   return [on(x*lipWidth,z,.00028+w*(.00166*(1-v)+.00175*sin(PI*v))),blend(lips,skin,.035+.88*v*v),k>0?.78+.17*v:1.035-.13*v]
+  },false,k<0)
+ }
+ s.mouthRig={begin,weights}
  hair(b,o,s,style,base,section,width)
  if(o.glasses){
   b.use('leather')
@@ -320,16 +341,18 @@ function hair(b,o,s,style,c,section,width){
  b.use('silk')
  function hairpt(a,v,h=0){
   const u=abs(sin(a)),q=cos(a),front=clamp((q-.21)*2.16),ear=bell((q-.14)/.165,0)
-  let bottom=mix(-.039+.036*ear,.058+.003*sin(a*8+1)+.005*cos(a*4)+.019*(recede||bald),front)
+  let bottom=mix(-.039+.036*ear,.058+.0022*sin(a*8+1)+.0025*cos(a*4)+.019*(recede||bald),front)
   bottom+=.014*bell((q-.31)/.152,0)
-  if(!cap)bottom+=clamp(q*4)*(.006*sin(2*a+.09*seed)*sin(a*3.7)+.0017*cos(18*a+seed))
-  if(!lo)bottom+=.00133*sin(48*a+seed*2)+.00089*sin(105*a+seed)+.0027*front*sin(7*a+.25*seed)
+  if(!cap)bottom+=clamp(q*4)*(.0032*sin(2*a+.09*seed)*sin(a*3.7)+.00086*cos(18*a+seed))
+  if(style==='bun')bottom+=.012*front-.005*ear+.012*min(0,q)
+  if(short&&!cap)bottom+=.0036*front+.003*sin(3*a+seed)*front
+  if(!lo)bottom+=.00071*sin(48*a+seed*2)+.00065*sin(105*a+seed)+.00145*front*sin(7*a+.25*seed)
   if(!short&&!curl)bottom+=.009*front+.008*bell((a-.46)/.217,0)
   bottom+=.038*bell((q-.02)/.246,0)
   if(q<-.15)bottom+=.013*q
   if(bald)bottom+=.016*clamp((q-.26)*3)
   bottom=min(.109,bottom)
-  let z=mix(bottom,.11099,sin(v*1.565)),w=(short||bald?.004:curl?.017:.0105)*(1+.112*cos(a*25+v*4))
+  let z=mix(bottom,.11099,sin(v*1.565)),w=(short||bald?.004:curl?.013:.0105)*(1+.112*cos(a*25+v*4))
   if(!short)w+=.0036*front*sin(v*PI)*sin(a*9+1.48*v)
   let part=exp(-sq((a-.46-v*.53)/.075))
   w*=.27+.73*min(1,4*v)
@@ -364,7 +387,7 @@ function hair(b,o,s,style,c,section,width){
     const strand=.16*sin(a*28+v*8)+.17*fine+.07*sin(a*15-v*15)
     const part=!short&&a>0?.146*bell((a-.46-v*.53)/.049,(v-.21)/.26):0
     let root=lo?0:(.074+.035*fine+.03*sin(seed+a*32))*(1-clamp(v*19))
-    return [p,blend(c,s.skin,root+part),.79+.37*v+strand]
+    return [p,blend(tint(c,1.11),s.skin,root+part),.83+.44*v+strand]
   },true,false,true)
  }else{
   function tuft(u,v,g=0){
@@ -413,7 +436,29 @@ function hair(b,o,s,style,c,section,width){
     return [[a*sin(t),.001-a*1.09*cos(t),z],c,.88+.18*sin(t*24+v*11)+.1*v]
   })
  }
- if(style==='bun')b.oval(c,0,.096,-.013,.060,.050,.053,16,11)
+ if(style==='bun'){
+  b.oval(c,.001,.107,-.007,.054,.046,.054,26,18)
+  if(hi)for(let i=0;i<41;i++){
+   const a=i*turn/41
+   const pts=[],rs=[]
+   for(let j=0;j<16;j++){
+    const v=j/15,t=PI*(.05+.79*v),phi=a+v*1.31
+    const rad=(.055+.003*sin(3*a+v*3))*sin(t)
+    pts.push([.001+rad*cos(phi),.107+.047*cos(t),-.007+rad*sin(phi)])
+    rs.push(.00039+.0028*sin(PI*v))
+   }
+   b.line(tint(c,1.1+.51*sin(14*i)),pts,rs,5)
+  }
+ }
+ // Loose wisps soften the hairline near the ear. Their roots remain on the scalp.
+ if(hi&&!bald&&!cap)for(const k of [-1,1]){
+  for(let i=0;i<(short?14:21);i++){
+   const t=k*(.28+1.02*i/21),p=hairpt(t,.112),q=hairpt(t+.056*k,.043),v=hairpt(t+.102*k,0)
+   const drop=(short?.002:.004)+.0037*sq(sin(i*1.352+seed))
+   const tails=[p,q,v,[v[0]*1.011,v[1]*1.023,v[2]-drop],[v[0]*1.02,v[1]*1.029,v[2]-drop*1.29]]
+   b.line(tint(c,1.26+.46*cos(i*4)),tails,[.0005,.00055,.00041,.00023,.000076],4)
+  }
+ }
  if(style==='braid')for(let k of [-1,1]){
   for(let h=0;h<2;h++){
    let parts=[]
@@ -447,7 +492,7 @@ function subdivide(rows,step){
  return samples
 }
 function jacket(b,o,s){
- const {f,skin,d,w,shirt,coat,trousers:suitP}=s,hi=d===2,lo=d===0,style=o.style??'mao',suit=style==='suit'||style==='coat',blouse=style==='shirt'||style==='dress',dress=style==='dress'||style==='gown'
+ const {f,skin,d,w,shirt,coat,trousers:suitP}=s,hi=d===2,lo=d===0,style=o.style??'mao',suit=style==='suit'||style==='coat',blouse=style==='shirt'||style==='blouse'||style==='dress',dress=style==='dress'||style==='gown'
  const body=[[.803,0,-.008,.203*w,.151,.76],[.819,0,-.008,.201*w,.152,1.02],[.904,0,-.004,.195*w,.148],[1.013,0,0,.175*w,.134],[1.101,0,-.004,(f?.151:.159)*w,.112,.90],[1.145,0,-.003,.163*w,.115],[1.24,0,-.003,.178*w,.121],[1.295,0,-.008,.18*w,.132],[1.355,0,.002,.205*w,.117],[1.390,0,.002,.198*w,.102],[1.416,0,0,.164*w,.084],[1.445,0,0,.065*w,.065]]
  function front(x,z){
   let j=1;while(j<body.length-1&&z>body[j][0])j++
@@ -456,7 +501,7 @@ function jacket(b,o,s){
   return i(2)-i(4)*pow(clamp(1-pow(abs(x/i(3)),2.55)),1/2.55)
  }
  b.use('skin')
- b.loft(tint(skin,.91),[[1.38,0,.01,.066*w,.071],[1.435,0,.006,.057,.06],[1.49,0,-.007,.051,.057],[1.55,0,-.018,.053,.053]])
+ b.loft(tint(skin,.95),[[1.38,0,.01,.066*w,.071,.72],[1.435,0,.006,.057,.06,.85],[1.471,0,-.002,.052,.058,.96],[1.49,0,-.007,.051,.057,.88],[1.55,0,-.018,.053,.053,.64]])
  b.use('cloth')
  if(s.sit){
   body[0]=[.932,0,.001,.172*w,.126,.85]
@@ -479,6 +524,9 @@ function jacket(b,o,s){
    a+=.0036*pinch*sin(101*z+sin(t*4)*5)
    a+=.0029*flank*bell(0,(z-1.38)/.084)*sin(t*16+z*27)*cos(z*19+phase)
    a+=.0018*max(0,-cos(t))*sin(t*18+sin(z*19))
+   // Diagonal pulls from the under-arm and a small bunch above the belt.
+   a+=.0037*sin(105*z+31*abs(x)+phase)*bell((z-1.155+.2*x)/.097,(abs(x)-.135)/.061)
+   a+=.0031*sin(9*t+3*z+phase)*bell((z-.979)/.053,0)
    p[2]+=.0049*hem*sin(t*5+phase)
   }
   p[0]+=a*sin(t);p[1]-=a*cos(t)
@@ -575,8 +623,8 @@ function jacket(b,o,s){
  if(!lo)for(let z of suit?[1.103,1.006]:blouse?[1.33,1.239,1.144,1.06]:[1.392,1.28,1.167,1.055,.943])if(!s.sit||z>.96)button(0,z)
  if(blouse&&!dress){
   b.use('leather')
-  b.loft(o.belt||0x483329,[[.942,0,0,.173*w,.135],[.975,0,0,.173*w,.135]],16,.78)
-  b.use('brass');b.oval(0x967d52,0,-.137,.958,.027,.008,.016,8,4,.46)
+  b.loft(o.belt||0x483329,[[.942,0,0,.18*w,.138],[.945,0,0,.182*w,.141],[.971,0,0,.182*w,.141],[.975,0,0,.18*w,.138]],28,.78)
+  b.use('brass');b.oval(0x967d52,0,-.143,.958,.027,.008,.016,8,4,.46)
  }
 }
 
@@ -715,7 +763,7 @@ function arm(b,o,s,k){
    row(next(q),r,r*(short?.972:1.062),.98,short?0:.022+.026*sq(cos(PI*t)),short?.37:1)
   }
   if(short){
-   row(W,.027,.025,1,0,.15)
+   row(W,.026,.024,1,0,.15)
    wrapped(skin,hi?18:11,across)
   }else{
    row(next(.967),.044,.046,.78)
@@ -741,6 +789,9 @@ function arm(b,o,s,k){
  const U=hold?V(...(dir||[0,0,1])):max(abs(F.z),abs(F.x))<.84&&grip==='open'?V(k,0,0):V(0,-.91,.33)
  if(hold){
   U.normalize()
+  // On the horizontal luggage rail, point the fingers over the grip before
+  // wrapping them down, keeping the wrist on the same side as the elbow.
+  if(o.rail)F.set(U.y,-U.x,-.235).normalize()
   if(abs(U.dot(F))>.98)F.set(0,-1,.1)
   F.addScaledVector(U,-U.dot(F)).normalize()
  }else{
@@ -752,18 +803,24 @@ function arm(b,o,s,k){
  if(!hold&&grip==='open'&&N.z>0)N.negate()
  if(!hold&&grip==='rest'&&N.x*k>0)N.negate()
  if(hold)N.copy(U).cross(F).multiplyScalar(-k)
- let M=hold?P.clone().addScaledVector(N,-.021):P
+ let M=hold?P.clone().addScaledVector(N,o.rail?-.024:-.021):P
  if(hold)M.addScaledVector(F,-.026)
  const pos=(a,h,z)=>M.clone().addScaledVector(F,a).addScaledVector(U,h).addScaledVector(N,z).toArray()
- b.sweep(skin,[[E.clone().lerp(W,.875).toArray(),.033,.025],[W.toArray(),.031,.022],[pos(-.038,0,0),.032,.021],[pos(-.019,.002,0),.036,.022],[pos(.005,.002,0),.038,.021],[pos(.019,0,0),.039,.018],[pos(.036,0,0),.038,.015],[pos(.044,.002,.001),.031,.013]],hi?14:lo?5:9,U.toArray())
+ b.sweep(skin,[[E.clone().lerp(W,.97).toArray(),.023,.02],[W.toArray(),.026,.023],[W.clone().lerp(V(...pos(-.038,0,0)),.51).toArray(),.029,.022],[pos(-.038,0,0),.031,.021],[pos(-.019,.002,0),.036,.022],[pos(.005,.002,0),.038,.021],[pos(.019,0,0),.039,.018],[pos(.036,0,0),.038,.015],[pos(.044,.002,.001),.031,.013]],hi?14:lo?5:9,U.toArray())
  if(lo){b.line(skin,[pos(.032,0,0),pos(.101,0,.012)],[.030,.014],5);return}
  for(let i=0;i<4;i++){
   const h=.0255-.0171*i,l=[.073,.078,.071,.057][i]*(f?.955:1),r=(.0089-i*.00037)*(f?.949:1)
   let t=grip==='point'&&i===0?0:hold||grip==='point'?1:grip==='open'?.154+.062*i:.421+.097*i+.021*sin(s.seed*3+k)
   const finger=[[pos(.028,h,0),r*1.12],[pos(.052,h,0),r],[pos(.043+l*(.47-.32*t),h*(1.1-.10*t),.033*t),r],[pos(.043+l*(.81-.79*t),h*1.09,.043*t),r*.89],[pos(.043+l*(1-1.29*t),h*1.11,.01*t),r*.75]]
   if(t>.9)finger[4]=[pos(.013,h,.031),r*.7]
+  if(o.rail){
+   finger[1]=[pos(.05,h,.005),r]
+   finger[2]=[pos(.055,h,.024),r]
+   finger[3]=[pos(.046,h,.041),r*.92]
+   finger[4]=[pos(.025,h,.046),r*.73]
+  }
   if(t<.8){
-   const spread=grip==='open'?1.194:1.012
+   const spread=grip==='open'?1.29:1.012
    let a=.039,z=.0002
    for(const j of [1,2,3,4]){
     const da=t*[0,.11,.59,1.22,1.81][j],u=l*[0,.13,.33,.31,.23][j]
@@ -821,6 +878,7 @@ export function figure(o={}){
   return [base[0]+x*cos(yaw)-a*sin(yaw),base[1]+x*sin(yaw)+a*cos(yaw),base[2]+h]
  }
  portrait(b,o,s)
+ group.userData.mouthRig=s.mouthRig
  b.bake(group)
  group.scale.setScalar(zs)
  return group
