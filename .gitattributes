@@ -7,3 +7,12 @@
 *.png binary
 *.zip binary
 web/data/** linguist-vendored
+*.bin binary
+*.npz binary
+*.mp3 binary
+*.m4a binary
+lesson/assets/** linguist-vendored
+lesson/src/inside/mesh.js linguist-generated
+docs/lesson/index.html linguist-generated
+docs/lesson/*.bin linguist-generated
+docs/lesson/*.m4a linguist-generated

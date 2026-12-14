@@ -22,3 +22,7 @@ ECNU-Tour.html
 *.avif
 *.gif
 *.bmp
+
+# 独立的离线网页由 lesson/ 源码构建，成品通过 Releases 发布
+/lesson/ECNU-Lesson*.html
+/lesson/私藏参考/

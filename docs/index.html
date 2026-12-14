@@ -11,7 +11,7 @@ header b{font-size:24px;letter-spacing:.1em;font-family:'Songti SC',serif}
 header span{font-size:14px;letter-spacing:.13em;color:var(--soft)}
 header i{display:block;width:9px;height:26px;background:var(--wine)}
 a{color:var(--wine);text-underline-offset:.26em}
-header a{margin-left:auto;font-size:14px}
+header a{font-size:14px}header a:first-of-type{margin-left:auto}
 nav{display:flex;gap:12px;padding:26px 0 18px}
 button{font:inherit;cursor:pointer;border:none;color:inherit;background:none;text-align:left}
 nav button{padding:13px 19px;border:1px solid var(--rule);border-radius:8px;font-weight:600;display:flex;align-items:center;gap:1.2em}
@@ -44,7 +44,7 @@ summary{cursor:pointer;color:var(--wine)}footer p{font-size:13px}footer a{displa
 </style>
 </head>
 <body><div>
-<header><i></i><b>走进中北</b><span>华东师范大学 · 校园导览</span><a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender">模型项目 ↗</a></header>
+<header><i></i><b>走进中北</b><span>华东师范大学 · 校园导览</span><a href="./lesson/">十站有声漫游</a><a href="./lesson/watch.html">校史影片</a><a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender">模型项目 ↗</a></header>
 <nav aria-label="影片"><button>01　校门到计算机学院<small>03:39</small></button><button>02　校园环线漫步<small>07:15</small></button></nav>
 <main><figure><video controls playsinline preload="metadata" aria-label="校园模型视频"></video></figure>
 <aside><div><h2>选一站观看<span id="count"></span></h2><div id="stations"></div></div></aside></main>

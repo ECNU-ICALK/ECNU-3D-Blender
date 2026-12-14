@@ -1,16 +1,16 @@
-# 走进中北 · 华东师范大学中北校区 3D 导览
+# 一堂课有多远？｜华东师范大学中北校区 3D 漫游
 
-[打开双片选集](https://ecnu-icalk.github.io/ECNU-3D-Blender/) · [下载离线选集](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Player.html) · [下载 3D 漫游网页](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Tour.html) · [下载 Blender 源工程](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Zhongbei.blend)
+**[进入三维校园](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/)**　·　**[在线观看影片 · 7 分 52 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch.html)**　·　[全部下载与校验值](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v2.0.0)
 
-| 影片 | 时长 | 在线观看 | MP4 下载 |
-| --- | --- | --- | --- |
-| 中山北路正门 → 理科大楼 → 计算机学院 | 03:39 | [观看 · 18 章](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science) | [下载 · 360 MiB](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Science.mp4) |
-| 校园环线漫步 · 群贤堂、夏雨岛、共青场等 | 07:15 | [观看 · 28 章](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop) | [下载 · 725 MiB](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v1.2.0/ECNU-Loop.mp4) |
+从群贤堂沿丽娃河走到理科大楼，听十站校史，走进计算机学院。点「今昔对照」看同一位置的变化，或进入「校园漫步」，在 1930 至 2026 年的 12 个年代中自由行走。
 
-两部影片均为 1080p，配有中文旁白、字幕和路线图。离线观看时，把选集 HTML 与 MP4 放在同一文件夹，打开 HTML 即可。
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 离线漫游 | [单文件 HTML](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson.html) · [含史料与操作说明的分享包](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson-Share.zip)　用支持 WebGL 2 的 Chrome 或 Edge 打开 |
+| 编辑模型 | [Blender 4.5 LTS 工程](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson.blend) · [重建动画](lesson/docs/重建动画.md) |
+| 下载影片 | [1080p](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson.mp4) · [720p](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson-720p.mp4) · [中文字幕](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson.srt) |
+| 学习与修改 | [源码与运行步骤](lesson/) · [下载源码包](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v2.0.0/ECNU-Lesson-Source.zip) · [十站脚本与镜头](lesson/src/river/lesson.js) · [建模笔记](docs/MODELING.md) |
 
-**自由漫游**　用 Chrome 打开 3D 漫游网页。按 **B** 搜楼宇和院系，**M** 选起点，**WASD** 行走，**P** 切换全景。选「理科大楼」可从正门跟随导览进入计算机学院。编辑模型请用 Blender 4.5 LTS。
+**更多导览**　[校门到计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science) · [校园环线漫步](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop) · [双片下载与基础工程](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v1.2.0) · [楼宇](docs/ATLAS.md) · [院系](docs/UNITS.md)
 
-[楼宇索引](docs/ATLAS.md) · [院系与设施](docs/UNITS.md) · [网页源码](web/) · [Blender 练习](blender/) · [建模笔记](docs/MODELING.md) · [版本与校验值](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v1.2.0)
-
-建筑与植被有估算，人车为模拟。室内按公开照片独立重建，不分发参考原图。原创代码采用 MIT，原创模型与渲染采用 CC BY 4.0。地图 © OpenStreetMap contributors（ODbL）。[资料来源与署名](docs/CREDITS.md)
+[校史资料](lesson/docs/十站校史.md)可追溯到原文，仓库不收录参考原图。角色为虚构师生，部分[建筑年代](lesson/docs/楼宇分期.md)与室内陈设为推定。原创代码采用 MIT，原创模型和渲染采用 CC BY 4.0。地图 © OpenStreetMap contributors（ODbL）。[完整署名](lesson/docs/CREDITS.md)
