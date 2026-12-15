@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: MIT
+// A fictional notebook rendered on a bound page.
+import * as T from 'three'
+import {setup,table,spot,mat,box,cylinder,group,plane,canvas,step,paperTexture,torus,tube,rng} from './kit.js'
+const ink='#162e41',pen='#214565',faint='#677e84',red='#af4429'
+const song='"Songti SC","STSong",serif',kai='"Kaiti SC","STKaiti","KaiTi",serif'
+const text=(g,x,y,t,pt,c=ink,font=song,wt=600)=>{
+ g.fillStyle=c;g.font=wt+' '+pt+'px '+font;g.fillText(t,x,y)
+}
+const line=(g,x,y,X,Y,col,w=2)=>{
+ g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.lineWidth=w;g.strokeStyle=col;g.stroke()
+}
+const brass=mat('#c79554',.76,.26),silver=mat('#a6afa9',.8,.31)
+function note(g,w,h){
+ paperTexture(g,w,h,'#eee6d3')
+ g.strokeStyle='#6e9b9d80';g.lineWidth=2
+ for(let y=176;y<900;y+=85)line(g,136,y,w-85,y,'#66869a74',1.6)
+ line(g,214,35,214,887,'#ce7f635f')
+ text(g,254,143,'下课前，记下三个问题',78,pen,kai)
+ text(g,1424,129,'随 堂 笔 记',36,faint,song,500)
+ const rows=[
+  ['01','做磁共振，少采些数据还能看清吗？'],
+  ['02','隔着操场，怎么拍清冲线的同学？'],
+  ['03','答错了，怎样提示才能让人自己想通？']
+ ]
+ rows.forEach(([n,t],k)=>{
+  g.save();g.translate(235,333+k*171);g.rotate([-.008,.005,-.003][k])
+  text(g,0,0,n,48,red,'Georgia',500)
+  text(g,114,0,t,65,pen,kai,500)
+  g.restore()
+ })
+ g.save();g.translate(1196,788);g.rotate(-.034)
+ text(g,0,0,'课堂问答例  /  EduChat',37,'#596c73',kai,500)
+ g.restore()
+ g.strokeStyle='#b3442a';g.lineWidth=4;g.beginPath();g.moveTo(653,346);g.quadraticCurveTo(831,338,1004,344);g.stroke()
+}
+function stack(p,x,y,z,w,h,a,make,W,H){
+ const obj=group(p,x,y,z);obj.rotation.y=a
+ const rand=rng(4853)
+ for(let k=4;k>=0;k--){
+  const b=box(obj,mat(k%2?'#d5c9ad':'#ecdcb6'),0,-.014-.025*k,k*.006,w,.025,h,.012)
+  b.rotation.y=k*(rand()-.5)*.005
+ }
+ const map=canvas(W,H,make)
+ plane(obj,mat('#fff',0,.87,{map}),0,.003,0,w,h,true)
+ return obj
+}
+function pencil(s,x,z,a){
+ const p=group(s,x,.12,z);p.rotation.y=a
+ cylinder(p,mat('#17413e',.08,.31),0,0,0,.106,3.9,'z',6)
+ for(const z of [-2,-1.92,1.87]) cylinder(p,brass,0,0,z,.113,.06,'z')
+ cylinder(p,mat('#9f6050'),0,0,-2.135,.108,.25,'z')
+ const m=new T.Mesh(new T.ConeGeometry(.106,.52,8),mat('#eab97f'))
+ m.rotation.x=Math.PI/2;m.position.z=2.20;p.add(m)
+ cylinder(p,mat('#262422'),0,0,2.434,.021,.122,'z')
+}
+export function create(id,env){
+ const {scene,camera,eye}=setup(env,34,'#14212a',.29)
+ table(scene,'#573226')
+ const notebook=id==='questions'
+ spot(scene,[-5,11,-3],[0,0,0],0xffdb9e,246,.93,true)
+ spot(scene,[7,9,6],[0,0,0],0xcee4ff,115,.79)
+ spot(scene,[-1,9,6],[1,0,0],0xfff4e3,56,.86)
+ if(notebook){
+  const p=group(scene,-.24,0,0);p.rotation.y=.046
+  box(p,mat('#173a39',.13,.55),0,.135,0,10.77,.27,5.64,.1)
+  const sheet=stack(p,0,.405,0,10.36,5.32,0,note,1792,920)
+  for(let k=0;k<13;k++){
+   const z=-2.32+k*.388
+   cylinder(sheet,mat('#473b2e'),-4.77,.011,z,.08,.015,'y',18)
+   torus(sheet,brass,-5.1,-.112,z,.347,.032,'z')
+  }
+  for(let k=0;k<3;k++)box(p,mat(['#9ca791','#ca6340','#d7ab5c'][k]),5.3,.276,-1.51+k*.97,.73,.024,.81,.02)
+  pencil(scene,6,.13,-.13)
+ }
+ return {scene,camera,update(u){
+  eye([-.63+.66*u,10.8-.94*u,2.44-.59*u],[-.22,.3,-.19*u],.01+.022*u)
+ }}
+}
