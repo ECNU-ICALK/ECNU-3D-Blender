@@ -1,0 +1,20 @@
+{
+  "name": "ecnu-cs-short",
+  "version": "1.0.0",
+  "private": true,
+  "description": "从数学馆到理科大楼 · 那扇门",
+  "scripts": {
+    "base": "node base.cjs",
+    "preview": "node render.cjs chips,space,terminal,imaging preview 960 0.20,0.80",
+    "campus": "node campus-src/render.cjs campus math,entry,hands,old,river && node shoot/render.cjs extra math58,physics,students,tower,hall,bus,closing",
+    "render": "node render.cjs all frames"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  }
+}
