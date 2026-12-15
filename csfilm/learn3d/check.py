@@ -4,7 +4,7 @@ import bpy,sys
 from pathlib import Path
 def check():
     scene_count=len(bpy.data.scenes)
-    assert scene_count==8 and len(bpy.data.cameras)==16
+    assert scene_count==13 and len(bpy.data.cameras)==26
     assert not bpy.data.libraries and not bpy.data.actions
     for path in bpy.utils.blend_paths(absolute=False,packed=True):
         if path:assert path.startswith('//'),path
@@ -24,6 +24,10 @@ def check():
             s.cycles.use_denoising=True
             s.render.image_settings.file_format='JPEG'
             s.render.image_settings.quality=94
-            s.render.filepath=str(Path(__file__).resolve().parent/'build'/(s.name[:2]+'.jpg'))
-            bpy.ops.render.render(write_still=True,scene=s.name)
+            original=s.camera
+            for camera in [original,*[o for o in s.objects if o.type=='CAMERA' and o!=original]]:
+                s.camera=camera
+                prefix='' if camera==original else 'alt'
+                s.render.filepath=str(Path(__file__).resolve().parent/'build'/(prefix+s.name[:2]+'.jpg'))
+                bpy.ops.render.render(write_still=True,scene=s.name)
 check()

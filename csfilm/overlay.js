@@ -41,13 +41,13 @@ export function finish(c,pic,s,f,u,t){
  const a=s.subs.find(([a,b])=>a<=n&&n<b)
  if(a)c.fillText(a[2].replace(/[，。]$/,''),960,1048)
  if(s.id!=='title'&&s.id!=='credits'){
- const label=['analog','scope','printer','printout','bench'].includes(s.id)?'设备与内容示意':s.i===0||s.i===2||s.i===20||s.i===31?'回忆场景示意':s.i===22?'教室陈设示意':s.i===17||s.i===18?'封面与笔记示意':s.i<=14?'校史演绎  /  虚构群像':s.i===19?'中山北路街景示意':s.i>=25&&s.i<=29?'教学与科研场景示意':null
+ const label=['analog','scope','printer','printout','bench','terminal','database'].includes(s.id)?'设备与内容示意':[0,2,28,43].includes(s.i)?'回忆场景示意':s.i===31?'教室陈设示意':[19,20,23].includes(s.i)?'封面与笔记示意':s.i<=14?'校史演绎  /  虚构群像':s.i===27?'中山北路街景示意':s.i>=38&&s.i<=42?'教学与科研场景示意':s.i===21?'街景与道具示意':s.i===22?'跨年情境演绎':[25,26].includes(s.i)?'17 号线  /  当代场景示意':s.i===29?'界面与题目示意':[33,34].includes(s.i)?'集训情境演绎':[35,36].includes(s.i)?'赛场演绎  /  据公开计分板':null
  if(label){
  c.textAlign='right';c.fillStyle='#b8c8c6';c.font='400 23px '+sans;c.letterSpacing='3px';c.fillText(label,1825,56)
  }
  }
  c.restore()
- const fadeIn=[0,3,4,12,19,23,31,33].includes(s.i),fadeOut=[2,3,11,18,22,30,32,33].includes(s.i)
- const a0=fadeIn?ease(t/(s.i===0?.6:.32)):1,a1=fadeOut?ease(left/(s.i===33?.85:s.i===32?1:.32)):1
+ const fadeIn=[0,3,4,12,21,23,27,30,33,37,43,45].includes(s.i),fadeOut=[2,3,11,20,22,26,29,32,36,42,44,45].includes(s.i)
+ const a0=fadeIn?ease(t/(s.i===0?.6:.32)):1,a1=fadeOut?ease(left/(s.i===45?.85:s.i===44?1:.32)):1
  if(a0*a1<1){c.save();c.globalAlpha=1-a0*a1;c.fillStyle='#030709';c.fillRect(0,0,1920,1080);c.restore()}
 }

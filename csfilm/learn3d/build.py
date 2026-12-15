@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Import procedural GLBs and assemble eight independent study scenes."""
+"""Import procedural GLBs and assemble thirteen independent study scenes."""
 from pathlib import Path
 import bpy, json, math, hashlib
 from mathutils import Vector
@@ -15,8 +15,13 @@ stages = [
  ('lamp', '04  夜间机房', (0,-.18,1.07), (4.85,-12.41,6.59), 12, 31, '观察台灯下的机房记录、纸带卷和后排设备。'),
  ('ride', '05  校车上的耳机', (0,-.24,.71), (.31,-5.2,17.92), 15, 35, '沿耳机线观察三维管线，理解弯曲路径和圆截面。'),
  ('lecture', '06  计算机楼 115 教室', (0,4,2.65), (-3.2,-9.1,4.72), 15, 34, '毕业二十年重聚的教学布景。黑板文字、座椅和陈设为创作示意。'),
- ('edu', '07  图论课堂提问', (.52,-1.16,2.70), (-3.75,-18.12,8.35), 15, 33, '屏幕展示一笔画教学问题，未采用模型的真实回复。'),
- ('return', '08  深夜敲门', (0,0,4.04), (-1.35,-13.57,4.52), 12, 40, '选择门框旁的转轴组，可尝试旋转门板，观察门缝里的光。'),
+ ('return', '07  深夜敲门', (0,0,4.04), (-1.35,-13.57,4.52), 12, 40, '选择门框旁的转轴组，可尝试旋转门板，观察门缝里的光。'),
+ ('database', '08  汉字关系数据库', (0,0,2.45), (4.55,-13.81,6.51), 13, 34, '对照屏幕、键盘和纸面。汉字关系数据库为历史项目，画面是创作示意。'),
+ ('hotline', '09  淮海路街头咨询', (0,.31,1.32), (-2.64,-12.64,3.45), 13, 35, '对照标牌与咨询资料。82000 是当年的上海市咨询热线，现场陈设为示意。'),
+ ('airport', '10  虹桥机场的跨年', (-3.1,43.1,-1.22), (12.1,12.34,5.1), 36, 34, '切至影片镜位，观察跨年时钟。场景为演绎，机型与停机坪均为示意。'),
+ ('platform', '11  轨交十七号线', (-6.1,0,2.33), (4.9,-14.2,4.61), 21, 32, '分别隐藏列车与站台组，查看车窗、灯带、轨道与顶棚。'),
+ ('training', '12  餐桌上的训练', (0,.104,1.04), (-1.41,-8.76,4.99), 12, 32, '在同一画面中观察窗外冷光、桌上暖光与共享白板。训练题、陈设为示意。'),
+ ('solved', '13  达卡赛场的四个气球', (0,1.21,3.602), (1.456,-17.73,6.77), 19, 41, '从各组名称读取通过时间，查看四道题与四个气球的对应关系。'),
 ]
 def aim(ob, xyz):
     ob.rotation_euler = (Vector(xyz)-ob.location).to_track_quat('-Z','Y').to_euler()
@@ -73,7 +78,17 @@ def component(o,key):
     if key=='lecture':
         if n==7:return f'课桌椅 {round(z/.166)+1:02d} 排 {round(x/1.77)+5:02d} 座'
         return '侧窗'
-    if key=='edu':return {78:'笔记本电脑',4:'屏幕与转轴',13:'教材',3:'茶杯'}.get(n,'配件')
+    if any(ord(c)>127 for c in o.name):return o.name
+    if key=='hotline':
+        if n==4:return '茶杯' if x>4 else '折页'
+        return {3:'资料册',5:'咨询牌',6:'市级咨询资料',8:'钢笔',11:'座机',45:'按键与底座',16:'手柄'}.get(n,'组件')
+    if key=='airport':
+        if n==4:return '舱门' if o.parent else '远处灯光'
+        return {21:'塔台',2:'照明灯',9:'发动机',8:'电子钟',73:'滑行客机'}.get(n,'组件')
+    if key=='training':return {39:'室内陈设',11:'电脑与配件',3:'演算本',10:'果盘',5:'台灯'}.get(n,'部件')
+    if key=='solved':return {7:'远景灯光',20:'其他赛桌',8:'键盘'}.get(n,'部件')
+    if key=='platform':return '轨道和站台' if n>16 else '列车'
+    if key=='database':return {4:'终端',82:'显示器',95:'键盘',23:'主机箱',11:'资料柜',3:'教材',2:'书册'}.get(n,'组件')
     if key=='return':return '门轴' if n==1 else '门板与把手'
     return '装配组'
 def relabel(o,key,prefix):
@@ -87,7 +102,23 @@ def relabel(o,key,prefix):
         label='纸面或印字' if int(o.name.split('_')[1])>=538 else '机身标识'
     if key=='ride' and o.name.startswith('Tube'):label='耳机线'
     if key=='lecture' and o.name.startswith('Plane'):label='黑板题字'
-    if key in ('books','edu','ride') and o.name.startswith('Plane'):label='程序纹理'
+    if key in ('books','ride') and o.name.startswith('Plane'):label='程序纹理'
+    if key=='database' and o.name.startswith('Plane'):
+        u=int(o.name.split('_')[1])
+        label={82:'终端铭牌',83:'查询示意',84:'曲面玻璃'}.get(u,'书脊' if u>200 else '键帽')
+    if key=='hotline' and o.name.startswith('Tube'):label='电话线'
+    if key=='hotline' and o.name.startswith('Plane'):
+        u=int(o.name.split('_')[1])
+        label='书店标识' if u==89 else '现场咨询' if u==220 else '市级咨询资料' if u>305 else '按键'
+    if key=='airport' and o.name.startswith('Plane'):
+        u=int(o.name.split('_')[1])
+        label='跨年时刻' if u==342 else '夜空' if u==1 else '机坪' if u==73 else '环境'
+    if key=='platform' and o.name.startswith('Buffer'):label='同材质组件'
+    if key=='training' and o.name.startswith('Plane'):label='白板' if o.name.startswith('Plane_76') else '程序纹理'
+    if key=='solved' and o.name.startswith('Sphere'):label='气球'
+    if key in ('database','training','solved','platform') and any(ord(c)>127 for c in o.name):
+        o.name=prefix+' · '+o.name
+        return
     o.name=prefix+' · '+label+' '+o.name.split('_')[-1]
 def make_scene(i, item):
     key,name,target,overview,size,lens,tip = item
@@ -115,7 +146,12 @@ def make_scene(i, item):
     sky=s.world.node_tree.nodes.get('Background')
     sky.inputs[0].default_value=(.125,.155,.195,1)
     sky.inputs[1].default_value=.65
-    if key=='edu':sky.inputs[0].default_value=(.022,.064,.074,1)
+    if key in ('airport','solved','training'):sky.inputs[0].default_value=(.018,.042,.084,1)
+    if key=='platform':
+        sky.inputs[0].default_value=(.571,.781,.956,1)
+        sky.inputs[1].default_value=1.28
+    if key=='hotline':s.view_settings.exposure=-.57
+    if key=='database':sky.inputs[0].default_value=(.021,.044,.042,1)
     if key=='lamp':sky.inputs[0].default_value=(.029,.072,.099,1)
     bpy.ops.import_scene.gltf(filepath=str(f),import_pack_images=True,import_shading='NORMALS',merge_vertices=False)
     prefix=name[:2]
@@ -133,14 +169,14 @@ def make_scene(i, item):
     overview_cam.location=overview
     aim(overview_cam,target)
     set_lens(overview_cam,lens)
-    s.camera=cam if key=='lecture' else overview_cam
+    s.camera=cam if key in ('lecture','hotline','airport','platform','training') else overview_cam
     for o in objects:
         if o.type=='CAMERA':continue
         if o.type=='EMPTY' and not o.children:
             bpy.data.objects.remove(o,do_unlink=True)
             continue
         stage=o.parent is None and o.type=='MESH' and max(o.dimensions)>size*1.06
-        if stage and key in ('bench','books','edu','lamp') and o.name.startswith('RoundedBox'):
+        if stage and key in ('bench','books','lamp') and o.name.startswith('RoundedBox'):
             o.scale.y*=3.4
             o.scale.x*=2.2
         if stage and key=='ride' and o.name.startswith('RoundedBox'):
@@ -161,7 +197,7 @@ def make_scene(i, item):
         ('补光',(.66,-.32,.5),.54,12,(.57,.76,1)),
         ('轮廓光',(.17,.51,.76),.37,21,(.82,.94,1))]:
         pos=Vector(target)+Vector(vec)*size
-        point_at(lights,prefix+' · '+title,pos,target,width*size,strength*size**2*({'lamp':.135,'return':.34,'lecture':.61}.get(key,1)),rgb)
+        point_at(lights,prefix+' · '+title,pos,target,width*size,strength*size**2*({'lamp':.135,'return':.34,'lecture':.61,'hotline':.65,'airport':.104,'platform':.54,'training':.19,'solved':.36,'database':.47}.get(key,1)),rgb)
     if key=='lecture':
         point_at(lights,'窗侧柔光',(-7.9,-.2,5.46),(0,3,1.4),5.4,540,(1,.79,.52))
         point_at(lights,'黑板照明',(0,3.8,6.3),(0,6.22,3.45),4.3,215,(1,.89,.73))
@@ -170,6 +206,16 @@ def make_scene(i, item):
         point_at(lights,'柜边反光',(4.5,.58,6.47),(-.5,4.45,2.6),3.25,120,(.42,.78,1))
     if key=='return':
         point_at(lights,'门后暖光',(0,3.6,3.45),(-1,-.5,3.1),2.8,560,(1,.64,.28))
+    if key=='database':
+        point_at(lights,'荧光屏反射',(.85,-.7,2.34),(.84,-1.84,.14),2.74,24,(.19,1,.548))
+    if key=='training':
+        point_at(lights,'台灯 · 暖光',(-4.95,1,2.91),(-.3,.12,.08),1.83,171,(1,.54,.26))
+        point_at(lights,'窗光',(2.58,7.93,3.82),(0,0,1.41),5.6,301,(.4,.71,1))
+    if key=='airport':
+        point_at(lights,'航站楼顶灯',(0,-2.44,5.14),(.87,-.12,3.22),2.18,41,(.45,.76,1))
+        point_at(lights,'客机暖光',(-5.044,58,5.42),(0,42,-1.5),11.32,3514,(1,.68,.42))
+    if key=='platform':
+        point_at(lights,'天窗侧光',(2,4,4),(-2,3,1),5.2,301,(.63,.82,1))
     s.cursor.location=target
     bpy.ops.object.select_all(action='DESELECT')
     print('MODEL',key,len(s.objects),len(model.objects),len(props.objects),flush=True)

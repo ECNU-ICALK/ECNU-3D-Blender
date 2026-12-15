@@ -6,14 +6,14 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const sibling = path.join(__dirname, 'ECNU-Bell.html');
 const source = process.env.STUDIO || (fs.existsSync(sibling) ? sibling :
-  path.resolve(__dirname, '../../lesson/ECNU-Bell.html'));
+  path.resolve(__dirname, '../ECNU-Bell.html'));
 const output = path.resolve(process.argv[2] || path.join(__dirname, '../campus'));
 const lengths = {gate:240, robots:240, room:240, lab:240, river:240,
   math:144, old:144, entry:174, hands:162, exhibit:120, demo:174};
 const shots = process.argv[3] ? process.argv[3].split(',') : Object.keys(lengths);
 const frames = process.env.FRAMES ? process.env.FRAMES.split(',').map(Number) :
   Array.from({length:240}, (_,i) => i);
-const width = Number(process.env.W || 1920);
+const width = Number(process.env.W) || 1920;
 const height = Math.round(width * 9 / 16);
 const label = id => String(id).padStart(5, '0') + '.jpg';
 const check = buffer => buffer.length > 1800 && buffer.readUInt16BE(0) === 0xffd8 &&

@@ -7,7 +7,15 @@ import {create as memories} from './memories.js'
 import {create as bench} from './bench.js'
 import {create as printer} from './printer.js'
 import {finish} from './overlay.js'
-const get=id=>id==='bench'?bench:['printer','printout'].includes(id)?printer:['tape','loupe'].includes(id)?paper:['analog','scope'].includes(id)?hardware:id==='credits'?titles:memories
+import {create as chronicle} from './chronicle.js'
+import {create as years} from './millenium.js'
+import {create as rail} from './metro.js'
+import {create as contest} from './contest.js'
+const get=id=>['terminal','database','school'].includes(id)?chronicle:
+ ['training','whiteboard','dhaka','solved'].includes(id)?contest:
+ ['hotline','airport'].includes(id)?years:
+ ['platform','metro'].includes(id)?rail:
+ id==='bench'?bench:['printer','printout'].includes(id)?printer:['tape','loupe'].includes(id)?paper:['analog','scope'].includes(id)?hardware:id==='credits'?titles:memories
 async function source(s,frame){
  const count=s.source.reduce((a,[k,x,y])=>a+y-x,0)
  let i=frame/(s.len-1)*(count-1)
@@ -36,7 +44,7 @@ window.make=async(s,ids,w)=>{
  let pic=null
  if(s.source)pic=await source(s,j)
  else if(ren){
- stage.update(u,sec)
+ stage.update(s.id==='solved'?(u<.325?u*.365:u<.77?.119+(u-.325)*.97:.551+(u-.77)*.449/.23):u,sec)
  ren.render(stage.scene,stage.camera)
  pic=ren.domElement
  }else pic=stage(u,sec)

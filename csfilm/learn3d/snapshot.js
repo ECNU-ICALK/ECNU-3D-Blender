@@ -5,10 +5,16 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {create as bench} from '../bench.js';
 import {create as printer} from '../printer.js';
 import {create as memories} from '../memories.js';
+import {create as year} from '../millenium.js';
+import {create as metro} from '../metro.js';
+import {create as contest} from '../contest.js';
+import {create as chronicle} from '../chronicle.js';
 const shots={
  bench:[bench,1,5.25],printout:[printer,.91,4.75],books:[memories,.21,6],
  lamp:[memories,.22,5],ride:[memories,.39,6],lecture:[memories,.21,7],
- edu:[memories,.65,6],return:[memories,.78,6],
+ return:[memories,.78,4.75],database:[chronicle,.76,7.5],
+ hotline:[year,.56,7],airport:[year,.56,7.5],platform:[metro,.56,6.25],
+ training:[contest,.78,7],solved:[contest,.92,8],
 };
 window.snapshot=async function(id){
  const [make,u,seconds]=shots[id];

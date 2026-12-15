@@ -101,19 +101,20 @@ def air(i,last,hum,level):
 
 def foley():
     for i,j,h,db in [(0,1,0,-49),(2,2,100,-46),(3,4,0,-46),(5,6,100,-49),(7,7,0,-46),
-       (8,13,100,-49),(14,14,0,-46),(15,16,100,-47),(19,20,73,-44),(21,22,0,-49),
-       (23,24,0,-46),(25,29,100,-48),(31,32,0,-45)]:
+       (8,13,100,-49),(14,14,0,-46),(15,16,100,-47),(17,18,100,-48),(21,22,0,-48),(23,24,0,-49),
+       (25,26,50,-47),(27,28,73,-44),(30,31,0,-49),
+       (32,32,0,-46),(33,34,0,-53),(35,36,0,-46),(37,37,0,-46),(38,42,100,-48),(43,44,0,-45)]:
         air(i,j,h,db)
-    for i in [0,31]:
+    for i in [0,43]:
         for k,t in enumerate([.18,.41,.78]):
             strike(i,t,163,-17 if not i else -24,-.24,True)
             strike(i,t+.009,291,-23 if not i else -28,-.17,True)
             strike(i,t+.057,151,-32,.27,True)
-    strike(31,1.41,674,-25,-.14)
-    strike(31,1.5,254,-22,-.24,True)
+    strike(43,1.41,674,-25,-.14)
+    strike(43,1.5,254,-22,-.24,True)
     for p in [.146,.184,.226,.345,.471,.534,.6,.68,.738,.812]:
         key(11,p,-25)
-    for i in [5,8,9,26]:
+    for i in [5,8,9,39]:
         for j in [1,2,3]:key(i,j*.24,-29)
     for i in [12,13]:
         for j,t in enumerate(np.arange(.05,dur[i]-.12,.092 if i==12 else .149)):
@@ -126,18 +127,44 @@ def foley():
             strike(15,clock(row+v),rng.uniform(747,908),rng.uniform(-36,-31),v-.32,True)
         strike(15,clock(row+.78),324,-24,.31,True)
         strike(15,clock(row+.98),251,-26,-.29,True)
-    for i in [17,18,22]:
+    for i in [19,20,23,31]:
         t=np.arange(20160)/SR
         noise=np.convolve(rng.normal(size=len(t)),np.ones(14)/4,'same')
         put(t0[i]+.19,noise*np.sin(np.pi*t/t[-1])**3,-29,-.28)
     # Passing traffic and the quiet electrical servos of the robotics lab.
     t=np.arange(SR*4)/SR
     snd=np.sin(2*np.pi*(84*t-1.8*t*t))+.72*np.sin(4*np.pi*(84*t-1.8*t*t))
-    put(t0[19]+1.68,snd*np.sin(np.pi*t/4)**2,-34,.15)
+    put(t0[27]+1.68,snd*np.sin(np.pi*t/4)**2,-34,.15)
     for j in [0.,2.8]:
         t=np.arange(int(SR*2.11))/SR
-        put(t0[28]+.28+j,np.sin(2*np.pi*(361*t-11*np.sin(4*t)))*np.sin(np.pi*t/2.11)**4,-43,.28 if j else -.28)
-    for p in [.08,.13,.18,.22]:key(30,p,-30)
+        put(t0[41]+.28+j,np.sin(2*np.pi*(361*t-11*np.sin(4*t)))*np.sin(np.pi*t/2.11)**4,-43,.28 if j else -.28)
+    # Echo the six characters of the university name and the testing keystrokes.
+    for i in (17,18,29,34,35):
+        for a in ([.176,.267,.321,.389,.445,.527] if i==17 else [.083,.13,.17,.239,.34,.51,.57,.71]):
+            key(i,a,-29 if i!=35 else -31)
+    # A motor, a departing plane and a train passing the listener.
+    for i,f0,f1,g in [(21,83,62,-33),(22,143,105,-32),(25,89,44,-26),(26,44,61,-29)]:
+        d=dur[i]
+        t=np.arange(round(SR*d))/SR
+        a=t/d
+        noise=rng.normal(size=len(t))
+        lo=np.convolve(noise,np.ones(105)/10.247,'same')
+        mid=np.convolve(noise,np.ones(15)/3.873,'same')
+        phase=2*np.pi*(f0*t+(f1-f0)*t*t/(2*d))
+        engine=(np.sin(phase)+.28*np.sin(phase*3)+.36*np.sin(phase*1.03)+1.5*lo+.54*mid)
+        if i in (25,26):
+            engine+=.41*np.sin(phase*7)+lo*np.maximum(0,np.sin(t*(8 if i==25 else 14)))**8
+        window=smoothstep(a*5)*smoothstep(6.5*(1-a))*(.16+.84*np.sin(np.pi*a)**2)
+        for ch in (0,1):
+            j=shots[i]['start']*2000
+            fx[j:j+len(t),ch]+=engine*gain(g-9)*window*np.sqrt(.17+(a if ch else 1-a))
+    for sec in (-3,-2,-1,0):
+        t=np.arange(int(SR*(.81 if not sec else .111)))/SR
+        tone=(np.sin(2*np.pi*(880 if not sec else 660)*t)+.13*np.sin(2*np.pi*1760*t))
+        env=np.exp(-t*(4 if not sec else 28))*smoothstep(t/.009)*smoothstep((t[-1]-t)/.043)
+        put(t0[22]+.52*dur[22]+sec,tone*env,-28 if not sec else -36,.15)
+    # Small mechanical key clicks match H, J, C and L on the scoreboard.
+    for k,pos in enumerate([.234,.418,.545,.671]):key(36,pos,-25+k*.6)
 
 if __name__=='__main__':
     matrix,duck=speech()
@@ -153,4 +180,4 @@ if __name__=='__main__':
     print(a,flush=True)
     correct=':linear=true:measured_I={input_i}:measured_LRA={input_lra}:measured_TP={input_tp}:measured_thresh={input_thresh}:offset={target_offset}'.format(**a)
     subprocess.run(stream+['-loglevel','error','-y','-af',preset+correct+',aresample=48000,apad,atrim=end_sample='+str(N),'-ar','48000','mix.wav'],input=mix.tobytes(),check=True)
-    ff('-y','-i','mix.wav','-c:a','aac','-b:a','192k','mix.m4a')
+    ff('-y','-i','mix.wav','-c:a','aac','-b:a','192k','-movie_timescale','48000','mix.m4a')

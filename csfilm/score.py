@@ -679,9 +679,41 @@ def master():
 
 # Picture-frame anchors for the release edit. Supplying another shot list
 # changes the tempo inside each passage, never the tuning or sample rate.
-names = ('midnight','lamp','title','math58','exhibit','tape','students','bus',
-         'oldcs','tower','lab','hall','return','closing','credits','end')
-edit = (0,246,360,456,1338,1638,1890,2538,2880,3192,3786,4080,4350,4464,4656,4788)
+def transit(a,z,night=False):
+    # Digit changes at the airport, lit windows and the rolling carriage.
+    for i,s,d,c in bargrid(a,z,'d Bb F/A g F C/E Bb Csus'):
+        b=d/4
+        pad(s,c[1],.39,d*.93)
+        pulse(s,c[0]+(12 if c[0]<31 else 0),.46,2.1*b)
+        if not night or i<4:
+            for k in range(4):
+                n=c[(2,3,4,3)[k]]
+                play(s+k*b,n,.46,b*.93,.22*(-1)**k,'pizz')
+            glass(s+b*2.5,c[3]+12,.38,b*1.4,-.23)
+        if i in [1,3,5,7]:
+            bow(s,c[2],.51,d*.81,-.18,solo=True)
+        if not night:
+            beat(s,.41)
+            play(s+2.25*b,c[2]+12,.42,b*1.25)
+    if not night:wave_in(z,41,3.65*b,.59)
+
+def finals(a,z,middle):
+    # The first balloon hangs alone. The other three answer more quickly.
+    for i,s,d,c in bargrid(a,middle,'d F/C Bb Asus'):
+        pad(s,c[1],.39,d*.91)
+        if i<3:
+            for k in [0,1.5,3.0]:play(s+d*k/4,c[2],.46,d*.3)
+    for i,s,d,c in bargrid(middle,z,'Bb F/A g Csus'):
+        quartet(s,c,.47,d*.93)
+        pulse(s,c[0],.48,d*.8)
+    for at,n in zip((.213,.414,.542,.671),(60,65,67,69)):
+        t=middle+(z-middle)*at
+        glass(t,n+12,.48,.94,-.25+.15*(n-60)/3)
+        play(t,n,.64,1.6)
+    wave_in(z,41,1.72,.73)
+
+names = ('midnight', 'lamp', 'title', 'math58', 'exhibit', 'tape', 'students', 'notes', 'hotline', 'school', 'platform', 'bus', 'oldcs', 'training', 'dhaka', 'tower', 'lab', 'hall', 'return', 'closing', 'credits', 'end')
+edit = (0, 246, 360, 456, 1338, 1638, 1890, 2634, 2892, 3240, 3558, 3858, 4362, 4848, 5196, 5574, 5994, 6288, 6456, 6570, 6762, 6894)
 
 def main():
     global N,mix
@@ -701,9 +733,11 @@ def main():
     times=[anchors[key]*frames/anchors['end']/args.fps for key in names]
     if any(b-a<1 for a,b in zip(times,times[1:])):parser.error('Cues must be ordered within the film')
     mix=np.zeros((2,N),np.float32)
-    for part,i,j,internal in [(introduction,0,1,()), (lamp,1,3,(2,)), (workshop,3,4,()),
-                              (exhibition,4,6,(5,)), (classroom,6,7,()), (alumni,7,9,(8,)),
-                              (research,9,11,(10,)), (question,11,12,()), (coda,12,15,(13,14))]:
+    for part,i,j,internal in [(introduction,0,1,()),(lamp,1,3,(2,)),(workshop,3,4,()),
+                              (exhibition,4,6,(5,)),(classroom,6,7,()),(question,7,8,()),
+                              (lambda a,z:transit(a,z,True),8,9,()),(question,9,10,()),
+                              (transit,10,11,()),(alumni,11,13,(12,)),(finals,13,15,(14,)),
+                              (research,15,17,(16,)),(question,17,18,()),(coda,18,21,(19,20))]:
         print(f'{times[i]:7.3f}–{times[j]:7.3f}  {part.__name__}',flush=True)
         part(times[i],times[j],*(times[k] for k in internal))
     hall()

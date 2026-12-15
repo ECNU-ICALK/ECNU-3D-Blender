@@ -236,7 +236,7 @@ function lecture(env){
   eye([3.1-2.5*u,3.42-.7*u,7.7-5.11*u],[0,2.56+u*.21,-6.34],.015*(1-u))
  }}
 }
-function edu(env){
+function online(env){
  const {scene,camera,eye}=setup(env,33,'#0a212a',.35);table(scene,'#934f25');lights(scene)
  const a=group(scene,1.15,.23,-.68)
  box(a,iron,0,0,2.73,10.5,.29,6.2,.13)
@@ -252,17 +252,18 @@ function edu(env){
  const card=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,30);g.fill()}
  function repaint(u){
   g.fillStyle='#ecf0e9';g.fillRect(0,0,1600,941)
-  writing(g,'离散数学    /    图论',800,130,57,'#154345',sans)
-  card(130,223,560,496,'#ffffff')
-  graph(g,410,476,216,'#215755','#bc6a2c')
-  card(778,234,724,147,'#d4e0e1')
-  writing(g,'这张图，能一笔画完吗？',1140,330,50,'#25464b',sans)
-  g.save();g.globalAlpha=step(.2,.44,u)
-  card(767,455,731,231,'#164449')
-  writing(g,'先数一数，每个点',1130,547,49,'#fff9e6',sans)
-  writing(g,'各连着几条边？',1130,624,49,'#fff9e6',sans)
-  g.restore()
-  writing(g,'教学设问示意     ·     非模型实测回答',800,866,34,'#53635b',sans)
+  g.fillStyle='#142f3d';g.fillRect(0,0,1600,170)
+  writing(g,'EOJ   /   Monthly',420,117,81,'#fff8dd','Georgia')
+  writing(g,'2017  ·  12',1270,109,60,'#e9bf7a',sans)
+  card(110,237,625,510,'#fffdf6')
+  graph(g,420,476,225,'#215755','#bc6a2c')
+  writing(g,'试试用一笔画完',1130,352,62,'#0b3f40',sans)
+  const path='B → A → D → C → B → D'
+  writing(g,path.slice(0,Math.ceil(step(.14,.72,u)*path.length)),1130,498,52,'#0e4a54','Georgia')
+  const ok=u>.744
+  card(852,571,560,152,ok?'#12614e':'#283c4d')
+  writing(g,ok?'Accepted':'···',1130,673,64,'#fff9e6','Georgia')
+  writing(g,'华东师范大学    /    在线评测平台    ·    原创示例题',800,850,36,'#385553',sans)
   map.needsUpdate=true
  }
  book(scene,-6.15,.06,2.61,-.31,3.8,'离散数学','#194d5e')
@@ -273,6 +274,6 @@ function edu(env){
 export function create(id,env){
  if(['midnight','return'].includes(id))return door(id,env)
  if(id==='lecture')return lecture(env)
- if(id==='edu')return edu(env)
+ if(id==='online')return online(env)
  return desk(id,env)
 }
