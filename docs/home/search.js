@@ -5,9 +5,10 @@
   const feedback = dialog.querySelector('#feedback');
   const popular = ['中山北路正门', '丽虹桥北岸', '群贤堂', '理科大楼', '计算机楼', '图书馆'];
   const resources = [
-    ['分布式量子计算', '那扇门 · 沙行勉、诸葛晴凤等的量子线路映射', './cs-short/?spot=quantum', '影片片段', 'DQTetris'],
-    ['快速磁共振成像', '那扇门 · 张桂戌、方发明、周爱民', './cs-short/?spot=mri', '影片片段', 'MRI'],
-    ['手机长焦与三维重建', '那扇门 · 林绍辉团队、谭鑫团队的研究', './cs-short/?spot=vision', '影片片段', '抓拍'],
+    ['导师那一栏', '那扇门 · 一页笔记 · 方发明、张桂戌和雷鹏程', './cs-door/?spot=mentors', '影片片段', '师生'],
+    ['分布式量子计算', '前版 · 沙行勉、诸葛晴凤等的量子线路映射', './cs-short/?spot=quantum', '影片片段', 'DQTetris'],
+    ['快速磁共振成像', '前版 · 张桂戌、方发明、周爱民', './cs-short/?spot=mri', '影片片段', 'MRI'],
+    ['手机长焦与三维重建', '前版 · 林绍辉团队、谭鑫团队的研究', './cs-short/?spot=vision', '影片片段', '抓拍'],
     ['贺樑老师团队与 EduChat', '从数学馆到理科大楼 · 教育大模型', './csfilm/?spot=educhat', '影片片段', '贺梁'],
     ['八盏灯实验', 'EduChat · 试试二进制', './csfilm/#educhat', '互动实验'],
     ['相册翻页', '合影里少了一个人 · Blender 第 08 景', 'https://github.com/ECNU-ICALK/ECNU-3D-Blender/tree/main/witness/learn3d', '制作教程', '翻页'],
@@ -16,7 +17,7 @@
   ].map(([title, detail, url, label, alias]) => ({title, detail, url, label, aliases: alias ? [alias] : []}));
   for (const link of document.querySelectorAll('a.watch')) {
     resources.push({title: link.dataset.title, detail: link.dataset.keywords || '校园放映室',
-      url: link.href, label: '在线播放', aliases: []});
+      url: link.href, label: '在线播放', aliases: link.getAttribute('href')==='./cs-door/' ? ['华师大计算机历史','学科史短版'] : []});
   }
 
   let places, loading = false;
