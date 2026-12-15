@@ -210,7 +210,8 @@ export function create(id,env){
  const pilot=add(scene,new T.PointLight(0xff7c26,1.2,3.5,2),-2.4,2.08,.794);
  function update(u,sec){
    const f=.50*u+.50*u*u*(3-2*u);
-   const n=1+Math.min(9,Math.floor(u*10));
+   // Stop at 1+...+10 before moving in. The next shot reads this same byte.
+   const n=1+Math.min(9,Math.floor(u*32));
    const values=[n*(n+1)/2,n*(n-1)/2,1<<(Math.floor(sec*5.6)%8)];
    for(const {j,b,m,h} of lights){
      const on=(values[j]>>b)&1;
@@ -218,7 +219,8 @@ export function create(id,env){
      h.material.opacity=on?.46:0;
    }
    pilot.intensity=1.17+.31*Math.sin(sec*6.9);
-   eye([-4.7+7.8*f,12.96+2.34*f,12.9-6.4*f],[.75+.98*f,1.24,-.1],-.068+.099*f);
+   const v=Math.min(1,u*1.49), push=v*v*(3-2*v);
+   eye([-5.5+3.34*push,13.5-6.7*push-.22*f,11.2-8.1*push-.25*f],[.24-2.62*push,1.48,.48*push],-.055*(1-push));
  }
  update(0,0);return {scene,camera,update};
 }

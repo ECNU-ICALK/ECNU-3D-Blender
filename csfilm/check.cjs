@@ -3,7 +3,7 @@
 const {chromium}=require('playwright-core')
 const path=require('node:path'),{pathToFileURL}=require('node:url')
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-focus-2026-12-15/'
+const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-educhat-2026-12-15/'
 const arg=process.argv[2]||path.join(process.env.OUT4||path.join(__dirname,'release'),'ECNU-CS.html')
 const url=/^(?:file|https?):/.test(arg)?arg:pathToFileURL(path.resolve(arg)).href
 const remote=!url.startsWith('file:'),dir=process.env.SHOTS_DIR
@@ -11,8 +11,8 @@ const files=['.mp4','-Share.mp4','-Study.blend','-Source.zip','-Score.wav','.srt
 const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8')
 const points=[...read('chapters.txt').matchAll(/START=(\d+)/g)].map(a=>Number(a[1]))
 const shots=JSON.parse(read('shots.json'))
-const stories=['math','metro','dhaka','research']
-const storyFrames=['math','school','dhaka','scanner'].map(id=>shots.find(s=>s.id===id).start)
+const stories=['educhat','math','metro','dhaka','research']
+const storyFrames=['educhat','math','school','dhaka','scanner'].map(id=>shots.find(s=>s.id===id).start)
 async function check(){
  const b=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--no-first-run','--disable-background-networking']})
  try{
@@ -22,7 +22,7 @@ async function check(){
   const wait=(fn,data)=>p.waitForFunction(fn,data,{timeout:55000})
   const goto=target=>p.goto(target,{waitUntil:'domcontentloaded',timeout:65000})
   await goto(url)
-  await wait(()=>document.querySelectorAll('#list button').length===13)
+  await wait(n=>document.querySelectorAll('#list button').length===n,points.length)
   const ui=await p.evaluate(()=>({
    frames:[...document.querySelectorAll('#list button')].map(b=>+b.dataset.frame),
    starts:[...document.querySelectorAll('[data-at]')].map(b=>Math.round(+b.dataset.at*24)),
@@ -48,7 +48,52 @@ async function check(){
     await p.screenshot({path:path.join(dir,'csfilm-'+width+'.jpg'),fullPage:true,quality:88})
    }
   }
-  console.log('OK: 13 chapters, 4 stories, 8 downloads, 9 viewport widths')
+  console.log('OK: 14 chapters, 4 stories + EduChat, 8 downloads, 9 viewport widths')
+  assert.equal(storyFrames[0],points[11])
+  assert.equal(await p.locator('#educhat a[href="https://github.com/ECNU-ICALK/EduChat"]').count(),1)
+  const lamps=p.locator('#lamps button')
+  const lightState=()=>lamps.evaluateAll(list=>list.map(b=>Number(b.getAttribute('aria-pressed')==='true')).join(''))
+  const display=()=>p.locator('#bits').textContent()
+  const equation=()=>p.locator('#equation').textContent()
+  assert.deepEqual(await p.locator('.weight').allTextContents(),['128','64','32','16','8','4','2','1'])
+  assert.equal(await lightState(),'00110111')
+  assert.equal(await display(),'00110111')
+  assert(!await p.locator('#equation').isVisible())
+  await p.click('#step')
+  assert.match(await p.locator('#prompt').textContent(),/相加|加起来/)
+  assert(!await p.locator('#equation').isVisible())
+  await p.click('#step')
+  assert.equal(await equation(),'32 + 16 + 4 + 2 + 1 = 55')
+  await lamps.last().click()
+  assert.equal(await equation(),'32 + 16 + 4 + 2 = 54')
+  await p.keyboard.press('ArrowLeft')
+  await p.keyboard.press('Space')
+  assert.equal(await display(),'00110100')
+  assert.equal(await lightState(),'00110100')
+  await p.keyboard.press('Home')
+  await p.keyboard.press('Enter')
+  assert.equal(await display(),'10110100')
+  await p.keyboard.press('End')
+  assert(await lamps.last().evaluate(b=>b===document.activeElement))
+  // Walk through all possible 8-bit unsigned values, including all off and all on.
+  const bad=await p.evaluate(()=>{
+   const buttons=[...document.querySelectorAll('#lamps button')]
+   for(let n=0;n<256;n++){
+    const digits=n.toString(2).padStart(8,'0')
+    buttons.forEach((b,i)=>{if(b.querySelector('.digit').textContent!==digits[i])b.click()})
+    const sum=+document.querySelector('#equation').textContent.match(/\d+$/)[0]
+    if(sum!==n||document.querySelector('#bits').textContent!==digits)return n
+   }
+   return null
+  })
+  assert.equal(bad,null)
+  assert.equal(await equation(),'128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255')
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.click('#restore')
+  assert.equal(await display(),'00110111')
+  assert.equal(await lightState(),'00110111')
+  assert(!await p.locator('#equation').isVisible())
+  console.log('OK: EduChat prompts, keyboard controls, 256 sums and reset')
   assert.equal(await p.locator('#history article').count(),8)
   await p.click('#history summary')
   assert(await p.locator('#history .events').isVisible())
@@ -78,16 +123,18 @@ async function check(){
    await p.locator('[data-spot="'+stories[i]+'"]').click()
    await wait(t=>v.readyState>=2&&!v.paused&&v.currentTime>t+.08&&v.currentTime<t+4,storyFrames[i]/24)
   }
-  await story(1)
+  await story(0)
+  assert.equal(await p.locator('#current').textContent(), 'EduChat 会怎么问')
   await p.setViewportSize({width:1360,height:880})
   await wait(()=>chapters.open)
   if(!remote){
    for(let i=0;i<points.length;i++)await chapter(i)
    for(let i=0;i<stories.length;i++)await story(i)
-  }else{await chapter(4);await story(2)}
+  }else{await chapter(4);await story(2);await story(3)}
   await p.evaluate(()=>v.pause())
   assert(!await p.locator('#notice').isVisible())
-  if(!remote)for(const [q,frame]of [['chapter=11',points[10]],...stories.map((s,i)=>['spot='+s,storyFrames[i]])]){
+  const deepLinks=remote?[['spot=educhat',points[11]]]:[['chapter=11',points[10]],['chapter=12',points[11]],...stories.map((s,i)=>['spot='+s,storyFrames[i]])]
+  for(const [q,frame]of deepLinks){
    const u=new URL(url)
    u.search=q
    await goto(u.href)

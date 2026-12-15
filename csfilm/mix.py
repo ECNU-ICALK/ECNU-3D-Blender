@@ -103,15 +103,15 @@ def foley():
     for i,j,h,db in [(0,1,0,-49),(2,2,100,-46),(3,4,0,-46),(5,6,100,-49),(7,7,0,-46),
        (8,13,100,-49),(14,14,0,-46),(15,16,100,-47),(17,18,100,-48),(21,22,0,-49),
        (23,24,50,-47),(25,26,0,-53),(27,28,0,-46),(29,29,0,-50),(30,30,0,-46),
-       (31,32,100,-51),(33,35,100,-48),(36,37,0,-45)]:
+       (31,32,100,-51),(33,35,100,-48),(36,39,50,-53),(40,41,0,-45)]:
         air(i,j,h,db)
-    for i in [0,36]:
+    for i in [0,40]:
         for k,t in enumerate([.18,.41,.78]):
             strike(i,t,163,-17 if not i else -24,-.24,True)
             strike(i,t+.009,291,-23 if not i else -28,-.17,True)
             strike(i,t+.057,151,-32,.27,True)
-    strike(36,1.41,674,-25,-.14)
-    strike(36,1.5,254,-22,-.24,True)
+    strike(40,1.41,674,-25,-.14)
+    strike(40,1.5,254,-22,-.24,True)
     for p in [.146,.184,.226,.345,.471,.534,.6,.68,.738,.812]:
         key(11,p,-25)
     for i in [5,8,9,35]:
@@ -156,6 +156,13 @@ def foley():
         for ch in (0,1):
             j=shots[i]['start']*2000
             fx[j:j+len(t),ch]+=engine*gain(g-9)*window*np.sqrt(.17+(a if ch else 1-a))
+    # A short run of key presses, then the eight place values on the display.
+    for x in [.16,.23,.28,.31,.35,.38,.43,.46,.51,.58,.61,.67,.70,.74]:
+        key(37,x,-32)
+    key(37,.815,-26)
+    for k,note in enumerate([392,440,494,523,587,659,698]):
+        strike(39,.46+.32*k,note,-39,.31-.10*k)
+    strike(39,4.87,784,-33,.07)
     # Small mechanical key clicks match H, J, C and L on the scoreboard.
     for k,pos in enumerate([.234,.418,.545,.671]):key(28,pos,-25+k*.6)
 

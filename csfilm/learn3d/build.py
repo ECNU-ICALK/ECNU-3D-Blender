@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Import procedural GLBs and assemble fifteen independent study scenes."""
+"""Import procedural GLBs and assemble sixteen independent study scenes."""
 from pathlib import Path
 import bpy, json, math, hashlib
 from mathutils import Vector
@@ -24,6 +24,7 @@ stages = [
  ('solved', '13  达卡赛场的四个气球', (0,1.21,3.602), (1.456,-17.73,6.77), 19, 41, '从各组名称读取通过时间，查看四道题与四个气球的对应关系。'),
  ('scanner', '14  磁共振机房', (.08,.12,1.05), (-3.25,-4.02,2.31), 5.6, 32, '观察扫描筒的截面、床台与灯带，尝试在同一机位调整主光和顶部柔光。设备为艺术示意。'),
  ('imaging', '15  合成体模与采样', (-1.55,-.18,1.08), (-.54,-2.18,1.53), 5.6, 31, '屏幕以 75% 至 30% 演示采样率的 60% 相对降幅。体模由程序绘制，未使用患者影像。采样率的变化不能直接换算成检查用时。'),
+ ('answer', '16  EduChat 与八盏灯', (0,-.81,1.13), (1.5,-8.75,3.47), 5, 32, '找到实验箱上的八盏灯，最右一位代表 1，向左依次翻倍。对照第 01 景的运算器，00110111 表示 32 + 16 + 4 + 2 + 1，即 55。屏幕是启发式教学的创作示例。'),
 ]
 def aim(ob, xyz):
     ob.rotation_euler = (Vector(xyz)-ob.location).to_track_quat('-Z','Y').to_euler()
@@ -95,6 +96,15 @@ def component(o,key):
         if n==3:return '体模与采样屏幕' if z>1 else '移动床板'
         if n==9:return '左右控制面板'
         return '检查床'
+    if key=='answer':
+        if n==27:return '二进制指示灯板'
+        if n>90:return '教室窗景'
+        if n>65:return '键盘'
+        if n>20:return '活页笔记本'
+        if n==4:return '台灯罩' if o.parent else '教材'
+        if n==5:return '笔'
+        if n==6:return '台灯'
+        if n==7:return '书册' if o.parent else '杯子'
     if key=='platform':return '轨道和站台' if n>16 else '列车'
     if key=='database':return {4:'终端',82:'显示器',95:'键盘',23:'主机箱',11:'资料柜',3:'教材',2:'书册'}.get(n,'组件')
     if key=='return':return '门轴' if n==1 else '门板与把手'
@@ -128,10 +138,46 @@ def relabel(o,key,prefix):
         if o.name.startswith('Plane'):label='采样与重建示意' if o.dimensions.x>.7 else '扫描机标志'
         if o.name.startswith('Lathe'):label='扫描筒'
         if o.parent is None and o.type=='MESH':label='机房陈设'
-    if key in ('database','training','solved','platform','scanner','imaging') and any(ord(c)>127 for c in o.name):
+    if key=='answer':
+        if o.name=='EduChatScreen':
+            label_display(o,prefix)
+            return
+        if o.name.startswith('Bit') and o.name[3:].isdigit():
+            bit=int(o.name[3:])
+            mark_bit(o,prefix,bit)
+            return
+    if key in ('database','training','solved','platform','scanner','imaging','answer') and any(ord(c)>127 for c in o.name):
         o.name=prefix+' · '+o.name
         return
     o.name=prefix+' · '+label+' '+o.name.split('_')[-1]
+def mark_bit(o,prefix,bit):
+    assert 0<=bit<8
+    o.name=f'{prefix} · 指示灯 D{bit} · 位权 {2**bit}'
+    o['位权']=2**bit
+    emission=o.active_material.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    o['灯亮']=emission.default_value>1
+def label_display(o,prefix):
+    # Keep the source sRGB artwork and UVs, independently of the room lights.
+    o.name=prefix+' · EduChat 屏幕'
+    mat=o.active_material
+    mat.name='EduChat · 启发式教学示意'
+    tree=mat.node_tree
+    image=next(node for node in tree.nodes if node.type=='TEX_IMAGE')
+    image.image.name='EduChat · 八位二进制'
+    image.label='教学对话与八盏灯'
+    output=next(node for node in tree.nodes if node.type=='OUTPUT_MATERIAL')
+    for node in list(tree.nodes):
+        if node!=output and node!=image:tree.nodes.remove(node)
+    light=tree.nodes.new('ShaderNodeEmission')
+    light.inputs['Strength'].default_value=1.
+    tree.links.new(image.outputs['Color'],light.inputs['Color'])
+    tree.links.new(light.outputs[0],output.inputs['Surface'])
+    image.location=(-530,0)
+    light.location=(-135,0)
+    output.location=(130,0)
+    tree.nodes.active=image
+    # Avoid a second wash of light on the desk. A soft area light supplies it.
+    mat.cycles.emission_sampling='NONE'
 def make_scene(i, item):
     key,name,target,overview,size,lens,tip = item
     f=ROOT/'build'/(key+'.glb')
@@ -163,6 +209,9 @@ def make_scene(i, item):
         sky.inputs[0].default_value=(.571,.781,.956,1)
         sky.inputs[1].default_value=1.28
     if key=='hotline':s.view_settings.exposure=-.57
+    if key=='answer':
+        s.view_settings.view_transform='Standard'
+        sky.inputs[0].default_value=(.031,.051,.078,1)
     if key=='database':sky.inputs[0].default_value=(.021,.044,.042,1)
     if key=='lamp':sky.inputs[0].default_value=(.029,.072,.099,1)
     bpy.ops.import_scene.gltf(filepath=str(f),import_pack_images=True,import_shading='NORMALS',merge_vertices=False)
@@ -181,7 +230,7 @@ def make_scene(i, item):
     overview_cam.location=overview
     aim(overview_cam,target)
     set_lens(overview_cam,lens)
-    s.camera=cam if key in ('lecture','hotline','airport','platform','training','scanner','imaging') else overview_cam
+    s.camera=cam if key in ('bench','lecture','hotline','airport','platform','training','scanner','imaging','answer') else overview_cam
     for o in objects:
         if o.type=='CAMERA':continue
         if o.type=='EMPTY' and not o.children:
@@ -203,13 +252,18 @@ def make_scene(i, item):
             o.empty_display_size=size*.004
         elif o.type=='MESH':
             relabel(o,key,prefix)
+    if key=='bench':
+        alu=[o for o in s.objects if '指示灯' in o.name and '运算器' in o.parent.name]
+        assert len(alu)==8
+        for bit,o in enumerate(sorted(alu,key=lambda lamp:-lamp.location.x)):
+            mark_bit(o,prefix,bit)
     for c in list(s.collection.children):
         if c != lights and c != props and not c.objects and not c.children:bpy.data.collections.remove(c)
     for title,vec,width,strength,rgb in [
         ('主光',(-.47,-.54,.88),.64,24,(1,.80,.56)),
         ('补光',(.66,-.32,.5),.54,12,(.57,.76,1)),
         ('轮廓光',(.17,.51,.76),.37,21,(.82,.94,1))]:
-        if key in ('scanner','imaging'):continue
+        if key in ('scanner','imaging','answer'):continue
         pos=Vector(target)+Vector(vec)*size
         point_at(lights,prefix+' · '+title,pos,target,width*size,strength*size**2*({'lamp':.135,'return':.34,'lecture':.61,'hotline':.65,'airport':.104,'platform':.54,'training':.19,'solved':.36,'database':.47}.get(key,1)),rgb)
     if key=='lecture':
@@ -237,6 +291,11 @@ def make_scene(i, item):
         point_at(lights,'蓝墙洗墙灯',(-.14,1.86,3.14),(.36,3.24,1.2),1.9,85,(.39,.77,1))
         point_at(lights,'屏幕反射',(-1.61,-.24,1.12),(-1.64,-.5,.81),.62,1.49,(.27,.83,1))
         point_at(lights,'孔内灯带',(.85,.38,1.27),(.85,.98,1.14),.41,1.31,(.36,.75,1))
+    if key=='answer':
+        point_at(lights,'台灯暖光',(-2.73,.04,2.07),(-2.11,-1.21,0),.68,16,(1,.54,.2))
+        point_at(lights,'桌边暖光',(-3.43,-1.79,3.83),(-.82,-1.02,.27),2.35,80,(1,.66,.36))
+        point_at(lights,'窗边冷光',(3.58,.44,3.92),(1.13,-.9,1.35),2.71,101,(.44,.72,1))
+        point_at(lights,'屏幕反光',(0,-.16,1.26),(0,-1.65,.16),2.7,9,(.48,.91,1))
     s.cursor.location=target
     bpy.ops.object.select_all(action='DESELECT')
     print('MODEL',key,len(s.objects),len(model.objects),len(props.objects),flush=True)
@@ -257,9 +316,11 @@ for img in list(bpy.data.images):
     seen[key]=img
     img.filepath_raw='//textures/'+bpy.path.clean_name(img.name)+'.png'
     for f in img.packed_files:f.filepath=img.filepath_raw
-bpy.context.window.scene=scenes[0]
+entry=scenes[-1]
+bpy.context.window.scene=entry
 readme=bpy.data.texts.new('请先读我')
 readme.write('从数学馆到理科大楼  /  静态模型学习工程\n\n右上角切换场景，数字键盘 0 切换相机视图，Z 菜单进入材质预览。\n各景提供观察全景和影片镜位两台相机。选中相机后按 Ctrl + 数字键盘 0 设为活动相机。\n\n')
+readme.write('第 16 景的 EduChat 对话和界面是创作示意。与第 01 景对照，可以把运算器的八盏灯读成一个二进制数。\n\n')
 readme.write('校车、返校和跨年等早期剪辑里的场景也保留在本工程中。\n\n')
 for a in stages:readme.write(a[1]+'   '+a[-1]+'\n')
 readme.write('\nECNU-ICALK · 原创模型 CC BY 4.0，代码 MIT。\nhttps://github.com/ECNU-ICALK/ECNU-3D-Blender\n')
@@ -270,7 +331,7 @@ for screen in bpy.data.screens:
             area.spaces.active.params.directory=b'//'
         if area.type!='VIEW_3D':continue
         space=area.spaces.active
-        space.camera=scenes[0].camera
+        space.camera=entry.camera
         space.lock_camera=False
         space.overlay.show_overlays=False
         space.shading.type='SOLID'
@@ -278,7 +339,8 @@ for screen in bpy.data.screens:
         space.shading.show_cavity=True
         space.region_3d.view_perspective='CAMERA'
         space.region_3d.view_camera_zoom=10
-        space.region_3d.view_distance=18
+        space.region_3d.view_location=entry.cursor.location
+        space.region_3d.view_distance=(entry.camera.location-entry.cursor.location).length
         space.clip_end=2000
 bpy.ops.wm.save_as_mainfile(filepath=str(DEST),compress=True,relative_remap=False)
 print('READY',DEST.name,DEST.stat().st_size,flush=True)

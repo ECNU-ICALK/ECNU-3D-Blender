@@ -17,7 +17,7 @@ export function headline(c,u){
  text(c,'从数学馆到理科大楼',585+18*(1-step(0,.4,u)),133,'#fff9e9',13,serif,700)
  rule(c,645,524*step(.05,.54,u))
  c.globalAlpha=step(.19,.57,u)
- text(c,'师生篇　　·　　1958 — 2026',733,31,'#f0e7d6',5)
+ text(c,'师生篇　　·　　从造机组到 EduChat',733,31,'#f0e7d6',5)
  c.restore()
 }
 export function create(){
@@ -32,7 +32,7 @@ export function create(){
  text(c,'华东师范大学  ·  计算机学科纪事',316,36,'#f2cb93',8)
  rule(c,386,455)
  text(c,'史料来自华东师范大学、相关院系、师生回忆与 ICPC 赛事计分板',490,31,'#f5ecdc',2)
- text(c,'人物为虚构群像，设备、室内陈设与部分年代建筑为三维示意',560,30,'#f5ecdc',2)
+ text(c,'人物为虚构群像，设备与建筑为三维示意，EduChat 对话为教学演绎',560,30,'#f5ecdc',2)
  text(c,'独立制作　　 /　　 合成旁白　　 /　　 原创配乐',651,27,'#b6d1cc',2)
  text(c,'ECNU-ICALK    ·    ECNU-3D-Blender',781,27,'#f3cf9c',5)
  return a

@@ -589,6 +589,22 @@ def question(a,z):
                     (5.5,62,.93,.43)],'piano',.81)
 
 
+def tutorial(a,z,respond):
+    # The two halves share a melody. The second leaves room for an answer.
+    for start,end,seq in [(a,respond,'d Bb F/A C'),(respond,z,'Bb F/A g Asus')]:
+        for i,s,d,c in bargrid(start,end,seq):
+            b=d/4
+            pad(s,c[3],.35,d*.97)
+            ripples(s,c,.34,d*.77,(0,2,3))
+            if i in (0,2):glass(s+.5*b,c[4]+12,.33,.65,.28)
+        phrase=[(0,65,1.1,.48),(1.5,69,.96,.54),(3,72,1.6,.51),(5,69,1.3,.44),(7,65,1,.55)]
+        line(start+.22,b,phrase,'piano',.77)
+        if start==a:
+            line(start+8*b,b,[(0,67,1,.44),(1.5,69,1.3,.46),(4,64,1.82,.48)],'xiao',.65)
+        else:
+            glass(end-2.02,77,.42,1.1,-.22)
+            glass(end-1.75,81,.39,1,.2)
+
 def coda(a,z,closing,credits):
     # At the same door, repeat the unresolved opening bars more softly.
     b=(closing-a)/8
@@ -675,8 +691,8 @@ def finals(a,z,middle):
         play(t,n,.64,1.6)
     wave_in(z,41,1.72,.73)
 
-names = ('midnight', 'lamp', 'title', 'math58', 'exhibit', 'tape', 'students', 'school', 'platform', 'training', 'dhaka', 'online', 'imaging', 'labcs', 'return', 'closing', 'credits', 'end')
-edit = (0, 246, 360, 456, 1338, 1638, 1890, 2862, 3192, 3522, 3900, 4278, 4776, 5160, 5430, 5544, 5736, 5868)
+names = ('midnight', 'lamp', 'title', 'math58', 'exhibit', 'tape', 'students', 'school', 'platform', 'training', 'dhaka', 'online', 'imaging', 'labcs', 'educhat', 'hint', 'return', 'closing', 'credits', 'end')
+edit = (0, 246, 360, 456, 1338, 1638, 1890, 2862, 3192, 3522, 3900, 4278, 4776, 5160, 5454, 5826, 6150, 6264, 6456, 6588)
 
 def main():
     global N,mix
@@ -699,7 +715,7 @@ def main():
     for part,i,j,internal in [(introduction,0,1,()),(lamp,1,3,(2,)),(workshop,3,4,()),
                               (exhibition,4,6,(5,)),(classroom,6,7,()),(question,7,8,()),
                               (transit,8,9,()),(finals,9,11,(10,)),
-                              (research,11,13,(12,)),(question,13,14,()),(coda,14,17,(15,16))]:
+                              (research,11,13,(12,)),(question,13,14,()),(tutorial,14,16,(15,)),(coda,16,19,(17,18))]:
         print(f'{times[i]:7.3f}–{times[j]:7.3f}  {part.__name__}',flush=True)
         part(times[i],times[j],*(times[k] for k in internal))
     hall()

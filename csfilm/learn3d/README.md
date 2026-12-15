@@ -1,6 +1,12 @@
 # 从数学馆到理科大楼 · Blender 学习工程
 
-在 Blender 4.5 LTS 打开 `ECNU-CS-Study.blend`。15 个静态场景、30 台相机和材质贴图均在文件内。各景的灯光针对 Cycles 重新布置，动画在[影片源码](../)中。校车、返校和跨年等早期剪辑里的场景也保留在工程中。
+在 Blender 4.5 LTS 打开 `ECNU-CS-Study.blend`。16 个静态场景、32 台相机和材质贴图均在文件内。各景的灯光针对 Cycles 重新布置，动画在[影片源码](../)中。校车、返校和跨年等早期剪辑里的场景也保留在工程中。
+
+## 从八盏灯开始
+
+打开后先看到第 16 景。屏幕上有一排灯，切到“观察全景”还能看到显示器前的八盏实灯。亮灯记 1，熄灯记 0。从左向右读出 `00110111`，最右边一位代表 1，往左每移一位，位权增为两倍。亮着的五盏灯合起来就是 32 + 16 + 4 + 2 + 1 = **55**。切回第 01 景，能在运算器上找到同一排灯。
+
+在大纲视图里搜索“指示灯 D”，打开物体自定义属性，核对“位权”和“灯亮”。这些数值记录了取样时刻的状态。搜索“EduChat 屏幕”，可在着色器编辑器中查看打包的界面纹理。对话与界面根据[启发式教学功能](https://www.ecnu.edu.cn/info/1094/65107.htm)创作，未使用真实学生记录。
 
 ## 从相机看进场景
 
@@ -16,6 +22,7 @@
 | 11 轨交十七号线 | 分别隐藏列车和站台，观察车窗、灯带、轨道及顶棚。 |
 | 12 餐桌上的训练、13 达卡赛场 | 找到耳机与共享白板，在赛场搜索“通过”，把每个气球与屏幕上的解题记录配对。 |
 | 14 磁共振机房、15 合成体模 | 转动观察相机，查看扫描设备与平台的相对位置。切换到屏幕特写，观察采样线和几何体模。 |
+| 16 EduChat 与八盏灯 | 隐藏最右边的指示灯，试着心算剩下的亮灯代表几。 |
 
 磁共振场景为原理示意。体模由程序绘制，未使用患者图像。屏幕用 75% 至 30% 演示[研究项目](https://cs.ecnu.edu.cn/db/a6/c24535a646054/pagem.htm)报告的采样率相对降幅。两者相差 45 个百分点，45 除以 75 得到 60%。无法由此推算实际检查用时。
 
@@ -23,9 +30,9 @@
 
 ## 从源码重建
 
-保留上一级的 `kit.js`、`bench.js`、`printer.js`、`memories.js`、`chronicle.js`、`millenium.js`、`metro.js`、`contest.js` 和 `imaging.js`。准备 Node.js 22 以上、Chrome、Blender 4.5 LTS 和中文字体。若 Chrome 在 macOS 默认目录以外，设置环境变量 `CHROME` 指向其可执行文件。确保终端能运行 `blender`。
+保留上一级的 `kit.js`、`bench.js`、`printer.js`、`memories.js`、`chronicle.js`、`millenium.js`、`metro.js`、`contest.js`、`imaging.js` 和 `educhat.js`。准备 Node.js 22 以上、Chrome、Blender 4.5 LTS 和中文字体。若 Chrome 在 macOS 默认目录以外，设置环境变量 `CHROME` 指向其可执行文件。确保终端能运行 `blender`。
 
-在本目录执行下列命令。第二条导出 15 个 GLB，第三条会覆盖同名工程，运行前请另存编辑成果。最后一条重新打开工程检查贴图与相机，在 `build/` 为每景生成两张试渲图。
+在本目录执行下列命令。第二条导出 16 个 GLB，第三条会覆盖同名工程，运行前请另存编辑成果。最后一条重新打开工程检查贴图与相机，在 `build/` 为每景生成两张试渲图。
 
 ```sh
 npm install --no-save --package-lock=false three@0.187.0 esbuild@0.28.2 playwright-core@1.66.0
@@ -34,6 +41,6 @@ blender --background --factory-startup --python-exit-code 1 --python build.py
 blender --background ECNU-CS-Study.blend --python-exit-code 1 --python check.py -- --preview
 ```
 
-在 `snapshot.js` 的 `shots` 中修改取样时刻。每项依次指定场景函数、0 至 1 的镜头进度和时长秒数。只改磁共振两个场景时，可执行 `node export.cjs scanner imaging`，其余已有 GLB 可继续使用。导出保留网格和纹理，省略动画、光晕精灵及网页后期特效。字体与显卡会影响渲染效果。
+在 `snapshot.js` 的 `shots` 中修改取样时刻。每项依次指定场景函数、0 至 1 的镜头进度和时长秒数。只改第 16 景时，可执行 `node export.cjs answer` 复用其余 15 个 GLB。同时改动第 01 景的实验箱时，使用 `node export.cjs bench answer`。重建后将最后一条命令的 `--preview` 改成 `--edu` 即可只试渲第 01、16 景的四台相机。导出保留网格和纹理，省略动画、光晕精灵及网页后期特效。字体与显卡会影响渲染效果。
 
 [ECNU-ICALK](https://github.com/ECNU-ICALK/ECNU-3D-Blender) 原创代码采用 MIT，原创模型和渲染采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。

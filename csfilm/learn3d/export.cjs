@@ -7,7 +7,7 @@ const folder=path.join(__dirname,'build');
 fs.mkdirSync(folder,{recursive:true});
 const names=process.argv.slice(2);
 const route='/'+randomBytes(18).toString('hex')+'/';
-const shots=names.length?names:['bench','printout','books','lamp','ride','lecture','return','database','hotline','airport','platform','training','solved','scanner','imaging'];
+const shots=names.length?names:['bench','printout','books','lamp','ride','lecture','return','database','hotline','airport','platform','training','solved','scanner','imaging','answer'];
 const body=require('esbuild').buildSync({
  entryPoints:[path.join(__dirname,'snapshot.js')],bundle:true,write:false,target:'chrome120',
  nodePaths:[path.join(__dirname,'node_modules'),...(process.env.NODE_PATH?.split(path.delimiter)||[])]

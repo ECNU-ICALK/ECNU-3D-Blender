@@ -5,7 +5,7 @@
   "description": "从数学馆到理科大楼 · 华东师范大学计算机学科纪事",
   "scripts": {
     "base": "node base.cjs",
-    "preview": "node render.cjs midnight,printout,books,terminal,bench,platform,solved,scanner,imaging preview 960 0.2,0.7",
+    "preview": "node render.cjs midnight,printout,books,terminal,bench,platform,solved,scanner,imaging,educhat,ask,hint,answer preview 960 0.2,0.7",
     "campus": "node campus-src/render.cjs campus math,entry,hands,exhibit,demo,old,river && node shoot/render.cjs extra math58,physics,students,tower,hall,labcs,closing",
     "render": "node render.cjs all frames"
   },

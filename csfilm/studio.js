@@ -12,7 +12,8 @@ import {create as years} from './millenium.js'
 import {create as rail} from './metro.js'
 import {create as contest} from './contest.js'
 import {create as scanner} from './imaging.js'
-const get=id=>['scanner','imaging'].includes(id)?scanner:
+import {create as tutorial} from "./educhat.js"
+const get=id=>["educhat","ask","hint","answer"].includes(id)?tutorial:['scanner','imaging'].includes(id)?scanner:
  ['terminal','database','school'].includes(id)?chronicle:
  ['training','whiteboard','dhaka','solved'].includes(id)?contest:
  ['hotline','airport'].includes(id)?years:
