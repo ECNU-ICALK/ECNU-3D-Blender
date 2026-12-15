@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1619">
+<meta name="description" content="在华东师大，谁会半夜去敲老师的宿舍门？沿着丽娃河走进数学馆、物理楼、计算机楼与理科大楼，听计算机学科几代师生的故事。">
+<meta property="og:image" content="https://ecnu-icalk.github.io/ECNU-3D-Blender/csfilm/ECNU-CS.jpg">
+<title>从数学馆到理科大楼 · 华东师范大学计算机学科纪事</title>
+<style>
+:root{color-scheme:dark;--gold:#e7c08b;--line:#304246;--light:#a8babc;--ink:#f4efdf;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(64% 68% at 20% 0,#183235,transparent),#0b1619;color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+a,button{color:inherit;cursor:pointer;text-decoration:none}a:hover,button:hover{color:var(--gold)}button{padding:0;font:inherit;background:none;border:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{margin:auto;width:min(1320px,94vw);padding:30px 0 36px}header,nav,.row,.foot{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.eyebrow{font-size:13px;letter-spacing:3px;color:var(--gold)}h1,h2,p{margin:0}h1,h2{font-family:var(--serif);font-weight:bold}h1{font-size:clamp(36px,4.6vw,60px);line-height:1.3;letter-spacing:.08em}
+h2{font-size:22px;letter-spacing:1px}header{padding-bottom:24px;align-items:end}.title p{color:#c4d0cd;font-size:15px}
+nav{gap:18px;flex-wrap:wrap;font-size:14px}nav a:first-child{color:#10191b;background:var(--gold);padding:8px 16px;border-radius:4px;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:30px;align-items:start}
+.screen{background:black;display:grid;position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;box-shadow:0 15px 50px #0004}
+video{width:100%;height:100%;display:block}#start{position:absolute;inset:auto auto 17% 50%;transform:translateX(-50%);background:#102327e8;padding:9px 24px;border-radius:99px;color:var(--ink);border:1px solid #d4b28090;font-size:15px;white-space:nowrap}#start:hover{background:#26434a}
+.meta{padding:14px 0;flex-wrap:wrap;color:var(--light);font-size:14px}.switch{display:inline-flex;gap:3px;background:#14262a;padding:3px;border-radius:4px}.switch button{padding:3px 10px;font-size:13px}.switch [aria-pressed=true]{background:#38494c;color:var(--ink);border-radius:3px}
+aside h2{margin:0 0 8px}.count{font:12px monospace;color:var(--light)}#list button{display:flex;gap:20px;border-top:1px solid var(--line);font-size:15px;align-items:center;width:100%;padding:12px 10px;text-align:left}
+#list time{font:14px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.5px;color:var(--light)}
+#list [aria-current=true],#list button:hover{background:linear-gradient(90deg,#213738,#122224);color:var(--gold)}#list [aria-current=true] time{color:var(--gold)}
+#list [aria-current=true]{box-shadow:inset 2px 0 var(--gold)}.extras{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--gold);font-size:15px;margin-bottom:14px}
+#notice{color:var(--gold);background:#1f3034;padding:16px}.foot{align-items:start;font-size:13px;color:var(--light);flex-wrap:wrap}.foot a{text-decoration:underline;text-underline-offset:3px}
+
+.landings{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:22px 0;padding:24px 0}
+.landings button{display:block;line-height:1.4;margin-bottom:9px;color:#ffdaaa;text-align:left;font:600 20px/1.5 var(--serif)}
+.landings button:hover{text-decoration:underline}
+.landings p{color:#b5cac7;font-size:14px}
+h1{font-size:clamp(30px,4.1vw,54px);letter-spacing:.04em}
+@media(max-width:680px){.landings{grid-template-columns:1fr;gap:16px}.landings button{font-size:18px}}
+@media(max-width:1000px){main{width:92vw}.grid{grid-template-columns:1fr;gap:12px}#list{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}header{align-items:start;flex-direction:column}.title p{font-size:14px}}
+@media(max-width:620px){main{padding-top:18px}header{padding-bottom:18px}.screen{margin:0 -4vw;border-radius:0}.meta{gap:8px;font-size:13px}#list{grid-template-columns:1fr}#list button{padding:10px 6px}#start{bottom:9%;font-size:13px;padding:6px 17px}.extras{gap:7px 16px;font-size:14px}.row small{font-size:11px}.title .eyebrow{font-size:12px}nav{gap:14px}nav a:first-child{padding:6px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title"><div class="eyebrow">华东师范大学　/　计算机学科纪事</div>
+<h1>从数学馆到理科大楼</h1>
+<p>在华师大，谁会半夜去敲老师的宿舍门？</p></div>
+<nav aria-label="影片下载"><a id="high" href="https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-2026-12-15/ECNU-CS.mp4" download>↓ 下载 1080p</a><a id="low" download>720p 小文件</a><a id="sub" download>中文字幕</a></nav>
+</header>
+<div class="grid">
+<section aria-label="影片">
+<div class="screen">
+<video id="film" playsinline preload="metadata" poster="ECNU-CS.jpg" aria-label="从数学馆到理科大楼，普通话旁白，内嵌中文字幕"></video>
+<button id="start">▶　播放短片</button>
+</div>
+<div id="notice" role="alert" hidden>影片暂时载入失败。可切换清晰度，或下载 MP4 观看。离线使用时，请把网页、封面和影片放在同一个文件夹。</div>
+<div class="row meta"><span id="now">03:20　 /　普通话 · 中文字幕</span>
+<div class="switch" role="group" aria-label="播放清晰度"><button id="compact" aria-pressed="true">720p</button><button id="hd" aria-pressed="false">1080p</button></div>
+</div>
+<div class="extras">
+<a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender/blob/main/csfilm/facts.md">查阅史料 ↗</a>
+<a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender/tree/main/csfilm">制作步骤与源码 ↗</a>
+<a id="study" download>下载 Blender 学习工程</a>
+<a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/ecnu-cs-2026-12-15">全部素材 ↗</a>
+</div>
+</section>
+<aside><div class="row"><h2>按章选看</h2><span class="count">09 / 03:20</span></div><div id="list"></div></aside>
+</div>
+<section class="landings" aria-label="按地点选看">
+<article><button data-at="36.25">▶　数学馆三楼</button><p>1958 年，刘淦澄是制造班的学生。十四年后，他带着造机组，和同事一起解决接口问题。</p></article>
+<article><button data-at="125.75">▶　计算机楼 115 教室</button><p>九五级同学毕业二十年，重回阶梯教室。看到老师，还会想起当年被点名的紧张。</p></article>
+<article><button data-at="133">▶　理科大楼</button><p>今天的计算机学院在这里。看实验教学中心的设备、双臂机器人和引导学生思考的教育大模型。</p></article>
+</section>
+<div class="foot">
+<p>ECNU-ICALK　/　独立三维作品 · 合成旁白 · 原创配乐<br>校史人物以姓名和事迹介绍，画面为虚构群像。历史场景依据回忆和校史资料重建。</p>
+<p><a href="https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html">校园片《丽娃河的两岸》</a>　·　<a href="https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson&amp;time=380&amp;pause">走进理科大楼</a></p>
+</div>
+</main>
+<script>
+const $=s=>document.getElementById(s),v=$('film'),local=location.protocol==='file:';
+const download='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-2026-12-15/';
+const base=local?'':download;
+if(local){
+ const cover=new Image();cover.onerror=()=>{v.poster='https://ecnu-icalk.github.io/ECNU-3D-Blender/csfilm/ECNU-CS.jpg'};cover.src=v.poster
+}
+const labels=[[0.0, "深夜，谁在敲门"], [19.0, "从制造班到造机组"], [55.75, "从故宫展台到物理楼"], [78.75, "建系、汉字与一门课"], [105.75, "校车与 115 教室"], [133.0, "走进理科大楼"], [157.75, "从双臂机器人到教育大模型"], [181.25, "那扇门"], [194.0, "史料与制作"]];
+const files={high:'ECNU-CS.mp4',low:'ECNU-CS-Share.mp4',sub:'ECNU-CS.srt',study:'ECNU-CS-Study.blend'};
+for(const [id,name]of Object.entries(files))$(id).href=base+name;
+let pending=null,hi=local,selected=-1;
+function time(t){return [Math.floor(t/60),Math.floor(t%60)].map(k=>('0'+k).slice(-2)).join(':')}
+const list=labels.map(([t,label],i)=>{
+ const button=document.createElement('button'),stamp=document.createElement('time');
+ stamp.textContent=time(t);button.append(stamp,label);$('list').append(button);
+ button.onclick=()=>{pending=t;seek();play();if(window.innerWidth<1001)v.scrollIntoView({block:'center'})};
+ return button
+});
+function sync(){
+ const t=pending??v.currentTime;
+ let i=0;while(i+1<labels.length&&labels[i+1][0]<=t+.001)i++;
+ if(i!==selected){list.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));selected=i}
+ $('now').textContent=t>0?time(t)+' / 03:20　'+labels[i][1]:'03:20　 /　普通话 · 中文字幕'
+}
+function seek(){if(pending!=null&&v.readyState>=1){const t=pending;pending=null;if(t!==v.currentTime)v.currentTime=t}sync()}
+function play(){v.play().catch(e=>{if(e.name!=='AbortError')$('start').hidden=false})}
+function choose(high,run=false,retry=false){
+ pending=pending??(v.ended?0:v.currentTime);hi=high;
+ $('hd').setAttribute('aria-pressed',String(hi));$('compact').setAttribute('aria-pressed',String(!hi));
+ $('notice').hidden=true;$('start').hidden=run;
+ v.onerror=()=>{if(local&&!retry){choose(!hi,run,1);return}
+ if(local&&retry===1){for(const [id,name]of Object.entries(files))$(id).href=download+name;choose(false,run,2);return}$('notice').hidden=false;$('start').hidden=true};
+ v.controls=run;v.src=$(hi?'high':'low').href;v.load();if(run)play()
+}
+v.onplay=()=>{v.controls=true;$('start').hidden=true};v.onended=()=>{v.controls=false;$('start').hidden=false};
+v.onloadedmetadata=seek;v.ontimeupdate=v.onseeking=sync;
+$('hd').onclick=()=>{if(!hi||v.error)choose(true,!v.paused)};
+$('compact').onclick=()=>{if(hi||v.error)choose(false,!v.paused)};$('start').onclick=play;v.addEventListener('click',()=>{if(!v.controls)play()});
+const hash=Number(new URLSearchParams(location.search).get('chapter'));if(hash>=1&&Number.isInteger(hash)&&hash<=labels.length)pending=labels[hash-1][0];
+const spot=new URLSearchParams(location.search).get('spot');
+if(spot==='115')pending=125.75;
+if(spot==='math')pending=36.25;
+if(spot==='research')pending=157.75;
+sync();choose(hi);
+for(const el of document.querySelectorAll('[data-at]')){
+ el.onclick=()=>{pending=Number(el.dataset.at);seek();play();v.scrollIntoView({block:'center'})}
+}
+</script>
+</body></html>

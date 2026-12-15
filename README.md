@@ -12,6 +12,8 @@
 | 继续漫步 | [六处今昔对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lens=gate&tour=1) · [十站校史](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson) · [理科大楼计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson&time=380&pause) |
 | 学习制作 | [新片源码与步骤](river/) · [源码 ZIP](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River-Source.zip) · [Blender 校园底模](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Lesson-Detail.blend) · [人物与校史出处](river/facts.md) |
 
+**[华师大计算机学科纪事《从数学馆到理科大楼》](https://ecnu-icalk.github.io/ECNU-3D-Blender/csfilm/)**　·　[今天的计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/csfilm/?chapter=6)　·　[影片和 Blender 下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/ecnu-cs-2026-12-15)　·　[源码与校史](csfilm/)
+
 **[计算机发展史《差一个孔》 · 4 分 54 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/computing/)**　·　[华师大造机史](https://ecnu-icalk.github.io/ECNU-3D-Blender/computing/?chapter=5)　·　[下载影片与 Blender 设备模型](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/computing-2026-12-15)　·　[源码与史料](computing/)
 
 **[历次版本档案](https://ecnu-icalk.github.io/ECNU-3D-Blender/archive/)**　·　[按阶段下载 Blender 工程、影片与源码](ARCHIVE.md)　·　[建模试稿和技术手记](https://ecnu-icalk.github.io/ECNU-3D-Blender/archive/#extras)
