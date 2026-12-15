@@ -10,7 +10,7 @@ function title(c,u){
  c.fillStyle=g;c.fillRect(0,90,1920,900)
  c.globalAlpha=ease(u*4.9)
  c.shadowBlur=14;c.shadowColor='#02070898'
- text(c,'华 东 师 范 大 学　　/　　中 北 校 园',960,365,33,gold,5)
+ text(c,'华 东 师 范 大 学　　/　　毕 业 相 册',960,365,33,gold,5)
  text(c,'丽娃河的两岸',960,558+14*(1-ease(3*u)),149,cream,18,serif,700)
  c.globalAlpha=ease((u-.14)*4.2)
  text(c,'合影里少了一个人',960,695,64,cream,12,serif,600)
@@ -39,7 +39,7 @@ function finder(c,s,f,t){
  c.beginPath();c.moveTo(927,540);c.lineTo(993,540);c.moveTo(960,507);c.lineTo(960,573);c.stroke()
  c.restore()
 }
-export function finish(c,bg,fg,s,j,u,t,focus){
+export function finish(c,bg,fg,s,j,u,t,focus,flip=false,delay=0){
  const i=s.i,left=(s.len-1-j)/24
  c.fillStyle='#04090a';c.fillRect(0,0,1920,1080)
  c.save();c.beginPath();c.rect(0,90,1920,900);c.clip()
@@ -57,9 +57,9 @@ export function finish(c,bg,fg,s,j,u,t,focus){
  c.fillStyle=v;c.fillRect(0,90,1920,900)
  if(i===2)title(c,u)
  if(i===50)credits(c)
- if(s.tag){
+ if(s.tag&&!flip&&i!==3){
   const [date,name,place]=s.tag
-  const alpha=ease((t-.09)*2.6)*ease((Math.min(s.len/24-.1,5.6)-t)*2.5)
+  const alpha=ease((t-delay-.035)*3.7)*ease((Math.min(s.len/24-.05,delay+5.6)-t)*3.3)
   const x=95-17*(1-alpha)
   c.save();c.globalAlpha=alpha
   const g=c.createRadialGradient(168,880,14,160,865,826);g.addColorStop(0,'#031719ed');g.addColorStop(.46,'#04141493');g.addColorStop(1,'#07131400')
@@ -77,6 +77,8 @@ export function finish(c,bg,fg,s,j,u,t,focus){
  c.restore()
  if(![2,50].includes(i)){
   const label=i===41||i===42?'科研场景示意':i===38?'校区方位示意':i===32?'搬迁行程示意':i>=45?'剧情演绎　/　虚构群像':i<=1?'第一人称校史短片':i<36?'校史演绎　/　虚构群像':'华东师范大学　/　2026'
+  const part=i<3?'毕业那天　/　两张老照片':i<14?'相册里的校园　/　1930 — 1952':i<17?'第一张合影　/　1955':i<27?'两次快门之间':i<30?'第二张合影　/　1990':i<36?'走出校门　/　1994 — 2017':i<45?'回到今天　/　2026':'第三张合影　/　我们班'
+  text(c,part,96,56,26,'#e6cc9f',2.1,sans,500,'left')
   text(c,label,1820,56,23,'#adc1ba',3,sans,400,'right')
  }
  const line=s.subs.find(([a,b])=>s.start+j>=a&&s.start+j<b)

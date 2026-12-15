@@ -10,7 +10,7 @@ for i,s in enumerate(shots):
     end+=s['len']
     for a,b,t in s['subs']:
         assert s['start']<=a<b<=end and t
-assert end==7112 and len(shots)==51
+assert end==7152 and len(shots)==51
 for suffix,w,h in [('',1920,1080),('-Share',1280,720)]:
     p=out/('ECNU-Witness'+suffix+'.mp4')
     with p.open('rb') as src:
@@ -22,7 +22,7 @@ for suffix,w,h in [('',1920,1080),('-Share',1280,720)]:
         capture_output=True,check=True)
     log=result.stderr.decode('utf-8','replace')
     head=log.split('Output #')[0]
-    assert re.search(r'frame=\s*7112\b',log) and 'Duration: 00:04:56.33' in head
+    assert re.search(r'frame=\s*7152\b',log) and 'Duration: 00:04:58.00' in head
     assert head.count('Chapter #0:')==13
     assert f'{w}x{h}' in head and '24 fps' in head and 'bt709' in head
     assert '48000 Hz' in head and 'stereo' in head

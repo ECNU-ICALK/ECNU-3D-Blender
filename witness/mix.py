@@ -352,17 +352,19 @@ def foley():
         ('teacher','teacher',-50,'inside'),('echo','leave',-49,'lawn')
     ]:ambience(first,last,level,place)
 
-    # On the bridge. The book and the roll call register are connected by
-    # the same paper gesture, played on opposite sides of the cut.
+    # The same paper creak marks every return to the album.
     water(0,cue('title')+.36,-38)
     birds(.24,.55,-43.5)
     steps(cue('request',.77),2,.49,-34,'stone')
-    brush(cue('album',.086),.67,-32,-.27)
-    impact(cue('album',.238),176,-29,.03,'leather')
-    page(cue('album',.47),-.32,-29,.73)
-    page(cue('album',.59),-.27,-32,.47)
-    brush(cue('autumn',.072),.49,-31,-.21)
-    page(cue('autumn',.48),.27,-30,.54)
+    brush(cue('album',.036),.67,-32,-.27)
+    impact(cue('album',.091),176,-29,.03,'leather')
+    page(cue('album')+1.46,-.32,-29,.73)
+    page(cue('album')+5.98,.25,-27,.74)
+    page(cue('autumn')+2.38,-.29,-27,.93)
+    for i,key in enumerate(('hall','photographer','poem','build','dance','library','arch','boat')):
+        page(cue(key)+.095,.21*(-1)**i,-27.4,.635)
+        brush(cue(key)+.41,.29,-34.6,-.37,'card')
+    page(cue('gatenow')+1.5,.28,-27,.82)
     water(cue('autumn'),cue('case')-cue('autumn'),-43)
     birds(cue('glance',.07),-.62,-42)
     steps(cue('glance',.54),6,.51,-32.5)
@@ -460,7 +462,7 @@ def foley():
     page(cue('letter',.76),.18,-32,.48)
     for j,p in [(.056,-.37),(.175,.28),(.314,-.24),(.548,.31)]:
         page(cue('reed',j),p,-32.2,.38)
-    bus(cue('gatenow',.61)-2.18,4.36,-26.6,-1)
+    bus(cue('gatenow',.816)-1.52,3.04,-26.6,-1)
     steps(cue('walk',.12),6,.535,-32.8)
     water(cue('atlas',.19),4.27,-42.7)
     birds(cue('scholars',.18),-.53,-45)
@@ -484,7 +486,13 @@ def foley():
     brush(cue('invite')+4.963,.563,-30,-.21)
     impact(cue('invite')+5.37,199,-29.2,.14,'leather')
     steps(cue('invite')+5.61,3,.622,-32.7,'stone',.12)
-    shutter(cue('belong')+.64,True)
+    # The call is answered by footsteps, then a three-note self-timer.
+    click=cue('belong')+.64
+    for n,lead in enumerate([2.52,1.55,.66,.39,.17]):
+        t=axis(.075 if n<3 else .055)
+        z=(np.sin(2*PI*1220*t)+.13*np.sin(2*PI*2440*t))*np.sin(PI*t/t[-1])**2
+        put(click-lead,z,-27.5+n*.4,.09)
+    shutter(click,True)
     page(cue('leave',.195),-.26,-31,.63)
     water(cue('leave',.28),min(8.15,N/SR-cue('leave',.28)-.1),-41.8)
     birds(cue('credits',.265),-.46,-44)

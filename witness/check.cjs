@@ -6,9 +6,9 @@ const target=process.argv[2]||(fs.existsSync(local)?local:path.join(__dirname,'i
 const url=/^(?:file|https?):/.test(target)?target:pathToFileURL(path.resolve(target)).href
 const remote=!url.startsWith('file:')
 const dir=process.env.SHOTS_DIR
-const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/witness-2026-12-15/'
+const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/witness-album-2026-12-15/'
 const ext=['.mp4','-Share.mp4','-Study.blend','-Source.zip','-Score.wav','.srt','.jpg','.html']
-const points=[0,339,958,1563,1947,2355,2881,3455,4129,4527,5024,5679,6259]
+const points=[0, 429, 1050, 1611, 1940, 2326, 2847, 3359, 4079, 4484, 4916, 5646, 6269]
 async function main(){
  const b=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--no-first-run','--disable-background-networking']})
  try{
@@ -52,7 +52,7 @@ async function main(){
    console.log('OK 13 chapters, 8 downloads, 6 viewport widths, 3 embedded images, keyboard and click')
    await wait(()=>v.readyState>=1)
    const duration=await p.evaluate(()=>v.duration)
-   if(!process.env.WITNESS_FIXTURE)assert(Math.abs(duration-7112/24)<.35,'Unexpected length '+duration)
+   if(!process.env.WITNESS_FIXTURE)assert(Math.abs(duration-7152/24)<.35,'Unexpected length '+duration)
    assert.equal(await p.evaluate(()=>v.videoWidth),1280)
    await p.click('#start')
    await wait(()=>!v.paused&&v.currentTime>.1)
@@ -62,6 +62,14 @@ async function main(){
      await wait(([i,t])=>v.readyState>=2&&!v.paused&&v.currentTime>t+.06&&v.currentTime<t+4&&selected===i,[i,points[i]/24])
    }
    await chapter(4)
+   assert(await p.locator('#context').textContent())
+   const photographs=[1940, 3632, 6445]
+   for(const i of (remote?[1]:[0,1,2])){
+     await p.locator('[role=tab]').nth(i).click()
+     await p.click('#scene')
+     await wait(t=>v.readyState>=2&&!v.paused&&v.currentTime>t+.06&&v.currentTime<t+5,photographs[i]/24)
+   }
+   console.log('OK photo links and chapter notes')
    const before=await p.evaluate(()=>v.currentTime)
    await p.click('#hd')
    await wait(t=>v.videoWidth===1920&&v.readyState>=2&&!v.paused&&v.currentTime>t-.1&&v.currentTime<t+5,before)

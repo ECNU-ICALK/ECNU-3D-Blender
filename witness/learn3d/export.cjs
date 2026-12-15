@@ -7,7 +7,7 @@ const folder=path.join(__dirname,'build');
 fs.mkdirSync(folder,{recursive:true});
 const names=process.argv.slice(2);
 const route='/'+randomBytes(18).toString('hex')+'/';
-const shots=names.length?names:['boat','summer','reunion','posed','forest','water','album'];
+const shots=names.length?names:['boat','summer','reunion','posed','forest','water','album','turn'];
 const lesson=path.resolve(process.env.LESSON||path.join(__dirname,'../../lesson'))
 const campus=path.join(lesson,'src')
 const river=path.resolve(process.env.RIVER||path.join(lesson,'../river'))
@@ -27,10 +27,17 @@ async function main(){
     }))
   }}]
  })
+ if(shots.includes('turn')&&!fs.existsSync(path.resolve(__dirname,'../campus/oldhall/00000.jpg')))
+   throw Error('缺少群贤堂三维底片。请先在 witness/ 执行 npm run base 和 npm run campus -- oldhall。')
  const body=compiled.outputFiles[0].contents
 const server=http.createServer((req,res)=>{
  if(!req.url.startsWith(route)){res.writeHead(404);return res.end()}
  const id=req.url.slice(route.length);
+ if(req.method==='GET'&&id==='hall.jpg'){
+   const file=path.resolve(__dirname,'../campus/oldhall/00000.jpg')
+   if(!fs.existsSync(file)){res.writeHead(404);return res.end()}
+   res.setHeader('Content-Type','image/jpeg');return fs.createReadStream(file).pipe(res)
+ }
  if(req.method==='GET'&&!id){res.setHeader('Content-Type','text/html');return res.end('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><script src="stage.js"></script>')}
  if(req.method==='GET'&&id==='stage.js'){res.setHeader('Content-Type','text/javascript');return res.end(body)}
  if(req.method==='POST'&&shots.includes(id)&&/^[a-z]+$/.test(id)&&+req.headers['content-length']<350000000){

@@ -7,6 +7,7 @@ import {graduates} from 'campus/sets/memory.js'
 import {figure} from 'campus/sets/figure.js'
 import {install} from '../shoot/cast.js'
 import {create} from '../nature.js'
+import {turn} from '../leaf.js'
 import {makeAlbum} from './album.js'
 import {box,mat} from '../kit.js'
 import 'river-boat'
@@ -68,8 +69,49 @@ function base(id){
  return look(scene,[-3.12,1.705,4.371],[-.54,1.433,-.34],34)
 }
 const defaultNames={RoundedBox:'圆角件',Plane:'表面',Box:'方形件',Tube:'管线',Cylinder:'圆柱件',Sphere:'气泡',Torus:'圆环',Lathe:'旋转曲面',Ring:'水面',Buffer:'网格'}
+// Bake the actual cylindrical leaf deformation as editable morph targets.
+async function albumTurn(){
+ const board=await turn(async()=>{
+   const img=new Image();img.src='hall.jpg';await img.decode();return img
+ },{prev:null,next:['oldhall',0,'1930　群贤堂']})
+ const {scene,camera}=board
+ camera.name='镜位'
+ const page=scene.children.find(o=>o.geometry?.attributes.color&&o.material.side===T.FrontSide)
+ const back=scene.children.find(o=>o.geometry===page.geometry&&o!==page)
+ scene.remove(back)
+ const left=scene.children.find(o=>o.position.x===-3&&o.geometry?.type==='PlaneGeometry')
+ left.name='扉页 · 桥影'
+ page.name='翻页 · 毕业照'
+ const coords=[],rotations=[],times=[],poses=[]
+ for(let i=0;i<46;i++){
+   board.update(i/45)
+   times.push(i/24)
+   coords.push(...camera.position.toArray())
+   rotations.push(...camera.quaternion.toArray())
+   if(i>=3&&i<=23)poses.push(page.geometry.attributes.position.clone())
+ }
+ board.update(0)
+ page.geometry.deleteAttribute('color')
+ page.geometry.morphAttributes.position=poses
+ page.updateMorphTargets()
+ const stamps=Array.from({length:22},(_,i)=>(2+i)/24)
+ const keys=stamps.flatMap((_,i)=>poses.map((_,j)=>Number(i===j+1)))
+ const tracks=[new T.VectorKeyframeTrack(camera.uuid+'.position',times,coords),new T.QuaternionKeyframeTrack(camera.uuid+'.quaternion',times,rotations),new T.NumberKeyframeTrack(page.uuid+'.morphTargetInfluences',stamps,keys)]
+ let k=0
+ for(const o of scene.children.slice()){
+    if(o.material?.transparent){scene.remove(o);continue}
+    if(!o.name){
+      if(o.geometry?.type==='PlaneGeometry'){
+        o.name=o.position.z<0?'木纹书桌':o.position.z>.01?'底片 · 群贤堂':'相纸与题签'
+      }else o.name='书封与页边 '+(++k)
+    }
+    o.material=new T.MeshStandardMaterial({map:o.material.map,color:o.material.color,roughness:.95})
+    o.material.name=o.name
+ }
+ return {scene,camera,animations:[new T.AnimationClip('轻翻相册',-1,tracks)]}
+}
 window.snapshot=async id=>{
- const {scene,camera}=base(id)
+ const {scene,camera,animations=[]}=id==='turn'?await albumTurn():base(id)
  scene.background=scene.environment=scene.fog=null
  camera.name='镜位';camera.updateProjectionMatrix();scene.add(camera)
  let n=0,tris=0
@@ -110,7 +152,7 @@ window.snapshot=async id=>{
    }
  }
  walk(scene);scene.updateMatrixWorld(true)
- const glb=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true,trs:true,maxTextureSize:id==='forest'?4096:2048})
+ const glb=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true,trs:true,animations,maxTextureSize:id==='forest'||id==='turn'?4096:2048})
  const r=await fetch(id,{method:'POST',body:glb})
  if(!r.ok)throw Error('Local save failed')
  return {id,tris,bytes:glb.byteLength}

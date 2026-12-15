@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Import procedural GLBs and assemble seven independent study scenes."""
+"""Import procedural GLBs and assemble seven stills plus an animated album scene."""
 from pathlib import Path
 import bpy, json, math, hashlib
 from mathutils import Vector
@@ -16,6 +16,7 @@ stages = [
  ('boat', '05  丽娃河 · 泛舟诵读', (0,.03,.51), (6.6,-3.13,3.44), 7.1, 30.6, '展开木船集合，寻找六位师生和手中的小册子。航线与人物动作是故事设定。'),
  ('forest', '06  天童 · 给树量胸围', (0,0,1.381), (-.08,-1.359,1.513), 1.17, 34.5, '观察叶脉、样树编号牌与树干上的量尺。树形、编号和刻度用于说明观察方法。'),
  ('water', '07  玻璃杯里的波纹', (-4.27,0,4.46), (5.1,-43.62,18.08), 32, 23, '依次隐藏玻璃杯、液面和水体。水面是单时刻的波纹网格。'),
+ ('turn', '08  翻页进入群贤堂', (0,-1.25,.22), (11.4,-13.6,5.18), 8.75, 32, '播放第 0 至 45 帧。选中“翻页 · 毕业照”查看形态键，切换观察全景看故事相机靠近照片。'),
 ]
 def aim(ob, xyz):
     ob.rotation_euler = (Vector(xyz)-ob.location).to_track_quat('-Z','Y').to_euler()
@@ -57,6 +58,10 @@ def label(o,key):
     nodes=[o]
     while nodes[-1].parent:nodes.append(nodes[-1].parent)
     name=' '.join(q.name for q in nodes)
+    if key=='turn':
+        if '翻页' in name:return '纸页动画'
+        if '底片' in name or '相纸' in name:return '照片与题签'
+        return '扉页、封底与书桌'
     if key=='album':
         return '左手与衣袖' if '左手' in name else '右手与衣袖' if '右手' in name else '相册与金线'
     if key in ('summer','reunion','posed'):
@@ -98,6 +103,84 @@ def surface(collection,name,z,color,roughness,d,texture=False):
         bsdf.inputs['Metallic'].default_value=.21
     geo.materials.append(mat)
     return obj
+def setup_turn(s, cam):
+    s.camera=cam
+    s.frame_start=0
+    s.frame_end=45
+    for frame,what in [(0,'今天的空位'),(12,'翻动纸页'),(24,'1930 年秋'),(45,'走进群贤堂')]:
+        s.timeline_markers.new(what,frame=frame)
+    s.frame_set(0)
+    s.view_settings.view_transform='Standard'
+    s.view_settings.exposure=0
+    s.world.node_tree.nodes.get('Background').inputs[1].default_value=.49
+    desk=next(o for o in s.objects if o.name.startswith('木纹书桌'))
+    desk.scale.x=desk.scale.y=4
+    for loop in desk.data.uv_layers.active.data:
+        loop.uv=(loop.uv[0]*4,loop.uv[1]*4)
+    page=next(o for o in s.objects if o.name.startswith('翻页'))
+    left=next(o for o in s.objects if o.name.startswith('扉页'))
+    page['学习提示']='此页共有 21 个弯曲形态键，第 3 至 23 帧依次驱动。背面的桥影取自左页。'
+    bpy.context.view_layer.objects.active=page
+    if page.data.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    # The moving leaf shares a single surface. Mirror the bridge illustration on the back.
+    m=page.data.materials[0]
+    m.use_backface_culling=False
+    g=m.node_tree
+    tex=next(n for n in g.nodes if n.type=='TEX_IMAGE')
+    tex.location=(-730,245)
+    geo=g.nodes.new('ShaderNodeNewGeometry')
+    geo.location=(-690,535)
+    uv=g.nodes.new('ShaderNodeTexCoord')
+    uv.location=(-1390,-260)
+    mirror=g.nodes.new('ShaderNodeVectorMath')
+    mirror.operation='MULTIPLY_ADD'
+    mirror.location=(-1110,-260)
+    mirror.inputs[1].default_value=(-1,1,1)
+    mirror.inputs[2].default_value=(1,0,0)
+    back=g.nodes.new('ShaderNodeTexImage')
+    back.location=(-730,-130)
+    back.image=next(n.image for n in left.data.materials[0].node_tree.nodes if n.type=='TEX_IMAGE')
+    sides=g.nodes.new('ShaderNodeMixRGB')
+    sides.location=(-325,210)
+    sides.label='正面留白 · 背面桥影'
+    g.links.new(uv.outputs['UV'],mirror.inputs[0])
+    g.links.new(mirror.outputs[0],back.inputs[0])
+    g.links.new(geo.outputs['Backfacing'],sides.inputs[0])
+    g.links.new(tex.outputs['Color'],sides.inputs[1])
+    g.links.new(back.outputs['Color'],sides.inputs[2])
+    g.links.new(sides.outputs[0],g.nodes.get('Principled BSDF').inputs['Base Color'])
+    g.nodes.active=tex
+    # A camera move takes this photograph all the way to the frame edges.
+    plate=next(o for o in s.objects if o.name.startswith('底片'))
+    plate.scale.x=1.009
+    mat=plate.data.materials[0]
+    g=mat.node_tree
+    texture=next(n for n in g.nodes if n.type=='TEX_IMAGE')
+    texture.image.name='群贤堂 · 校园三维底片'
+    bs=g.nodes.get('Principled BSDF')
+    bs.inputs['Roughness'].default_value=.93
+    g.links.new(texture.outputs['Color'],bs.inputs['Emission Color'])
+    for f,strength in [(0,.08),(26,.08),(44,1)]:
+        bs.inputs['Emission Strength'].default_value=strength
+        bs.inputs['Emission Strength'].keyframe_insert(data_path='default_value',frame=f)
+    # Reduce the reflected component once the photograph fills the whole lens.
+    for f,tex_factor in [(26,1),(44,0)]:
+        bs.inputs['Specular IOR Level'].default_value=.15*tex_factor
+        bs.inputs['Specular IOR Level'].keyframe_insert(data_path='default_value',frame=f)
+    fade=g.nodes.new('ShaderNodeMixRGB')
+    fade.location=(-210,450)
+    fade.inputs[2].default_value=(0,0,0,1)
+    g.links.new(texture.outputs['Color'],fade.inputs[1])
+    g.links.new(fade.outputs[0],bs.inputs['Base Color'])
+    for f,val in [(26,0),(44,1)]:
+        fade.inputs[0].default_value=val
+        fade.inputs[0].keyframe_insert(data_path='default_value',frame=f)
+    for o in s.objects:
+        if o.type=='LIGHT':
+            o.data.energy*=.40 if '轮廓光' in o.name else .49
+    s.frame_set(0)
+
 def make_scene(i, item):
     key,name,target,overview,size,lens,tip = item
     f=ROOT/'build'/(key+'.glb')
@@ -108,6 +191,7 @@ def make_scene(i, item):
     s['镜头代号']=key
     s['说明']='原创教学模型，外形与尺度为示意，未作尺寸测绘。'
     s.unit_settings.system='NONE'
+    s.render.fps=24
     s.render.engine='CYCLES'
     s.cycles.samples=32
     s.cycles.use_denoising=True
@@ -176,6 +260,7 @@ def make_scene(i, item):
         point_at(lights,prefix+' · '+title,pos,target,width*size,strength*size**2*({'forest':.75,'water':.65,'album':.83}.get(key,1)),rgb)
     if key=='forest':point_at(lights,'逆光 · 叶缘',(-.79,.47,2.52),(0,0,1.48),.53,55,(1,.77,.38))
     if key=='water':point_at(lights,'窗侧高光',(-10,6,12),(0,0,4.8),8,3310,(1,.83,.51))
+    if key=='turn':setup_turn(s,cam)
     s.cursor.location=target
     bpy.ops.object.select_all(action='DESELECT')
     print('MODEL',key,len(s.objects),len(sections),len(props.objects),flush=True)
@@ -212,9 +297,9 @@ for img in list(bpy.data.images):
     seen[key]=img
     img.filepath_raw='//textures/'+bpy.path.clean_name(img.name)+'.png'
     for f in img.packed_files:f.filepath=img.filepath_raw
-bpy.context.window.scene=scenes[0]
+bpy.context.window.scene=scenes[-1]
 readme=bpy.data.texts.new('请先读我')
-readme.write('丽娃河的两岸 · 合影里少了一个人  /  静态模型学习工程\n\n右上角切换场景，数字键盘 0 切换相机视图，Z 菜单进入材质预览。\n各景提供观察全景和故事镜位两台相机。选中相机后按 Ctrl + 数字键盘 0 设为活动相机。\n\n')
+readme.write('丽娃河的两岸 · 合影里少了一个人  /  相册重剪版学习工程\n\n第 08 景按空格播放翻页。第 01 至 07 景为静态画面。右上角切换场景，数字键盘 0 切换相机视图，Z 菜单进入材质预览。\n各景提供观察全景和故事镜位两台相机。选中相机后按 Ctrl + 数字键盘 0 设为活动相机。\n\n')
 for a in stages:readme.write(a[1]+'   '+a[-1]+'\n')
 readme.write('\nECNU-ICALK · 原创模型 CC BY 4.0，代码 MIT。\nhttps://github.com/ECNU-ICALK/ECNU-3D-Blender\n')
 for screen in bpy.data.screens:
@@ -224,7 +309,7 @@ for screen in bpy.data.screens:
             area.spaces.active.params.directory=b'//'
         if area.type!='VIEW_3D':continue
         space=area.spaces.active
-        space.camera=scenes[0].camera
+        space.camera=scenes[-1].camera
         space.lock_camera=False
         space.overlay.show_overlays=False
         space.shading.type='SOLID'

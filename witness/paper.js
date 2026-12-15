@@ -74,15 +74,15 @@ function poem(r,i,{face,spine,label,border,red,ink,cream,page,script,hold}){
     label(g,'文史楼　·　一九六一年',W/2,683,55,ink,script)
    }else if(letter){
     for(let y=175;y<1082;y+=152)line(g,[82,y],[[W-82,y]],false,'#25778b84',3)
-    label(g,'写给一班的你',W/2,111,71,'#153945',script)
+    label(g,'一班的结营朗诵',W/2,111,71,'#153945',script)
     label(g,'《诗经 · 蒹葭》',W/2,295,69,red,script)
     for(let [j,str] of ['蒹 葭 苍 苍，白 露 为 霜。','所 谓 伊 人，在 水 一 方。'].entries())
      label(g,str,W/2,488+j*155,80,'#152442',script)
-    label(g,'二〇一七年　夏',W/2,1027,52,'#152442',script)
+    label(g,'江西　·　2017 年夏',W/2,1027,52,'#152442',script)
    }else{
     g.fillStyle='#1c454b';g.fillRect(0,0,W,344);g.fillRect(0,0,49,H);g.fillRect(0,H-100,W,100)
     label(g,'语  文',W/2,168,167,cream,script)
-    label(g,'诗经 · 蒹葭',W/2,474,78,red,script)
+    label(g,'朔山中学',W/2,474,78,red,script)
     // Reedbed vignette.
     const R=rng(531)
     for(let n=0;n<68;n++){

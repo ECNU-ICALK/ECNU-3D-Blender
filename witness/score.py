@@ -810,7 +810,7 @@ def together(a,z,credits):
 cue_names=('request','title','autumn','case','hall','found','new','photographer',
            'poem','build','dance','still','library','frame','arch','boat',
            'gatenow','forest','teacher','echo','home','invite','belong','credits','end')
-cue_frames=(0, 244, 339, 632, 958, 1239, 1563, 1947, 2355, 2592, 2881, 3049, 3455, 3707, 4129, 4527, 5024, 5679, 6106, 6259, 6391, 6530, 6722, 6964, 7112)
+cue_frames=(0, 344, 429, 752, 1050, 1314, 1611, 1940, 2326, 2576, 2847, 2954, 3359, 3632, 4079, 4484, 4916, 5646, 6122, 6269, 6445, 6578, 6758, 7015, 7152)
 
 def main():
     global N,mix

@@ -55,7 +55,7 @@ async function album(r,i,photo){
   g.strokeStyle='#6e4d397d';g.lineWidth=2;g.strokeRect(100,80,w-200,h-220)
   if(pic){
    g.drawImage(pic,0,50,1920,980,135,112,w-270,h-285)
-   label(g,'这一次，我也在。',w/2,h-85,54,'#3a3936',script)
+   label(g,'这次，我们都在。',w/2,h-85,54,'#3a3936',script)
   }else g.strokeRect(135,112,w-270,h-285)
   corners(g,w,h)
  })
@@ -68,7 +68,7 @@ async function album(r,i,photo){
  }
  face(hinge,4.73,3.15,'#9d8c6a',()=>{},-.037,2.38,0,124).rotation.y=PI
  return {tick(u,t){
-  const f=i===49?1:step(.415,.69,u)
+  const f=i===49?1:step(.55,1.12,u)
   hinge.rotation.y=-2.76*f
   leaf.visible=f>.003
   b.children[2].position.z=.15*sin(f*PI)
@@ -87,25 +87,6 @@ async function print(r,i,photo){
   label(g,'华东师范大学数学系　　一九五五年七月十六日',W/2,H-88,50,ink,script)
  })
  hold(r,w,i===27?1990:2026,.028,-.69,true)
-}
-function ledger(r){
- const w=2.64,h=3.52,d=.18
- const blue=mat('#3c3a34',.01,.68)
- spine(r,w,h,d,'#2b302d')
- face(r,w-.03,h-.019,'#383d37',(g,W,H)=>{
-  for(let x=1;x<W;x+=3){g.fillStyle='#fff1de16';g.fillRect(x,0,1,H)}
-  g.fillStyle=page;g.fillRect(366,60,320,805);g.strokeStyle='#422720';g.lineWidth=4;g.strokeRect(377,71,298,783)
-  for(let [j,c]of [...'大夏大學'].entries())label(g,c,599,134+j*86,76,ink,script)
-  for(let [j,c]of [...'點名冊'].entries())label(g,c,473,382+j*167,128,ink,script)
-  g.fillStyle='#b87f45bb';g.fillRect(124,0,3,H)
- })
- for(let j=0;j<6;j++){
-  let y=-1.42+j*.57
-  cylinder(r,blue,-1.116,y,.002,.035,.02,'z')
-  tube(r,mat('#ceb381'),[[-1.1,y,.005],[-1.21,y,.021],[-1.326,y,0],[-1.324,y,-.175],[-1.107,y,-.19]],.014)
-  if(j<5)cylinder(r,mat('#ddcea7'),-1.11,y+.28,.011,.013,.553)
- }
- hold(r,w,1930,d,-.85)
 }
 function luggage(r){
  const w=5.12,h=2.89
@@ -150,7 +131,7 @@ function invitation(r,i){
  })
  hold(r,w,i===8?1946:1951,.04,i===8?-.50:-1.01,i!==8)
 }
-const tilt={1:[.1,-.24],3:[.51,-.22],5:[.57,-.49],6:[.33,-.12],8:[.82,-.43],10:[.46,-.16],12:[.36,-.48],13:[.36,-.48],14:[.54,-.61],18:[-.08,-.2],20:[.1,-.31],24:[.48,-.09],26:[-.12,-.21],27:[.31,.12],31:[.56,-.25],32:[.43,-.1],34:[.49,-.2],35:[.14,-.2],38:[0,-.1],43:[.53,-.1],44:[.63,-.1],45:[0,0],46:[.43,-.49],49:[.1,-.11]}
+const tilt={1:[.1,-.24],5:[.57,-.49],6:[.33,-.12],8:[.82,-.43],10:[.46,-.16],12:[.36,-.48],13:[.36,-.48],14:[.54,-.61],18:[-.08,-.2],20:[.1,-.31],24:[.48,-.09],26:[-.12,-.21],27:[.31,.12],31:[.56,-.25],32:[.43,-.1],34:[.49,-.2],35:[.14,-.2],38:[0,-.1],43:[.53,-.1],44:[.63,-.1],45:[0,0],46:[.43,-.49],49:[.1,-.11]}
 export async function create(i,env,photo){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1920/900,.025,80)
  camera.position.set(0,0,9.6);scene.environment=env;scene.environmentIntensity=.38
@@ -160,7 +141,6 @@ export async function create(i,env,photo){
  const rig=group(scene)
  let anim
  if([1,49].includes(i))anim=await album(rig,i,photo)
- else if(i===3)ledger(rig)
  else if(i===5)luggage(rig)
  else if([8,10].includes(i))invitation(rig,i)
  else if([27,45].includes(i))await print(rig,i,photo)

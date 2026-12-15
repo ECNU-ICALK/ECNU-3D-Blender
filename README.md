@@ -2,7 +2,7 @@
 
 **[观看宣传片 · 4 分 36 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html)**　·　[按人物和年代选看](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html#stories)　·　[进入三维校园](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?spot=banks&year=2026&return=river)　·　[全部下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.1.0)
 
-**[第一人称新片《合影里少了一个人》 · 4 分 56 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/witness/)**　·　[三次合影对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/witness/#photos)　·　[高清下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/witness-2026-12-15/ECNU-Witness.mp4)　·　[Blender 与配乐](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/witness-2026-12-15)　·　[源码与校史](witness/)
+**[第一人称《合影里少了一个人》相册重剪版 · 4 分 58 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/witness/)**　·　[三次合影对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/witness/#photos)　·　[高清下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/witness-album-2026-12-15/ECNU-Witness.mp4)　·　[Blender 与配乐](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/witness-album-2026-12-15)　·　[源码与校史](witness/)
 
 [![沿丽娃河上空俯瞰华东师大中北校园，点击看影片](docs/lesson/ECNU-River.jpg)](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html)
 
