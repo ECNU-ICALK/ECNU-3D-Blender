@@ -12,7 +12,8 @@ data.online=online
 const dir='build/pages'
 if(online){
  fs.mkdirSync(dir,{recursive:true})
- for(const n of ['notes.html','ECNU-Bell-Poster.jpg','ECNU-Bell-Mobile.jpg'])fs.copyFileSync('../docs/lesson/'+n,dir+'/'+n)
+ for(const n of ['notes.html','ECNU-River.jpg','ECNU-Bell-Poster.jpg','ECNU-Bell-Mobile.jpg'])fs.copyFileSync('../docs/lesson/'+n,dir+'/'+n)
+ fs.copyFileSync('src/watch-river.html',dir+'/watch-river.html')
  fs.copyFileSync('src/watch-bell.html',dir+'/watch-bell.html')
  fs.copyFileSync('src/watch.html',dir+'/watch.html')
  data.download={}

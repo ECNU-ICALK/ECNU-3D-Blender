@@ -1,17 +1,17 @@
-# 这一程，我带你｜华东师范大学中北校区 3D 漫游
+# 丽娃河的两岸｜华东师范大学中北校区 3D 漫游
 
-**[看横屏短片](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?wide)**　·　**[手机看竖版](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?portrait)**　·　**[进入三维校园](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/)**　·　[全部下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.0.0)
+**[观看宣传片 · 4 分 36 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html)**　·　[按人物和年代选看](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html#stories)　·　[进入三维校园](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?spot=banks&year=2026&return=river)　·　[全部下载](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.1.0)
 
-[![这一程，我带你。中山北路校门前，红衣同学回头招手](docs/lesson/ECNU-Bell-Poster.jpg)](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html)
+[![沿丽娃河上空俯瞰华东师大中北校园，点击看影片](docs/lesson/ECNU-River.jpg)](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html)
 
-“同学，理科大楼怎么走啊？”跟着学姐走过七个年代。96 秒后，换你带路。
+约老同学见面，你选河东，还是河西？从大夏大学迁校到今天的中北，跟着师生的记忆走过丽娃河两岸。
 
 | 想做什么 | 直接打开 |
 | --- | --- |
-| 发给同学 | [竖屏 1080 × 1920](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Mobile.mp4) · [横屏高清](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell.mp4) · [横屏小文件](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Share.mp4) · [竖封面](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Mobile.jpg) · [横封面](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Poster.jpg) |
-| 继续参观 | [六处今昔对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lens=gate&tour=1) · [十站校史](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson) · [走进理科大楼计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson&time=380&pause) · [离线 HTML](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell.html) |
-| 学习制作 | [导演手记](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/notes.html) · [Blender 4.5 工程](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell.blend) · [源码包](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Source.zip) · [重建步骤](director/) · [完整包](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Bell-Kit.zip) |
+| 下载影片 | [1080p 高清](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River.mp4) · [720p 小文件](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River-Share.mp4) · [封面、配乐、拟音和字幕](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.1.0) |
+| 继续漫步 | [六处今昔对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lens=gate&tour=1) · [十站校史](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson) · [理科大楼计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson&time=380&pause) |
+| 学习制作 | [新片源码与步骤](river/) · [源码 ZIP](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River-Source.zip) · [Blender 校园底模](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Lesson-Detail.blend) · [人物与校史出处](river/facts.md) |
 
-**更多影片**　[校门到计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science) · [校园环线漫步](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop) · [一堂课有多远？](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch.html) · [同学，这边！](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?alumni)
+**更多影片**　《这一程，我带你》[横屏](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?wide) / [竖屏](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?portrait) / [Blender 工程和素材](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.0.0)　·　[校门到学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science)　·　[校园环线](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop)　·　[一堂课有多远？](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch.html)　·　[同学，这边！](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?alumni)
 
-独立三维校史演绎，角色与对白为虚构，语音为合成。按史料分期，部分建筑、室内、树木和服饰为推定。[史料](lesson/docs/影像与校史.md) · [校核与边界](director/REVIEW.md) · [署名](lesson/docs/CREDITS.md)。原创代码 MIT，原创模型和渲染 CC BY 4.0。地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。未收录实拍原图。
+独立三维校史演绎。人物群像虚构，旁白合成，部分场景依据史料推定，未收录实拍原图。原创代码 MIT，原创模型和渲染 CC BY 4.0。地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。[完整署名](lesson/docs/CREDITS.md)

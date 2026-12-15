@@ -236,7 +236,10 @@ async function start(){
   document.body.classList.add('bellWalk')
   const home=document.createElement('a')
   const resume=Number(query.get('resume'))
-  home.className='bellReturn';home.href='?bell'+(resume>0&&resume<96?'&resume='+resume:'');home.textContent='返回影片'
+  const fromRiver=query.get('return')==='river'
+  home.className='bellReturn'
+  home.href=fromRiver?(data.online?'watch-river.html':'https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-river.html')+'?t='+(resume>0&&resume<276?resume:0):'?bell'+(resume>0&&resume<96?'&resume='+resume:'')
+  home.textContent=fromRiver?'返回《丽娃河的两岸》':'返回影片'
   $('tools').prepend(home)
  }
  if(overview&&query.has('campus')){compare(true);tip('拖动中线看今昔，点「对准门洞」进校。',3800)}

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>丽娃河的两岸 · 华东师范大学中北校区</title>
+<meta name="description" content="4 分 36 秒，沿丽娃河重访群贤堂、思群堂和河西的课堂。按人物和年代选看，读原文，再走进三维校园。">
+<meta property="og:title" content="丽娃河的两岸 · 华东师范大学中北校区">
+<meta property="og:image" content="https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/ECNU-River.jpg">
+<meta name="theme-color" content="#0b2123">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--paper:#fff4dd;--soft:#b3c7bf;--gold:#f5ce91;--line:#bfd6bd30;--mint:#93dacf;--serif:Georgia,'Songti SC',STSong,'SimSun',serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(70% 480px at 12% 0%,#183c3a,transparent),#0b2123;color:var(--paper);font:15px/1.5 'PingFang SC','Microsoft Yahei',sans-serif}
+.wrap{width:min(93%,1440px,calc(144svh + 298px));margin:auto}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;padding:0;background:none;border:none}
+button:hover,a:hover{color:var(--gold)}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+svg{display:block}
+header,.name,.tools,.row,footer,nav,#enter,.caption,.mapLink,.place{display:flex;align-items:center}
+header,.row,footer,.caption{justify-content:space-between}
+header{padding:26px 0 21px}
+.name{gap:18px}
+.name>svg{width:54px;color:var(--gold)}
+h1,h2{font-family:var(--serif);margin:0;line-height:1.2;letter-spacing:.075em}
+h1{font-size:clamp(25px,2.6vw,38px)}
+h2{font-size:21px}
+.name span{font-size:13px;color:var(--soft);letter-spacing:.08em;border-left:1px solid var(--line);padding:3px 0 3px 22px}
+.tools,nav{gap:23px;font-size:14px}
+.tools button,.tools a{display:flex;gap:7px;align-items:center}
+.tools svg{width:17px;color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,23vw,342px);gap:clamp(25px,3vw,52px)}
+.frame{position:relative;background:#031314;border-radius:7px;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:16/9;background:#061516;object-fit:contain}
+video:fullscreen{aspect-ratio:auto;background:black}
+#tap{position:absolute;top:71%;left:50%;transform:translate(-50%,-50%);width:clamp(48px,5vw,72px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#09272bcc;color:var(--paper);backdrop-filter:blur(9px);border:1px solid #fff5d97a;box-shadow:0 8px 48px #06141735}
+#tap:hover{color:#0b2123;background:var(--gold);border-color:var(--gold)}
+#tap svg{width:47%}
+#problem{padding:12px 17px;color:var(--gold);font-size:14px}
+#problem button{margin-left:1em}
+#problem :is(a,button){text-decoration:underline;text-underline-offset:4px}
+.caption{margin-top:13px;font-size:13px;color:var(--soft);gap:12px;white-space:nowrap}
+.caption>span{display:flex;align-items:center;gap:9px}
+#clock,time{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.quality{display:flex;gap:17px;align-items:center}
+.quality button[aria-pressed=true]{color:var(--gold)}
+.quality button[aria-pressed=true]::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:3px}
+aside{display:flex;flex-direction:column;min-width:0}
+.row{margin:6px 0 19px}
+#position{font:17px/1.4 Georgia,serif;letter-spacing:.09em;color:var(--gold)}
+#chapters{display:grid;grid-template-rows:repeat(8,minmax(55px,1fr));flex:1;gap:0}
+#chapters button{border-top:1px solid var(--line);display:grid;grid-template-columns:10px 46px 1fr;align-items:center;gap:13px;text-align:left;position:relative}
+#chapters button::before{content:'';width:6px;height:6px;display:block;border:1px solid #809c91;transform:rotate(45deg);margin-left:2px}
+#chapters time{font:14px/1.4 Georgia,serif;color:var(--soft)}
+#chapters strong{display:block;font:600 clamp(16px,1.3vw,21px)/1.42 var(--serif);letter-spacing:.05em}
+#chapters small{font-size:12px;color:var(--soft);display:block;letter-spacing:.03em;margin-top:3px}
+#chapters em{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);font:12px/1.65 Georgia,"PingFang SC",sans-serif;color:#9bb8af;letter-spacing:.03em;text-align:right}
+#chapters button[aria-current] em{color:inherit}
+@media(min-width:876px) and (max-width:1140px){#chapters em{font-size:11px}#chapters button{gap:8px}#chapters small{font-size:11px;letter-spacing:0}}
+@media(max-width:600px){#chapters em{position:static;transform:none;font-size:11px;line-height:1.3;text-align:left;letter-spacing:.01em;margin-top:3px}#chapters button{padding-block:9px}#chapters button time{top:11px}}
+#chapters button[aria-current]{color:var(--gold)}
+#chapters button[aria-current] time{color:inherit}
+#chapters button[aria-current]::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 14px #efbd5f9c}
+#chapters button[aria-current]::after{position:absolute;left:0;top:-1px;content:'';height:1px;width:var(--progress,0%);background:var(--gold)}
+.place{gap:clamp(16px,2.4vw,38px);margin-top:18px;background:linear-gradient(105deg,#143f3f88,#32625931);overflow:hidden;border-radius:6px;min-height:118px}
+.mapLink{position:relative;width:clamp(185px,30%,315px);align-self:stretch;overflow:hidden;flex-shrink:0}
+.mapLink svg{width:100%;height:100%;position:absolute;inset:0;mask-image:linear-gradient(90deg,#000 86%,transparent)}
+.mapLink:focus-visible{outline-offset:-2px}
+.placeInfo{flex:1;min-width:0;padding:10px 0}
+.placeInfo>span{display:block;color:var(--mint);font-size:12px;letter-spacing:.1em}
+.placeInfo h2{margin:.25em 0;font-size:clamp(20px,1.9vw,29px);font-weight:600}
+.placeInfo p{color:var(--soft);font-size:13px;margin:0}
+#enter{gap:10px;background:var(--paper);color:#193331;border-radius:40px;padding:10px 17px;margin-right:22px;white-space:nowrap;font-size:14px;font-weight:500}
+#enter:hover{background:var(--gold)}
+#enter svg{width:16px}
+footer{gap:14px;margin-top:26px;padding:21px 0 26px;border-top:1px solid var(--line);font-size:12px;color:var(--soft);flex-wrap:wrap}
+nav{gap:19px;font-size:13px;color:var(--paper);flex-wrap:wrap}
+#toast{position:fixed;z-index:2;bottom:24px;left:50%;transform:translateX(-50%);padding:13px 19px;border-radius:8px;background:var(--paper);color:#182927;font-size:14px;max-width:90%;box-shadow:0 6px 25px #02161288}
+#toast input{display:block;width:min(380px,70vw);font:inherit;margin-top:8px;padding:9px;border:0;background:#173635}
+@media(max-width:1040px){
+ .wrap{width:94%}.tools{gap:18px}main{gap:22px;grid-template-columns:minmax(0,1fr) 235px}
+ .place{gap:11px}.mapLink{width:29%}#enter{margin-right:12px;padding:9px 12px;font-size:13px}
+ #chapters button{gap:8px}.placeInfo p{font-size:12px}
+}
+@media(max-width:875px){
+ .wrap{width:min(93%,740px)}header{padding:18px 0}.name{gap:9px}.name>svg{width:40px}.name span{display:none}
+ main{display:block}.row{margin:22px 0 12px}#chapters{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;column-gap:24px}
+ #chapters button{min-height:68px}#chapters strong{font-size:18px}.place{min-height:104px;gap:16px}.mapLink{width:32%}
+ footer{margin-top:18px;padding-bottom:30px}nav{gap:14px}
+}
+@media(max-width:600px){
+ .name{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:4px}
+ .name>svg{grid-row:span 2;width:32px}.name span{display:block;font-size:10px;padding:0;border:0;letter-spacing:.04em}
+ h1{font-size:21px}.tools{font-size:12px;gap:15px}.tools :is(a,button){flex-direction:column;gap:3px}.tools svg{width:16px}
+ .tools i{display:none}header{padding:14px 0}.caption{font-size:12px;margin-top:10px}.quality{gap:13px}
+ .quality{gap:4px}.quality button{min-height:38px;min-width:42px}.caption{margin-top:2px}.caption+div.place{margin-top:4px}
+ #tap{width:43px;top:60%}.place{display:grid;grid-template-columns:42% 1fr;gap:5px 16px;margin-top:12px;padding:0}
+ .mapLink{grid-row:span 2;width:100%}.placeInfo{padding:11px 0 0}.placeInfo h2{font-size:18px;margin:.2em 0 0}
+ .placeInfo>span{font-size:11px}.placeInfo p{display:none}
+ #enter{margin:0 auto 11px 0;font-size:13px;padding:5px 0;background:transparent;color:var(--gold);gap:6px}
+ #enter:hover{background:transparent;color:var(--paper)}#enter svg{width:14px}
+ .row{margin:22px 0 11px}h2{font-size:19px}#position{font-size:15px}
+ #chapters{column-gap:16px}#chapters button{min-height:71px;grid-template-columns:1fr;gap:0;align-content:center}
+ #chapters button::before{display:none}#chapters time{position:absolute;top:14px;right:0;font-size:12px}
+ #chapters strong{font-size:15px}#chapters small{font-size:11px;white-space:nowrap}
+ footer{margin-top:14px;padding-top:15px;font-size:11px;line-height:1.8;gap:7px}
+}
+@media(max-width:389px){.caption>span{font-size:11px;gap:8px}.caption{gap:4px}.quality{gap:0}.quality button{font-size:11px}}
+@media(max-width:369px){.caption b{display:none}}
+@media(max-width:365px){#chapters{column-gap:12px}#chapters strong{font-size:14px}#chapters small{font-size:10px}#chapters time{font-size:10px;top:17px}.tools{gap:10px}.place{gap:4px 9px}.placeInfo h2{font-size:16px}}
+@media(max-height:500px) and (orientation:landscape){video{max-height:90svh}}
+.place.away{padding-left:24px}
+@media(max-width:600px){.place.away{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}.place.away .placeInfo{padding:0}.place.away #enter{margin:0}}
+#stories{margin-top:32px;border-top:1px solid var(--line);padding-top:24px}
+#stories .row{margin:0 0 7px;gap:12px;flex-wrap:wrap}
+#order{display:flex;gap:24px;color:var(--soft);font-size:13px}
+#order button{position:relative;padding:8px 0}
+#order [aria-pressed=true]{color:var(--gold)}
+#order [aria-pressed=true]::after{content:'';position:absolute;height:1px;bottom:2px;left:0;right:0;background:currentColor}
+#stories p{margin:0 0 17px;color:var(--soft);font-size:13px;line-height:1.75}
+#archive{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;padding:0;margin:0;list-style:none}
+#archive li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
+#archive button{display:grid;grid-template-columns:56px 58px 1fr;align-items:center;text-align:left;flex:1;gap:5px;padding:14px 0}
+#archive time{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:var(--soft)}
+#archive b{font:17px/1.4 var(--serif);color:var(--gold)}
+#archive strong{font:600 17px/1.5 var(--serif);letter-spacing:.05em;margin-right:.75em;white-space:nowrap}
+#archive span{font-size:14px}
+#archive a{font-size:12px;color:var(--mint);white-space:nowrap;padding:12px 0}
+#archive a:hover,#archive button:hover time,#archive button[aria-current] time,#archive button[aria-current] strong{color:var(--gold)}
+#archive button[aria-current] time::before{content:'▸';position:absolute;margin-left:-12px}
+@media(max-width:1050px){#archive button{grid-template-columns:48px 48px 1fr}#archive span{font-size:13px}#archive strong{font-size:16px;margin-right:.48em}#archive{column-gap:3%}}
+@media(max-width:875px){#archive{grid-template-columns:1fr}#stories{margin-top:20px;padding-top:14px}#stories p{font-size:12px;margin-bottom:12px}#archive button{grid-template-columns:55px 59px 1fr}}
+@media(max-width:550px){
+ #order{gap:14px;font-size:12px}#stories .row{gap:7px}
+ #archive li{gap:6px}#archive button{grid-template-columns:48px 1fr;gap:0 6px;padding:11px 0}
+ #archive time{font-size:11px;grid-area:2/1}#archive b{grid-area:1/1;font-size:15px}
+ #archive span{grid-area:1/2/3/3;font-size:12px;line-height:1.55}
+ #archive strong{display:block;font-size:15px;margin:0}
+ #archive a{font-size:11px}#archive button[aria-current] time::before{margin-left:-8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="name">
+    <svg viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true">
+      <path d="M5 24C18 6 36 6 49 24M12 24C20 13 34 13 42 24M2 27Q8 24 14 27T26 27T38 27T51 27M4 33Q10 30 16 33T28 33T40 33T50 33M12 39Q18 36 24 39T36 39T42 38M11 17v7m7-12v6m17-6v6m7-1v7"/>
+      <circle cx="27" cy="5" r="3" fill="currentColor" stroke="none"/>
+    </svg>
+    <h1>丽娃河的两岸</h1><span>华东师范大学 · 中北校区</span>
+  </div>
+  <div class="tools">
+    <button id="share" title="复制从当前时刻开始的观影链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>分享<i style="font-style:normal">此刻</i></span></button>
+    <a id="download" href="https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River.mp4" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载<i style="font-style:normal">高清</i></span></a>
+  </div>
+</header>
+<main>
+<section aria-label="影片">
+  <div class="frame">
+    <video id="movie" controls playsinline preload="metadata" poster="ECNU-River.jpg" aria-label="丽娃河的两岸，三维校园短片，中文字幕"></video>
+    <button id="tap" aria-label="播放影片" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 5L34 20L10 35Z" fill="currentColor"/></svg></button>
+    <div id="problem" role="alert" hidden>
+      <span id="failure">视频暂时无法载入。</span><button id="retry">重试</button>　<a id="direct">下载观看</a>
+    </div>
+  </div>
+  <div class="caption">
+    <span><time id="clock">00:00 / 04:36</time><b style="font-weight:400"><a href="#stories">人物与校史 ↓</a></b></span>
+    <div class="quality" role="group" aria-label="画质"><button id="shareMode">流畅</button><button id="hd">高清</button></div>
+  </div>
+  <div class="place">
+    <a class="mapLink" id="map" target="_blank" rel="noopener">
+      <svg viewBox="-310 -244 792 464" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <!-- Present-day campus plan, derived from the project's OpenStreetMap data. North is up. -->
+<path d="M243,165 292,323M172,193 219,343M199,184 245,333M134,204 175,341M94,-316 142,-195M-132,-54 -13,-85M287,152 317,248M-224,7 -128,-18M-277,-304 -301,-401M321,249 415,225M-123,-19 -34,-43M227,-223 145,-194M301,0 219,24M-263,-81 -241,2M-180,-105 -261,-84M-202,329 -283,351M-12,-89 -34,-165M-100,335 -25,335M226,-244 269,-260 275,-262 281,-264 287,-267 296,-270M-26,404 -101,404M355,121 289,148M249,-184 316,-209M33,203 15,136M-169,-181 -187,-248M-51,-436 17,-426" stroke="#769485" stroke-width="2" fill="none" opacity=".35"/>
+<path d="M-107,-48 -104,-36 -63,-47 -65,-55 -63,-55 -64,-60 -107,-48ZM-180,163 -148,155 -148,154 -146,154 -149,142 -151,143 -153,137 -184,145 -180,163ZM-118,131 -134,135 -135,132 -146,134 -141,153 -140,153 -139,160 -135,159 -134,164 -99,155 -100,151 -96,150 -98,140 -103,141 -106,128 -118,131ZM-64,146 -27,137 -31,123 -55,129 -59,117 -37,112 -34,123 -32,122 -33,119 -26,117 -30,104 -39,106 -40,101 -61,107 -60,110 -67,112 -66,116 -70,117 -66,130 -70,131 -68,137 -66,137 -66,139 -66,139 -66,140 -64,146ZM88,122 90,123 91,126 94,125 95,127 124,118 124,118 127,117 127,115 130,114 128,107 128,107 127,104 125,103 122,102 120,102 119,101 102,107 102,107 92,110 93,111 90,111 90,113 87,114 88,117 87,120 88,122ZM116,39 119,50 124,49 128,65 135,63 130,46 139,44 142,55 148,54 144,43 181,33 178,24 175,24 174,21 116,36 117,39 116,39ZM144,63 148,76 175,69 175,66 184,63 181,53 171,56 169,47 161,50 163,58 144,63ZM304,50 271,59 264,34 259,36 266,61 261,62 265,78 309,65 304,50ZM309,96 305,85 292,89 291,85 286,86 287,91 276,95 278,99 271,101 274,111 277,110 276,107 309,96ZM381,20 336,32 340,44 352,41 351,40 357,38 357,39 372,35 373,37 379,35 379,36 385,34 381,20ZM-2,128 -5,115 -28,121 -25,134 -2,128ZM7,113 11,127 23,124 22,120 28,119 25,111 20,112 18,107 11,109 12,112 7,113ZM-18,204 -21,194 -36,198 -33,208 -18,204ZM-184,62 -201,66 -197,81 -180,77 -184,62ZM-221,58 -249,66 -233,130 -204,122 -221,58ZM8,-224 22,-229 26,-220 42,-226 39,-235 53,-241 48,-254 31,-248 26,-261 34,-264 32,-267 43,-271 40,-279 29,-275 29,-277 -3,-265 2,-252 15,-257 20,-243 3,-237 8,-224ZM80,35 77,35 83,56 86,56 87,59 110,53 110,52 112,51 108,39 110,38 108,31 106,32 105,28 80,35ZM108,148 112,147 111,145 113,145 114,146 118,145 117,144 120,143 120,144 125,143 124,142 127,141 127,142 132,141 131,140 134,139 135,140 139,139 138,137 137,137 135,130 129,132 127,127 119,130 120,132 114,134 113,130 105,132 107,138 101,140 104,148 107,147 108,148ZM198,128 200,132 200,132 204,144 210,143 210,144 215,142 217,140 217,138 215,131 225,128 224,126 228,125 225,117 222,118 221,117 197,124 198,128ZM-58,-162 -56,-154 -35,-160 -37,-168 -48,-165 -49,-172 -47,-172 -47,-174 -47,-174 -48,-180 -49,-180 -50,-182 -52,-181 -54,-188 -49,-189 -52,-197 -66,-193 -63,-185 -61,-186 -60,-183 -62,-183 -62,-181 -67,-178 -65,-167 -58,-167 -57,-165 -55,-166 -55,-163 -58,-162ZM303,-41 319,17 331,14 332,18 358,11 357,9 355,10 354,8 389,-1 389,1 397,-1 396,-3 404,-6 407,3 431,-4 427,-20 405,-14 392,-61 390,-60 389,-62 384,-61 382,-68 370,-65 371,-62 367,-60 342,-54 341,-57 329,-54 331,-47 326,-45 326,-47 303,-41ZM81,72 84,81 82,82 84,89 83,89 84,90 81,91 85,102 87,102 87,102 90,102 92,110 102,107 102,107 118,102 112,83 112,75 108,76 105,66 81,72ZM216,-151 219,-140 212,-137 213,-134 221,-136 221,-135 226,-136 228,-131 247,-137 247,-136 249,-137 247,-144 244,-143 243,-144 249,-146 244,-159 239,-157 238,-159 216,-151ZM228,126 238,123 235,114 227,117 227,118 226,119 228,126ZM248,-191 253,-193 253,-195 277,-204 278,-200 283,-202 282,-206 306,-215 307,-213 312,-214 308,-225 307,-225 296,-254 296,-255 292,-265 230,-242 234,-232 235,-232 246,-203 244,-202 248,-191ZM389,-123 361,-114 365,-101 393,-110 389,-123ZM-216,-289 -217,-288 -216,-287 -226,-285 -221,-265 -211,-268 -211,-267 -210,-267 -216,-289ZM14,237 14,262 40,262 40,256 41,256 41,255 41,254 40,253 40,247 41,247 41,246 41,245 40,244 40,237 14,237ZM-301,-251 -299,-258 -302,-260 -300,-266 -303,-267 -300,-274 -313,-278 -316,-271 -313,-270 -315,-263 -312,-262 -315,-254 -305,-251 -305,-252 -301,-251ZM-297,-212 -294,-220 -298,-221 -295,-227 -298,-228 -296,-235 -309,-240 -311,-232 -308,-231 -311,-225 -308,-224 -311,-216 -301,-213 -301,-214 -297,-212ZM-292,-176 -290,-183 -293,-185 -291,-191 -294,-192 -291,-199 -304,-203 -307,-196 -304,-195 -306,-188 -303,-187 -306,-180 -296,-176 -296,-177 -292,-176ZM-15,221 -15,246 11,246 11,231 12,231 12,230 12,228 11,228 11,221 -2,219 -15,221ZM-32,250 -32,248 -23,248 -24,225 -36,225 -36,236 -39,236 -39,238 -69,238 -68,251 -32,250ZM-278,-157 -287,-155 -283,-138 -281,-138 -280,-132 -278,-132 -277,-126 -275,-126 -274,-120 -272,-120 -271,-114 -269,-114 -267,-102 -252,-106 -252,-108 -251,-109 -254,-121 -257,-121 -260,-134 -262,-134 -263,-140 -265,-140 -267,-149 -269,-149 -271,-156 -278,-155 -278,-157ZM-286,-196 -259,-203 -254,-184 -282,-177 -279,-164 -237,-174 -248,-219 -290,-209 -286,-196ZM-266,-236 -265,-233 -206,-249 -211,-268 -267,-252 -269,-260 -263,-262 -264,-265 -270,-264 -273,-272 -216,-287 -220,-299 -223,-298 -225,-304 -287,-287 -284,-277 -286,-277 -277,-244 -282,-243 -279,-232 -266,-236ZM-187,-169 -259,-152 -256,-139 -239,-143 -235,-129 -239,-128 -238,-124 -234,-125 -231,-111 -247,-107 -245,-95 -176,-112 -179,-124 -218,-114 -226,-146 -184,-156 -187,-169ZM192,-262 175,-256 180,-241 219,-255 220,-253 233,-258 229,-268 227,-267 225,-272 226,-272 215,-289 214,-289 209,-296 208,-296 205,-302 183,-294 186,-286 183,-285 192,-262ZM145,-209 149,-198 220,-224 215,-236 145,-209ZM174,-260 169,-274 127,-258 130,-249 127,-248 129,-242 129,-242 136,-221 151,-227 143,-246 137,-244 137,-245 136,-245 135,-246 174,-260ZM214,13 209,15 207,15 214,40 221,38 214,13ZM216,10 219,6 219,1 219,-3 216,-7 213,-10 208,-12 203,-12 198,-10 194,-7 192,-3 191,2 193,7 195,11 198,13 200,14 205,15 209,15 214,13 216,10ZM-231,137 -229,144 -198,136 -200,129 -231,137ZM145,160 145,161 143,161 144,164 145,164 146,168 145,168 146,172 149,171 151,175 153,175 155,181 193,169 191,163 193,162 192,159 196,158 194,151 192,151 192,150 193,150 192,147 190,147 190,147 145,160ZM409,91 405,92 408,101 449,89 448,87 455,85 454,81 455,81 453,77 449,78 449,79 420,88 419,84 416,85 415,83 407,85 409,91ZM-48,-133 -53,-132 -51,-123 -46,-124 -48,-133ZM-53,-153 -59,-152 -56,-143 -51,-144 -53,-153ZM-51,-143 -56,-142 -54,-133 -48,-134 -51,-143ZM-66,-204 -71,-203 -69,-194 -64,-195 -66,-204ZM-69,-214 -74,-213 -72,-204 -66,-205 -69,-214ZM-71,-224 -77,-222 -74,-213 -69,-215 -71,-224ZM-66,-193 -69,-193 -66,-185 -63,-185 -66,-193ZM-116,-61 -118,-67 -132,-63 -130,-57 -116,-61ZM-105,43 -118,46 -115,59 -102,56 -105,43ZM24,-131 29,-114 34,-115 29,-132 24,-131ZM29,-114 31,-108 42,-111 40,-117 29,-114ZM52,-103 61,-72 73,-75 63,-107 52,-103ZM36,-99 45,-102 43,-108 38,-107 38,-110 33,-108 36,-99ZM36,-99 42,-81 50,-84 45,-102 36,-99ZM146,70 144,60 116,68 118,77 146,70ZM-17,17 -14,26 -15,26 -13,32 -10,32 -12,25 -13,25 -17,15 -16,16 -17,17ZM422,-55 419,-66 420,-67 421,-68 420,-70 418,-70 417,-73 410,-71 415,-53 422,-55ZM400,-66 399,-69 388,-66 389,-62 400,-66ZM419,-70 417,-74 409,-72 410,-71 417,-73 418,-70 419,-70ZM114,-235 113,-234 119,-220 122,-221 116,-236 114,-235ZM121,-216 128,-201 131,-203 125,-217 121,-216ZM399,-127 401,-122 397,-121 400,-112 401,-112 402,-109 409,-111 408,-115 409,-116 410,-119 409,-122 408,-122 407,-126 406,-125 405,-129 399,-127ZM393,-122 389,-121 393,-111 396,-112 393,-122ZM-267,-102 -264,-91 -249,-95 -252,-106 -267,-102ZM317,88 323,86 322,85 331,82 330,79 336,77 334,71 321,75 322,77 314,80 317,88ZM417,29 425,27 425,25 417,28 417,29ZM441,21 437,9 423,13 426,25 441,21ZM213,164 271,146 268,135 209,153 213,164ZM352,41 346,43 348,50 354,48 352,41ZM332,65 327,67 329,72 334,71 332,65ZM240,122 274,111 272,102 237,113 240,122ZM329,83 322,85 325,94 332,92 329,83ZM274,126 272,119 231,132 234,139 274,126ZM341,71 335,73 338,84 345,82 341,71ZM300,116 298,109 272,117 274,124 300,116ZM385,34 379,36 381,43 387,42 385,34ZM323,86 317,88 320,97 326,95 323,86ZM346,42 340,44 342,52 348,50 346,42ZM314,80 322,77 321,75 329,72 328,69 310,76 313,83 315,83 314,80ZM357,38 351,40 354,47 359,46 357,38ZM336,77 330,79 333,88 339,86 336,77ZM372,35 366,37 368,44 374,43 372,35ZM379,35 373,37 375,44 381,42 379,35ZM280,143 326,129 318,106 307,109 311,122 277,132 280,143ZM357,39 359,46 368,44 366,37 357,39ZM341,71 340,68 341,68 337,56 330,59 335,73 341,71ZM426,25 421,8 388,18 393,34 396,33 397,34 426,25ZM178,219 168,222 168,221 166,222 168,227 162,229 160,224 158,224 158,225 149,227 150,231 149,231 150,234 151,234 152,237 155,236 157,244 161,243 161,241 166,240 167,240 170,240 169,239 176,237 176,238 179,237 177,230 180,229 180,226 180,226 179,222 178,222 178,219ZM489,201 488,193 468,195 469,203 489,201ZM393,160 382,164 387,180 398,177 393,160ZM246,190 243,181 206,192 208,200 246,190ZM299,202 297,193 259,204 261,213 299,202ZM290,176 288,168 250,178 253,187 290,176ZM406,199 395,203 401,219 412,216 406,199ZM330,164 328,156 296,165 298,173 330,164ZM321,185 318,177 302,182 305,190 321,185ZM347,216 345,208 314,217 316,225 347,216ZM326,205 324,197 308,202 310,210 326,205ZM487,178 486,170 466,172 467,180 487,178ZM411,125 409,116 391,119 392,128 411,125ZM198,194 179,200 181,208 201,202 198,194ZM262,242 260,234 222,245 224,253 262,242ZM450,154 448,146 422,150 424,159 450,154ZM478,130 477,119 456,121 457,132 478,130ZM459,206 457,197 418,205 420,213 459,206ZM353,193 359,212 384,204 378,186 353,193ZM135,252 133,243 115,248 118,257 135,252ZM445,128 443,119 417,124 419,132 445,128ZM381,227 377,215 357,221 361,233 381,227ZM341,200 332,170 321,173 330,203 341,200ZM208,226 205,216 186,222 189,232 208,226ZM464,233 462,225 423,232 425,240 464,233ZM307,228 305,220 267,231 270,239 307,228ZM214,240 195,245 198,256 217,251 214,240ZM472,92 469,82 450,88 453,98 472,92ZM417,155 415,147 397,150 398,158 417,155ZM414,139 413,131 394,134 396,143 414,139ZM254,216 251,208 214,219 216,227 254,216ZM483,154 483,146 463,148 463,156 483,154ZM454,180 452,172 413,180 415,188 454,180ZM398,177 387,180 395,203 406,199 398,177ZM103,227 129,219 126,210 100,217 103,227ZM384,146 381,137 351,145 353,155 384,146ZM351,230 348,222 318,231 320,239 351,230ZM354,158 351,148 335,153 338,162 354,158ZM381,250 379,243 360,248 362,255 365,254 366,255 378,251 378,251 381,250ZM100,136 94,138 97,147 103,145 100,136ZM139,-16 140,-15 140,-15 140,-16 139,-16ZM37,-51 34,-49 35,-45 36,-45 36,-45 36,-44 37,-44 38,-45 39,-45 41,-47 40,-50 37,-51ZM94,138 100,136 97,126 91,128 94,138ZM-58,-162 -61,-162 -59,-153 -56,-154 -58,-162ZM-210,-196 -212,-203 -214,-203 -213,-195 -210,-196ZM-213,-207 -215,-215 -217,-214 -215,-207 -213,-207ZM-212,-204 -213,-207 -215,-207 -214,-203 -212,-204ZM-94,-15 -92,-16 -91,-14 -91,-14 -91,-16 -88,-17 -87,-15 -87,-16 -87,-17 -76,-20 -75,-19 -75,-19 -75,-21 -66,-23 -65,-22 -65,-22 -65,-23 -63,-24 -62,-22 -62,-23 -62,-24 -59,-25 -59,-23 -58,-23 -59,-25 -56,-26 -56,-24 -55,-24 -56,-26 -53,-27 -53,-25 -52,-25 -53,-27 -50,-28 -50,-26 -49,-26 -50,-28 -47,-28 -47,-27 -46,-27 -47,-29 -44,-29 -43,-28 -43,-28 -43,-29 -41,-30 -40,-28 -40,-29 -40,-30 -38,-31 -37,-29 -37,-29 -37,-31 -35,-32 -34,-30 -34,-30 -34,-32 -31,-33 -31,-31 -30,-31 -31,-33 -28,-34 -28,-32 -27,-32 -28,-34 -25,-34 -25,-33 -24,-33 -25,-35 -22,-35 -24,-44 -30,-42 -30,-39 -95,-21 -94,-15ZM-100,-35 -100,-33 -98,-34 -98,-31 -86,-35 -87,-39 -89,-38 -90,-40 -90,-39 -90,-38 -96,-36 -97,-38 -97,-37 -96,-36 -100,-35ZM-62,-41 -63,-45 -66,-44 -66,-46 -67,-46 -66,-44 -69,-43 -70,-45 -70,-45 -70,-43 -73,-42 -73,-44 -74,-44 -73,-42 -76,-42 -75,-40 -76,-40 -76,-38 -62,-41ZM-46,-45 -47,-49 -46,-49 -46,-50 -47,-49 -50,-59 -64,-55 -63,-51 -64,-51 -63,-50 -63,-51 -62,-49 -63,-48 -63,-48 -62,-48 -61,-46 -62,-45 -62,-45 -61,-45 -60,-42 -46,-45ZM-189,159 -206,163 -204,171 -195,168 -185,204 -193,207 -191,214 -175,209 -189,159ZM-196,146 -198,140 -210,143 -209,149 -196,146ZM-143,200 -145,193 -169,199 -168,206 -143,200ZM-191,156 -193,148 -208,152 -206,160 -191,156ZM-163,186 -165,181 -177,184 -175,189 -163,186ZM-162,192 -163,187 -174,190 -173,195 -162,192ZM-227,32 -229,24 -244,27 -241,36 -227,32ZM-162,206 -169,207 -167,214 -160,213 -162,206ZM-221,47 -223,41 -243,46 -241,52 -221,47ZM-232,16 -235,5 -244,8 -241,19 -232,16ZM-168,173 -169,169 -179,171 -179,175 -168,173ZM-223,39 -225,31 -245,37 -243,44 -223,39ZM-74,-269 -66,-273 -69,-279 -73,-277 -73,-279 -74,-278 -74,-277 -77,-275 -74,-269ZM255,-266 258,-258 266,-262 263,-269 255,-266ZM259,-271 256,-278 236,-270 239,-264 259,-271ZM266,-272 263,-280 258,-279 261,-270 266,-272ZM257,-258 254,-265 240,-260 243,-253 257,-258ZM92,-249 94,-244 100,-247 98,-251 110,-256 106,-265 94,-260 93,-264 85,-261 87,-257 89,-258 92,-249ZM89,-258 87,-257 91,-249 92,-249 89,-258ZM7,-279 10,-270 22,-275 22,-276 26,-278 26,-279 27,-280 25,-282 25,-282 24,-283 20,-282 19,-283 7,-279ZM-200,-223 -201,-226 -204,-225 -203,-222 -200,-223ZM-192,-192 -193,-194 -197,-193 -196,-191 -192,-192ZM-194,-213 -197,-212 -195,-208 -192,-209 -194,-213ZM-196,-229 -187,-193 -180,-195 -189,-230 -196,-229ZM107,-168 108,-169 107,-169 107,-169 107,-168Z" fill="#406562"/>
+<path d="M-175,-96 -179,-95 -181,-100 -257,-80 -250,-53 -198,-67 -197,-64 -203,-62 -201,-56 -209,-54 -211,-59 -228,-54 -224,-38 -206,-43 -207,-46 -199,-49 -197,-43 -246,-30 -237,1 -188,-12 -189,-13 -185,-15 -184,-13 -169,-17 -170,-22 -164,-24 -173,-55 -158,-59 -161,-67 -175,-64 -176,-69 -168,-71 -169,-74 -167,-75 -172,-93 -174,-93 -175,-96ZM-95,4 -74,-2 -73,0 -59,-3 -60,-6 -7,-20 -7,-24 -6,-24 -10,-37 -12,-36 -18,-59 -17,-59 -21,-72 -50,-64 -46,-51 -26,-57 -19,-34 -100,-12 -98,-7 -103,-6 -101,0 -97,-1 -95,4ZM-189,26 -180,58 -182,58 -177,78 -175,77 -167,108 -151,103 -159,73 -156,72 -161,53 -164,53 -173,22 -189,26ZM-66,98 -49,94 -49,94 -18,86 -18,86 -5,83 -5,82 7,78 12,95 25,92 17,62 -9,69 -10,64 -23,68 -23,70 -53,79 -53,82 -69,86 -66,98ZM-128,185 -125,199 -77,186 -75,193 -77,193 -68,227 -53,223 -62,189 -64,190 -65,183 2,166 13,208 27,204 14,153 15,153 13,145 -3,149 -2,152 -68,169 -69,163 -84,167 -82,173 -128,185ZM222,40 224,40 224,41 247,34 250,36 251,38 276,31 275,28 289,23 298,51 309,48 297,7 271,14 272,17 258,21 255,20 254,17 220,27 221,30 219,30 222,40ZM-212,28 -186,21 -185,25 -177,23 -178,19 -144,10 -149,-5 -217,13 -212,28ZM-188,121 -184,137 -116,119 -120,103 -152,112 -154,104 -163,107 -161,114 -188,121ZM6,-198 12,-183 75,-206 69,-221 6,-198ZM35,-153 32,-152 37,-139 38,-140 46,-115 45,-115 47,-107 86,-119 87,-115 105,-120 103,-127 107,-128 105,-134 111,-136 110,-142 114,-144 113,-146 117,-148 116,-151 118,-152 113,-167 103,-164 101,-171 95,-169 94,-173 75,-167 74,-169 67,-167 67,-165 67,-164 67,-163 35,-153ZM118,-63 114,-75 104,-72 107,-60 91,-54 95,-42 111,-47 113,-47 113,-46 121,-48 120,-49 122,-50 140,-56 136,-68 118,-63ZM263,-159 273,-162 272,-166 285,-170 286,-166 298,-170 296,-174 309,-179 310,-176 320,-179 313,-199 256,-178 263,-159ZM205,-123 212,-104 253,-118 252,-121 258,-123 256,-126 258,-127 256,-133 254,-133 253,-137 247,-135 247,-137 205,-123ZM71,-35 90,-41 83,-65 63,-59 66,-50 75,-53 78,-47 68,-44 71,-35ZM136,-82 144,-58 153,-60 153,-58 156,-59 155,-61 164,-64 161,-73 151,-70 149,-76 159,-79 156,-88 136,-82ZM390,-100 392,-95 394,-96 398,-84 395,-83 397,-79 399,-79 400,-76 406,-78 406,-81 407,-82 406,-85 405,-84 405,-85 404,-85 403,-86 401,-85 397,-96 400,-97 400,-98 401,-98 400,-99 401,-100 401,-102 399,-102 398,-105 392,-103 393,-100 390,-100Z" fill="#698f83"/>
+<path d="M124,-178 119,-185 120,-187 129,-191 128,-192 128,-193 128,-194 129,-196 129,-197 128,-201 127,-202 121,-216 119,-220 112,-234 112,-236 112,-238 111,-240 110,-240 109,-240 97,-234 83,-258 82,-260 82,-263 84,-266 88,-268 97,-273 95,-278 94,-282 74,-270 66,-264 84,-228 111,-181 112,-180 115,-176 115,-174 202,-38 207,-30 209,-27 217,-15 223,-10 233,-5 239,-6 244,-13 251,-15 258,-11 263,-3 268,-1 273,-2 276,-4 278,-6 281,-9 284,-12 286,-15 286,-18 283,-20 280,-17 275,-15 270,-16 268,-20 271,-23 271,-26 268,-28 264,-28 259,-27 251,-31 246,-32 240,-29 236,-25 232,-23 227,-26 223,-31 221,-34 215,-43 195,-74 182,-92 170,-110 155,-132 138,-158ZM276,48 278,49 281,50 284,49 287,47 288,44 288,41 288,38 286,36 283,34 280,34 277,35 275,37 273,40 273,43 274,46ZM-101,-316 -102,-316 -106,-323 -111,-325 -115,-321 -112,-311 -106,-294 -98,-269 -81,-255 -76,-250 -75,-251 -47,-204 -27,-166 3,-71 20,3 25,10 27,19 26,27 34,42 41,76 44,116 42,127 46,165 50,252 61,254 67,257 70,267 70,274 66,279 59,282 65,286 69,285 73,300 70,305 70,311 71,316 67,321 69,328 69,333 67,337 63,340 59,340 59,345 65,347 67,352 73,353 79,325 83,296 87,271 88,252 89,231 88,212 85,163 82,131 85,130 78,102 74,82 71,64 64,36 60,17 59,11 57,3 55,-4 44,-43 42,-49 41,-48 43,-43 34,-41 31,-52 39,-55 41,-50 42,-50 40,-55 38,-64 17,-131 4,-163 -27,-234 -47,-270 -52,-280 -55,-296 -62,-309 -66,-317 -68,-320 -68,-322 -70,-325 -69,-329 -70,-332 -76,-333 -82,-340 -86,-334 -85,-328 -90,-325 -93,-321 -95,-320 -99,-317Z" fill="#39878d" stroke="#74c8c3" stroke-width="1.6"/>
+<path d="M398 -90L220 -38 120 -9 42 11 16 16 -145 59" fill="none" stroke="#bfdbbc" stroke-width="4"/>
+
+        <path d="M398 -90L318 -67 288 -179 231 -121 77 -142 -88 -154 42 11 -155 62 -18 80 -51 176 -204 -51" stroke="#f2dcb2" stroke-width="3" stroke-dasharray="7 10" stroke-linejoin="round" fill="none" opacity=".75"/>
+        <g id="dots" fill="#f3e6bd" stroke="#143537" stroke-width="3"></g>
+        <g id="pin" fill="#ffd090">
+          <circle r="38" opacity=".23"/><circle r="23" fill="none" stroke="#ffd090" stroke-width="3"/><circle r="12" stroke="#123831" stroke-width="5"/>
+        </g>
+      </svg>
+    </a>
+    <div class="placeInfo">
+      <span id="period">三维漫游 · 今天</span>
+      <h2 id="location">校园全貌</h2>
+      <p id="hint">沿着丽娃河，认一认两岸的地标。</p>
+    </div>
+    <a id="enter" target="_blank" rel="noopener"><span>走进三维校园</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+  </div>
+</section>
+<aside aria-label="选看章节">
+  <div class="row"><h2>沿河选看</h2><span id="position"></span></div>
+  <div id="chapters"></div>
+</aside>
+</main>
+<section id="stories" aria-labelledby="stories-title">
+  <div class="row">
+    <h2 id="stories-title">两岸的人与事</h2>
+    <div id="order" role="group" aria-label="选择校史条目">
+      <button aria-pressed="true" data-order="film">按片序</button>
+      <button aria-pressed="false" data-order="people">看人物</button>
+      <button aria-pressed="false" data-order="year">按年代</button>
+    </div>
+  </div>
+  <p>点选人名或事件，回到片中这一刻。姓名据史料，三维群像不复刻本人容貌。</p>
+  <ol id="archive"></ol>
+</section>
+<footer>
+  <span>独立三维校史演绎 · 合成配音　地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span>
+  <nav><a id="other">这一程，我带你</a><a id="compact">下载流畅版</a><a href="https://github.com/ECNU-ICALK/ECNU-3D-Blender">工程与源码 ↗</a></nav>
+</footer>
+<div id="toast" role="status" hidden></div>
+</div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const movie=$('movie'), local=location.protocol==='file:'
+const site='https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/'
+const releases='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/'
+const campus=local?site:'./'
+const eras=['今天','1984 / 1994','1930–1952','1961–1989','2015','1955–1979','2023 / 今天','今天']
+const parts=[
+  [0,'两岸之间','序曲 · 中北校园'],
+  [16,'校门变迁','中山北路 · 华夏路'],
+  [44,'礼堂回声','群贤堂 · 思群堂'],
+  [88,'师生记忆','图书馆 · 文史楼 · 操场'],
+  [128,'桥下书声','丽虹桥 · 丽娃河'],
+  [156,'造机往事','数学馆 · 物理楼'],
+  [200,'重建校园','理科大楼 · 计算机学院'],
+  [236,'相约桥上','尾声 · 回望中北']
+]
+// Screen times and corresponding 3D scenes have independent clocks.
+// Markers locate related landmarks on a modern plan, not a surveyed route.
+const stops=[
+  [0,'今天','校园全貌',null,null,'spot=banks&year=2026','沿着丽娃河，认一认两岸的地标。'],
+  [16,'今昔对照','中山北路校门',398,-90,'spot=gate&year=2026&versus=1984','拖动分界线，看看校门的变化。'],
+  [35,'1995','华夏路',318,-67,'spot=street&year=1995','沿着校门前的树荫，向西走。'],
+  [44,'1930','群贤堂',288,-179,'spot=green&year=1930','回到大夏大学，走近草坪北侧的群贤堂。'],
+  [60,'1937','师生西迁',null,null,'lesson&time=49&pause','在校园上空，回顾大夏师生的西迁。'],
+  [65,'1946','思群堂',231,-121,'lesson&time=58&pause','师生返沪后，新礼堂在草坪西侧落成。'],
+  [70,'1951','思群堂',231,-121,'lesson&time=67&pause','开学典礼前，回到草坪西侧的礼堂。'],
+  [81,'1952','老校门',398,-90,'lesson&time=101&pause','回到院系调整后迎接新同学的校门。'],
+  [88,'今昔对照','图书馆',77,-142,'lens=library','在图书馆前，看看河东的变化。'],
+  [100,'1961','文史楼',288,-179,'lesson&time=158&pause','回到当年的文史楼，也就是今天的群贤堂。'],
+  [108,'1982','数学师生',null,null,'lesson&time=249&pause','听一段师生研读代数群的往事。'],
+  [118,'1982','共青操场',-88,-154,'lesson&time=234&pause','回到国庆节的操场上空。'],
+  [128,'今天','丽虹桥',42,11,'spot=bridge&year=2026','站在桥头，看看两岸的树影。'],
+  [136,'2015','丽娃河',42,11,'lesson&time=361&pause','到丽虹桥边，听一段水上的诵读往事。'],
+  [145,'2015','丽虹桥',42,11,'spot=bridge&year=2015','走过桥，向西望一望。'],
+  [156,'今天','地理馆',-155,62,'spot=geo&year=2026','沿华夏路走到河西三馆。'],
+  [162,'1955','数学馆',-18,80,'lesson&time=128&pause','走到数学馆前的毕业合影现场。'],
+  [169,'1972','数学馆三楼',-18,80,'lesson&time=173&pause','看看早年的计算机是怎样造出来的。'],
+  [182,'1974','物理楼方向',-51,176,'lesson&time=196&pause','回到物理系与校办工厂等单位的造机故事。'],
+  [188,'1974 · 校外回忆','北京故宫展览',null,null,'lesson&time=214&pause','黄丽萍在北京用 BASIC 语言现场解题。'],
+  [195,'1979','计算机科学系',null,null,'lesson&time=225&pause','回顾计算机学科在河西的发展。'],
+  [200,'2023','理科大楼',-204,-51,'lesson&time=380&pause','从楼前出发，走进计算机学院。'],
+  [212,'今天','计算机学院',-204,-51,'lesson&time=406&pause','进入理科大楼的 B504 会议室。'],
+  [216,'今天','场景重建平台',-204,-51,'lesson&time=415&pause','走进学院，看看怎样重建三维场景。'],
+  [222,'今天','双臂工作台',-204,-51,'lesson&time=427&pause','换一个角度，看两只机械臂怎样协作。'],
+  [228,'今天','场景重建平台',-204,-51,'lesson&time=419&pause','换一个角度，看看相机怎样采集图像。'],
+  [236,'今天','校园全貌',null,null,'spot=banks&year=2026','换一个角度，再看一次丽娃河两岸。'],
+  [252,'2026','思群堂',231,-121,'lesson&time=454&pause','建校七十五年后，智能教育新视界论坛在此举行。'],
+  [260,'今天','中山北路校门',398,-90,'spot=gate&year=2026','还认得当年进校的路吗？'],
+  [264,'今天','丽虹桥',42,11,'spot=bridge&year=2026','老同学，我们桥上见。'],
+  [269,'今天','校园全貌',null,null,'spot=banks&year=2026','沿着丽娃河，重走记忆里的路。']
+]
+const qs=new URLSearchParams(location.search)
+const pad=x=>String(x).padStart(2,'0')
+const clock=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))
+function parse(t){
+  const v=String(t||'').split(':')
+  const sec=v.length===2?Number(v[0])*60+Number(v[1]):Number(v[0])
+  return Number.isFinite(sec)?Math.max(0,Math.min(275.94,sec)):0
+}
+let pending=parse(qs.get('t')||qs.get('time')||location.hash.replace(/^#t=?/,''))
+let hd=qs.has('hd'),active=-1,spot=-1,startId=0,notice,previous=-1
+const position=()=>pending??movie.currentTime
+function jump(time,fromArchive=false){
+  pending=time
+  if(movie.error)source(hd,true)
+  else{seek();play()}
+  if(fromArchive||movie.getBoundingClientRect().top < -5){
+    movie.scrollIntoView({block:'center'})
+    if(fromArchive)movie.focus({preventScroll:true})
+  }
+}
+const buttons=parts.map(([time,title,info],i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<time>'+clock(time)+'</time><span><strong>'+title+'</strong><small>'+info+'</small></span><em>'+eras[i]+'</em>'
+  b.onclick=()=>jump(time)
+  $('chapters').append(b)
+  return b
+})
+// The Beijing demonstration was not on campus. Its entry has no map pin.
+const math='https://math.ecnu.edu.cn/wsysx/huanglp3.html'
+const stories=[
+  [21,35,1994,'陈缨','设计中山北路新拱门','1094/54917'],
+  [49,60,1930,'','大夏迁校，群贤堂迎来师生','1425/73195'],
+  [60,65,1937,'','战火逼近，大夏师生西迁','1426/70396'],
+  [65,70,1946,'','大夏师生返沪，思群堂落成','1426/70396'],
+  [70,81,1951,'孟宪承','华东师大首任校长的大学理想','1094/61992'],
+  [81,88,1952,'','院系调整后，师生在校门口迎新','https://70.ecnu.edu.cn/info/1042/1361.htm'],
+  [88,100,1989,'冷福志','参与筹建的图书馆逸夫楼落成','1094/66329'],
+  [100,108,1961,'徐中玉','在文史楼用卡片讲古典文论','1095/3576'],
+  [108,118,1982,'曹锡华与王建磐','翻拍的代数群教材','1095/8715'],
+  [118,128,1982,'许纪霖','忆共青操场上的国庆集体舞','1095/8905'],
+  [136,145,2015,'','师生泛舟丽娃河，诵读诗文','1095/6646'],
+  [162,169,1955,'','数学系师生在数学馆前留下毕业合影','https://math.ecnu.edu.cn/wsysx/zyy33.html'],
+  [169,182,1972,'刘淦澄','带领数学系造机组仿制 X-2',math],
+  [182,188,1974,'','物理系与校办工厂等研制 DJS-130',math],
+  [188,195,1974,'黄丽萍','在北京故宫展览现场编程解题',math],
+  [195,200,1979,'','学校成立计算机科学系','1094/62704'],
+  [206,212,2023,'','组建新的计算机科学与技术学院','1094/62704'],
+  [252,260,2026,'','思群堂举行智能教育新视界论坛','1094/73955']
+]
+const storyButtons=[]
+function showStories(order){
+  for(const b of $('order').children)b.setAttribute('aria-pressed',String(b.dataset.order===order))
+  const rows=stories.filter(row=>order!=='people'||row[3])
+  if(order==='year')rows.sort((a,b)=>a[2]-b[2])
+  $('archive').replaceChildren()
+  storyButtons.length=0
+  for(const [t,end,year,person,event,page] of rows){
+    const li=document.createElement('li'),playback=document.createElement('button'),source=document.createElement('a')
+    playback.type='button'
+    playback.innerHTML='<time>'+clock(t)+'</time><b>'+year+'</b><span>'+(person?'<strong>'+person+'</strong>':'')+event+'</span>'
+    playback.setAttribute('aria-label','从 '+clock(t)+' 播放，'+year+' 年，'+person+' '+event)
+    playback.onclick=()=>jump(t,true)
+    source.href=page.startsWith('https://')?page:'https://www.ecnu.edu.cn/info/'+page+'.htm'
+    source.target='_blank'
+    source.rel='noopener'
+    source.textContent='原文 ↗'
+    source.setAttribute('aria-label','在新标签页阅读'+person+event+'的原文')
+    source.onclick=()=>movie.pause()
+    li.append(playback,source)
+    $('archive').append(li)
+    storyButtons.push([t,end,playback])
+  }
+  markStory(position())
+}
+function markStory(t){
+  for(const [start,end,b] of storyButtons){
+    if(t>=start&&t<end)b.setAttribute('aria-current','true')
+    else b.removeAttribute('aria-current')
+  }
+}
+for(const b of $('order').children)b.onclick=()=>showStories(b.dataset.order)
+showStories('film')
+const points=new Set()
+for(const [,,,x,y] of stops)if(x!=null)points.add('<circle cx="'+x+'" cy="'+y+'" r="8.5"/>')
+$('dots').innerHTML=Array.from(points).join('')
+$('other').href=campus+'watch-bell.html'
+$('compact').href=releases+'ECNU-River-Share.mp4'
+function sync(){
+  const t=position()
+  markStory(t)
+  if(Math.floor(t)!==previous){$('clock').textContent=clock(t)+' / 04:36';previous=Math.floor(t)}
+  const i=parts.reduce((n,[start],k)=>t+.0001>=start?k:n,0)
+  if(i!==active){
+    if(active>=0)buttons[active].removeAttribute('aria-current')
+    active=i
+    buttons[i].setAttribute('aria-current','step')
+    $('position').textContent=pad(i+1)+' / '+pad(parts.length)
+  }
+  const end=parts[i+1]?.[0]??276
+  buttons[i].style.setProperty('--progress',Math.min(100,100*(t-parts[i][0])/(end-parts[i][0]))+'%')
+  const j=stops.reduce((n,[start],k)=>t+.0001>=start?k:n,0)
+  const [,era,name,x,y,query,info]=stops[j]
+  const walk=query.startsWith('spot=')
+  if(walk||j!==spot){
+    const back=walk?'&return=river&resume='+Math.min(t,275.94).toFixed(2):''
+    $('map').href=$('enter').href=campus+'?'+query+back
+  }
+  if(j===spot)return
+  spot=j
+  $('period').textContent='三维漫游 · '+era
+  $('location').textContent=name
+  $('hint').textContent=info
+  const away=query==='lesson&time=214&pause'
+  $('map').style.display=away?'none':''
+  $('enter').firstElementChild.textContent=away?'看展览回忆':'走进三维校园'
+  $('enter').closest('.place').classList.toggle('away',away)
+  $('pin').style.display=x==null?'none':''
+  if(x!=null)$('pin').setAttribute('transform','translate('+x+' '+y+')')
+  for(const a of [$('map'),$('enter')]){
+    const newTab=local||!walk
+    a.target=newTab?'_blank':'_self'
+    a.setAttribute('aria-label',(away?'看展览回忆，':'走进三维校园，')+name+(newTab?'，在新标签页打开':''))
+  }
+}
+function seek(){
+  if(pending!=null&&movie.readyState>=1){
+    if(pending!==0||movie.currentTime!==0)movie.currentTime=pending
+    pending=null
+  }
+  sync()
+}
+function play(){
+  const id=++startId
+  movie.play().catch(e=>{
+    if(id===startId&&e.name!=='AbortError'&&!movie.error)$('tap').hidden=false
+  })
+}
+function source(high,run=false,second=false){
+  ++startId
+  hd=high
+  if(pending==null)pending=movie.ended?0:movie.currentTime
+  $('hd').setAttribute('aria-pressed',String(hd))
+  $('shareMode').setAttribute('aria-pressed',String(!hd))
+  const name=hd?'ECNU-River.mp4':'ECNU-River-Share.mp4'
+  $('problem').hidden=true
+  $('tap').hidden=run
+  $('direct').href=releases+name
+  movie.onerror=()=>{
+    if(local&&!second){source(!hd,run,true);return}
+    $('failure').textContent=local?'请将影片和网页放在同一文件夹。':'视频暂时无法载入。'
+    $('problem').hidden=false
+    $('tap').hidden=true
+  }
+  movie.src=local?name:releases+name
+  movie.load()
+  if(run)play()
+  sync()
+}
+movie.onloadedmetadata=seek
+movie.ontimeupdate=movie.onseeking=sync
+movie.onplay=()=>{$('tap').hidden=true;$('problem').hidden=true}
+movie.onended=()=>{$('tap').hidden=false}
+$('retry').onclick=()=>source(hd,true)
+$('tap').onclick=play
+$('hd').onclick=()=>{if(!hd)source(true,!movie.paused)}
+$('shareMode').onclick=()=>{if(hd)source(false,!movie.paused)}
+for(const a of [$('map'),$('enter'),$('other')])a.onclick=()=>{movie.pause();sync()}
+$('share').onclick=async()=>{
+  const t=movie.ended?0:Math.floor(position()*100)/100
+  const url=site+'watch-river.html?t='+t
+  const toast=$('toast')
+  clearTimeout(notice)
+  toast.hidden=false
+  try{
+    await navigator.clipboard.writeText(url)
+    toast.textContent='已复制从 '+clock(t)+' 开始的链接'
+  }catch{
+    toast.textContent='复制从 '+clock(t)+' 开始的链接'
+    const box=document.createElement('input')
+    box.readOnly=true;box.value=url;toast.append(box)
+    box.focus();box.select()
+  }
+  notice=setTimeout(()=>toast.hidden=true,toast.querySelector('input')?14000:3000)
+}
+source(hd)
+</script>
+</body>
+</html>

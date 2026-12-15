@@ -1,0 +1,11 @@
+const fs=require('node:fs')
+const source=process.env.LESSON||'../lesson'
+const rd=f=>fs.readFileSync(source+'/'+f,'utf8')
+const pack=f=>rd(f).replace(/^import.*$/mg,'').replace(/^export /mg,'')
+fs.writeFileSync('walk.js','window.walkAt=(()=>{const height=(()=>{'+pack('src/heights.js')+'\nreturn height})();\n'+pack('src/river/track.js')+'\nreturn frameAt})();')
+const atlas=JSON.parse(rd('assets/atlas.json')),water=JSON.parse(rd('assets/water.json')),roads=JSON.parse(rd('src/paths.json')),eras=JSON.parse(rd('assets/eras.json'))
+const buildings=atlas.filter(a=>eras[a.key]?.includes(2026)??a.age<=2026).map(a=>a.poly)
+fs.writeFileSync('map.js','window.campus='+JSON.stringify({buildings,water,roads},(k,v)=>typeof v==='number'?Math.round(v*10)/10:v))
+const esbuild=require(require('node:path').resolve(source,'node_modules/esbuild'))
+const res=esbuild.buildSync({stdin:{contents:fs.readFileSync('boat.js','utf8'),resolveDir:require('node:path').resolve(source,'src')},target:'es2022',bundle:true,write:false,format:'iife',minify:true})
+fs.writeFileSync('regatta.js',res.outputFiles[0].text)
