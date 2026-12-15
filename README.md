@@ -12,6 +12,8 @@
 | 继续漫步 | [六处今昔对照](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lens=gate&tour=1) · [十站校史](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson) · [理科大楼计算机学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?lesson&time=380&pause) |
 | 学习制作 | [新片源码与步骤](river/) · [源码 ZIP](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.1.0/ECNU-River-Source.zip) · [Blender 校园底模](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/v3.0.0/ECNU-Lesson-Detail.blend) · [人物与校史出处](river/facts.md) |
 
+**[计算机发展史《差一个孔》 · 4 分 54 秒](https://ecnu-icalk.github.io/ECNU-3D-Blender/computing/)**　·　[华师大造机史](https://ecnu-icalk.github.io/ECNU-3D-Blender/computing/?chapter=5)　·　[下载影片与 Blender 设备模型](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/computing-2026-12-15)　·　[源码与史料](computing/)
+
 **[历次版本档案](https://ecnu-icalk.github.io/ECNU-3D-Blender/archive/)**　·　[按阶段下载 Blender 工程、影片与源码](ARCHIVE.md)　·　[建模试稿和技术手记](https://ecnu-icalk.github.io/ECNU-3D-Blender/archive/#extras)
 
 **更多影片**　《这一程，我带你》[横屏](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?wide) / [竖屏](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch-bell.html?portrait) / [Blender 工程和素材](https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/tag/v3.0.0)　·　[校门到学院](https://ecnu-icalk.github.io/ECNU-3D-Blender/#science)　·　[校园环线](https://ecnu-icalk.github.io/ECNU-3D-Blender/#loop)　·　[一堂课有多远？](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/watch.html)　·　[同学，这边！](https://ecnu-icalk.github.io/ECNU-3D-Blender/lesson/?alumni)

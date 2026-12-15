@@ -1,0 +1,17 @@
+{
+  "name": "ecnu-computing-film",
+  "version": "1.0.0",
+  "private": true,
+  "description": "差一个孔 · 计算机发展史",
+  "scripts": {
+    "preview": "node render.cjs carry,processor,hole preview 960 0.2,0.7",
+    "campus": "cd campus-src && node render.cjs ../campus",
+    "render": "node render.cjs all frames"
+  },
+  "engines": {"node": ">=22"},
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  }
+}
