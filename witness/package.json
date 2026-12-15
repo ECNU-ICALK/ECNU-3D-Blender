@@ -1,0 +1,21 @@
+{
+  "name": "ecnu-witness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "丽娃河的两岸 · 合影里少了一个人",
+  "scripts": {
+    "preview": "node render.cjs forest,water preview 960 0.15,0.5,0.85",
+    "base": "node base.cjs",
+    "campus": "node shoot/render.cjs campus",
+    "render": "node render.cjs all frames",
+    "study": "node learn3d/export.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  }
+}

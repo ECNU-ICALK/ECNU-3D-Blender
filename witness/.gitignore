@@ -1,0 +1,43 @@
+# 本地环境
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# 校园底片、预览和合成输出
+/campus/
+/frames/
+/preview/
+/proof*/
+/retake/
+/release/
+/pcm/
+/learn3d/build/
+*.blend
+*.blend[0-9]*
+*.wav
+*.m4a
+*.mp4
+*.log
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# 本机检查与发布工作区
+/.*-test/
+/.nature/
+/files/
+/approved
+/draftid
+/*.transfer
+/publish.py
+/finish.py
+/publiccheck.py
+/commit.id
+/release.md
+/*.qc
+/transfer.sh
+/ctime.txt
+/timing.txt
