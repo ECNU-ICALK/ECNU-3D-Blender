@@ -5,8 +5,8 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const sibling = path.join(__dirname, 'ECNU-Bell.html');
-const source = process.env.STUDIO || (fs.existsSync(sibling) ? sibling :
-  path.resolve(__dirname, '../ECNU-Bell.html'));
+const source = process.env.STUDIO || [sibling, path.resolve(__dirname,'../ECNU-Bell.html'),
+  path.resolve(__dirname,'../../lesson/ECNU-Bell.html')].find(f => fs.existsSync(f)) || sibling;
 const output = path.resolve(process.argv[2] || path.join(__dirname, '../campus'));
 const lengths = {gate:240, robots:240, room:240, lab:240, river:240,
   math:144, old:144, entry:174, hands:162, exhibit:120, demo:174};

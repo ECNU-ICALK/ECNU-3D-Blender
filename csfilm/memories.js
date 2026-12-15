@@ -254,7 +254,7 @@ function online(env){
   g.fillStyle='#ecf0e9';g.fillRect(0,0,1600,941)
   g.fillStyle='#142f3d';g.fillRect(0,0,1600,170)
   writing(g,'EOJ   /   Monthly',420,117,81,'#fff8dd','Georgia')
-  writing(g,'2017  ·  12',1270,109,60,'#e9bf7a',sans)
+  writing(g,'程序设计',1270,109,60,'#e9bf7a',sans)
   card(110,237,625,510,'#fffdf6')
   graph(g,420,476,225,'#215755','#bc6a2c')
   writing(g,'试试用一笔画完',1130,352,62,'#0b3f40',sans)

@@ -17,7 +17,7 @@ export function headline(c,u){
  text(c,'从数学馆到理科大楼',585+18*(1-step(0,.4,u)),133,'#fff9e9',13,serif,700)
  rule(c,645,524*step(.05,.54,u))
  c.globalAlpha=step(.19,.57,u)
- text(c,'学科史增订版　　·　　1958 — 2026',733,31,'#f0e7d6',5)
+ text(c,'师生篇　　·　　1958 — 2026',733,31,'#f0e7d6',5)
  c.restore()
 }
 export function create(){

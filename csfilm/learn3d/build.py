@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Import procedural GLBs and assemble thirteen independent study scenes."""
+"""Import procedural GLBs and assemble fifteen independent study scenes."""
 from pathlib import Path
 import bpy, json, math, hashlib
 from mathutils import Vector
@@ -22,6 +22,8 @@ stages = [
  ('platform', '11  轨交十七号线', (-6.1,0,2.33), (4.9,-14.2,4.61), 21, 32, '分别隐藏列车与站台组，查看车窗、灯带、轨道与顶棚。'),
  ('training', '12  餐桌上的训练', (0,.104,1.04), (-1.41,-8.76,4.99), 12, 32, '在同一画面中观察窗外冷光、桌上暖光与共享白板。训练题、陈设为示意。'),
  ('solved', '13  达卡赛场的四个气球', (0,1.21,3.602), (1.456,-17.73,6.77), 19, 41, '从各组名称读取通过时间，查看四道题与四个气球的对应关系。'),
+ ('scanner', '14  磁共振机房', (.08,.12,1.05), (-3.25,-4.02,2.31), 5.6, 32, '观察扫描筒的截面、床台与灯带，尝试在同一机位调整主光和顶部柔光。设备为艺术示意。'),
+ ('imaging', '15  合成体模与采样', (-1.55,-.18,1.08), (-.54,-2.18,1.53), 5.6, 31, '屏幕以 75% 至 30% 演示采样率的 60% 相对降幅。体模由程序绘制，未使用患者影像。采样率的变化不能直接换算成检查用时。'),
 ]
 def aim(ob, xyz):
     ob.rotation_euler = (Vector(xyz)-ob.location).to_track_quat('-Z','Y').to_euler()
@@ -87,6 +89,12 @@ def component(o,key):
         return {21:'塔台',2:'照明灯',9:'发动机',8:'电子钟',73:'滑行客机'}.get(n,'组件')
     if key=='training':return {39:'室内陈设',11:'电脑与配件',3:'演算本',10:'果盘',5:'台灯'}.get(n,'部件')
     if key=='solved':return {7:'远景灯光',20:'其他赛桌',8:'键盘'}.get(n,'部件')
+    if key in ('scanner','imaging'):
+        if o.name.startswith('Magnetic_'):return '磁共振扫描机'
+        if o.name.startswith('Reconstruction_'):return '图像重建工作台'
+        if n==3:return '体模与采样屏幕' if z>1 else '移动床板'
+        if n==9:return '左右控制面板'
+        return '检查床'
     if key=='platform':return '轨道和站台' if n>16 else '列车'
     if key=='database':return {4:'终端',82:'显示器',95:'键盘',23:'主机箱',11:'资料柜',3:'教材',2:'书册'}.get(n,'组件')
     if key=='return':return '门轴' if n==1 else '门板与把手'
@@ -116,7 +124,11 @@ def relabel(o,key,prefix):
     if key=='platform' and o.name.startswith('Buffer'):label='同材质组件'
     if key=='training' and o.name.startswith('Plane'):label='白板' if o.name.startswith('Plane_76') else '程序纹理'
     if key=='solved' and o.name.startswith('Sphere'):label='气球'
-    if key in ('database','training','solved','platform') and any(ord(c)>127 for c in o.name):
+    if key in ('scanner','imaging'):
+        if o.name.startswith('Plane'):label='采样与重建示意' if o.dimensions.x>.7 else '扫描机标志'
+        if o.name.startswith('Lathe'):label='扫描筒'
+        if o.parent is None and o.type=='MESH':label='机房陈设'
+    if key in ('database','training','solved','platform','scanner','imaging') and any(ord(c)>127 for c in o.name):
         o.name=prefix+' · '+o.name
         return
     o.name=prefix+' · '+label+' '+o.name.split('_')[-1]
@@ -169,13 +181,14 @@ def make_scene(i, item):
     overview_cam.location=overview
     aim(overview_cam,target)
     set_lens(overview_cam,lens)
-    s.camera=cam if key in ('lecture','hotline','airport','platform','training') else overview_cam
+    s.camera=cam if key in ('lecture','hotline','airport','platform','training','scanner','imaging') else overview_cam
     for o in objects:
         if o.type=='CAMERA':continue
         if o.type=='EMPTY' and not o.children:
             bpy.data.objects.remove(o,do_unlink=True)
             continue
         stage=o.parent is None and o.type=='MESH' and max(o.dimensions)>size*1.06
+        if key in ('scanner','imaging'):stage=o.type=='MESH' and o.parent is None
         if stage and key in ('bench','books','lamp') and o.name.startswith('RoundedBox'):
             o.scale.y*=3.4
             o.scale.x*=2.2
@@ -196,6 +209,7 @@ def make_scene(i, item):
         ('主光',(-.47,-.54,.88),.64,24,(1,.80,.56)),
         ('补光',(.66,-.32,.5),.54,12,(.57,.76,1)),
         ('轮廓光',(.17,.51,.76),.37,21,(.82,.94,1))]:
+        if key in ('scanner','imaging'):continue
         pos=Vector(target)+Vector(vec)*size
         point_at(lights,prefix+' · '+title,pos,target,width*size,strength*size**2*({'lamp':.135,'return':.34,'lecture':.61,'hotline':.65,'airport':.104,'platform':.54,'training':.19,'solved':.36,'database':.47}.get(key,1)),rgb)
     if key=='lecture':
@@ -216,6 +230,13 @@ def make_scene(i, item):
         point_at(lights,'客机暖光',(-5.044,58,5.42),(0,42,-1.5),11.32,3514,(1,.68,.42))
     if key=='platform':
         point_at(lights,'天窗侧光',(2,4,4),(-2,3,1),5.2,301,(.63,.82,1))
+    if key in ('scanner','imaging'):
+        point_at(lights,'顶部柔光',(-.94,-1.28,3.13),(.91,-.32,1.23),2.3,137,(1,.88,.73))
+        point_at(lights,'侧面冷光',(3.47,.21,2.81),(.72,.5,1.1),2.12,158,(.47,.76,1))
+        point_at(lights,'木饰墙洗墙灯',(-2.71,2.43,3.08),(-2.62,3.29,1.34),1.57,62,(1,.55,.28))
+        point_at(lights,'蓝墙洗墙灯',(-.14,1.86,3.14),(.36,3.24,1.2),1.9,85,(.39,.77,1))
+        point_at(lights,'屏幕反射',(-1.61,-.24,1.12),(-1.64,-.5,.81),.62,1.49,(.27,.83,1))
+        point_at(lights,'孔内灯带',(.85,.38,1.27),(.85,.98,1.14),.41,1.31,(.36,.75,1))
     s.cursor.location=target
     bpy.ops.object.select_all(action='DESELECT')
     print('MODEL',key,len(s.objects),len(model.objects),len(props.objects),flush=True)
@@ -239,6 +260,7 @@ for img in list(bpy.data.images):
 bpy.context.window.scene=scenes[0]
 readme=bpy.data.texts.new('请先读我')
 readme.write('从数学馆到理科大楼  /  静态模型学习工程\n\n右上角切换场景，数字键盘 0 切换相机视图，Z 菜单进入材质预览。\n各景提供观察全景和影片镜位两台相机。选中相机后按 Ctrl + 数字键盘 0 设为活动相机。\n\n')
+readme.write('校车、返校和跨年等早期剪辑里的场景也保留在本工程中。\n\n')
 for a in stages:readme.write(a[1]+'   '+a[-1]+'\n')
 readme.write('\nECNU-ICALK · 原创模型 CC BY 4.0，代码 MIT。\nhttps://github.com/ECNU-ICALK/ECNU-3D-Blender\n')
 for screen in bpy.data.screens:

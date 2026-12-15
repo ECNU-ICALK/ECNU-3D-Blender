@@ -523,43 +523,6 @@ def classroom(a,z):
         glass(z-q*(5-j),72,.16+.16*j,q,-.32)
     wave_in(z,41,q*4,.67)
 
-def alumni(a,z,oldcs):
-    # The Friday bus. Play the same motif as a light, syncopated two-step.
-    for i,s,d,c in bargrid(a,oldcs,'F C/E d Bb g Csus'):
-        b=d/4
-        play(s,c[0],.56,d*.58)
-        for j,k in enumerate((1,4,3,2,4,3,5,3)):
-            if j==3 and i%2:continue
-            if i==5 and j>4:break
-            play(s+j*b/2,c[k],.69 if j%4==0 else .4,b*.72,
-                 .29 if j%2 else -.3,'pizz')
-        if i<5:
-            drop(s+b*1.5,c[4]+12,.51)
-            drop(s+b*3,c[3]+12,.43)
-        if i>=2:
-            bow(s,c[2],.39,d*.93,.36)
-            pad(s,c[1],.33,d*.93)
-    line(a+.024,b,walk[:5]+[(6,79,.91,.47),(8,81,1.33,.72),(9.5,79,.52,.55),
-                             (10,77,1.41,.69),(12,74,1.6,.63),(15,72,.89,.53),
-                             (16,74,1.92,.69),(18,77,1.42,.63),(20,79,1.72,.51)],
-         'piano',.86,-12)
-    # Classroom 115. The piano starts alone, then a lower string joins in.
-    for i,s,d,c in bargrid(oldcs,z,'F/A Bb d Csus'):
-        b=d/4
-        ripples(s,c,.54,d*.83,(0,2,3),.088)
-        if i==0:pad(s,c[2],.43,d*.94)
-        else:quartet(s,c,.33+i*.039,d*.97,4)
-        if i in (1,2):
-            for j in (1.5,2.5,3.5):
-                silk(s+b*j,c[3]+12,.35,b*.97,-.23)
-    line(oldcs+.13,b,[(0,72,1.48,.69),(1.5,69,.64,.57),(2.5,65,1.3,.63),
-                      (4,62,1.74,.58),(6,65,1.37,.54)],'piano',.91)
-    line(oldcs+4*b,b,[(0,50,1.81,.64),(2,53,1.37,.56),(4,57,2.33,.72),
-                      (6.5,53,1.23,.63),(8,55,1.45,.57),(10,48,1.19,.46)],
-         'cello',.73)
-    wave_in(z,41,2.97*b,.69)
-
-
 def research(a,z,split):
     for i,s,d,c in bargrid(a,split,'F C/E d Bb F/A C g Csus'):
         b=d/4
@@ -712,8 +675,8 @@ def finals(a,z,middle):
         play(t,n,.64,1.6)
     wave_in(z,41,1.72,.73)
 
-names = ('midnight', 'lamp', 'title', 'math58', 'exhibit', 'tape', 'students', 'notes', 'hotline', 'school', 'platform', 'bus', 'oldcs', 'training', 'dhaka', 'tower', 'lab', 'hall', 'return', 'closing', 'credits', 'end')
-edit = (0, 246, 360, 456, 1338, 1638, 1890, 2634, 2892, 3240, 3558, 3858, 4362, 4848, 5196, 5574, 5994, 6288, 6456, 6570, 6762, 6894)
+names = ('midnight', 'lamp', 'title', 'math58', 'exhibit', 'tape', 'students', 'school', 'platform', 'training', 'dhaka', 'online', 'imaging', 'labcs', 'return', 'closing', 'credits', 'end')
+edit = (0, 246, 360, 456, 1338, 1638, 1890, 2862, 3192, 3522, 3900, 4278, 4776, 5160, 5430, 5544, 5736, 5868)
 
 def main():
     global N,mix
@@ -735,9 +698,8 @@ def main():
     mix=np.zeros((2,N),np.float32)
     for part,i,j,internal in [(introduction,0,1,()),(lamp,1,3,(2,)),(workshop,3,4,()),
                               (exhibition,4,6,(5,)),(classroom,6,7,()),(question,7,8,()),
-                              (lambda a,z:transit(a,z,True),8,9,()),(question,9,10,()),
-                              (transit,10,11,()),(alumni,11,13,(12,)),(finals,13,15,(14,)),
-                              (research,15,17,(16,)),(question,17,18,()),(coda,18,21,(19,20))]:
+                              (transit,8,9,()),(finals,9,11,(10,)),
+                              (research,11,13,(12,)),(question,13,14,()),(coda,14,17,(15,16))]:
         print(f'{times[i]:7.3f}–{times[j]:7.3f}  {part.__name__}',flush=True)
         part(times[i],times[j],*(times[k] for k in internal))
     hall()

@@ -1,6 +1,6 @@
 # 从数学馆到理科大楼 · Blender 学习工程
 
-在 Blender 4.5 LTS 打开 `ECNU-CS-Study.blend`。13 个静态场景、26 台相机和材质贴图均在文件内。各景的灯光针对 Cycles 重新布置，动画在[影片源码](../)中。
+在 Blender 4.5 LTS 打开 `ECNU-CS-Study.blend`。15 个静态场景、30 台相机和材质贴图均在文件内。各景的灯光针对 Cycles 重新布置，动画在[影片源码](../)中。校车、返校和跨年等早期剪辑里的场景也保留在工程中。
 
 ## 从相机看进场景
 
@@ -15,14 +15,17 @@
 | 09 淮海路、10 虹桥机场 | 沿老式座机的螺旋线找到听筒，在航站楼切换相机看跨年时钟和滑行中的客机。 |
 | 11 轨交十七号线 | 分别隐藏列车和站台，观察车窗、灯带、轨道及顶棚。 |
 | 12 餐桌上的训练、13 达卡赛场 | 找到耳机与共享白板，在赛场搜索“通过”，把每个气球与屏幕上的解题记录配对。 |
+| 14 磁共振机房、15 合成体模 | 转动观察相机，查看扫描设备与平台的相对位置。切换到屏幕特写，观察采样线和几何体模。 |
+
+磁共振场景为原理示意。体模由程序绘制，未使用患者图像。屏幕用 75% 至 30% 演示[研究项目](https://cs.ecnu.edu.cn/db/a6/c24535a646054/pagem.htm)报告的采样率相对降幅。两者相差 45 个百分点，45 除以 75 得到 60%。无法由此推算实际检查用时。
 
 计算机楼 115 教室表现校友重聚，今天的计算机学院在理科大楼。设备、图文、场地、机型和颜色按故事需要设计，采用各自的美术尺度。82000 是当年上海市的咨询热线。咨询桌上的座机和跨年钟是叙事道具。详见[史料索引](../facts.md)。
 
 ## 从源码重建
 
-保留上一级的 `kit.js`、`bench.js`、`printer.js`、`memories.js`、`chronicle.js`、`millenium.js`、`metro.js` 和 `contest.js`。准备 Node.js 22 以上、Chrome、Blender 4.5 LTS 和中文字体。若 Chrome 在 macOS 默认目录以外，设置环境变量 `CHROME` 指向其可执行文件。确保终端能运行 `blender`。
+保留上一级的 `kit.js`、`bench.js`、`printer.js`、`memories.js`、`chronicle.js`、`millenium.js`、`metro.js`、`contest.js` 和 `imaging.js`。准备 Node.js 22 以上、Chrome、Blender 4.5 LTS 和中文字体。若 Chrome 在 macOS 默认目录以外，设置环境变量 `CHROME` 指向其可执行文件。确保终端能运行 `blender`。
 
-在本目录执行下列命令。第二条导出 13 个 GLB，第三条会覆盖同名工程，运行前请另存编辑成果。最后一条重新打开工程检查贴图与相机，在 `build/` 为每景生成两张试渲图。
+在本目录执行下列命令。第二条导出 15 个 GLB，第三条会覆盖同名工程，运行前请另存编辑成果。最后一条重新打开工程检查贴图与相机，在 `build/` 为每景生成两张试渲图。
 
 ```sh
 npm install --no-save --package-lock=false three@0.187.0 esbuild@0.28.2 playwright-core@1.66.0
@@ -31,6 +34,6 @@ blender --background --factory-startup --python-exit-code 1 --python build.py
 blender --background ECNU-CS-Study.blend --python-exit-code 1 --python check.py -- --preview
 ```
 
-在 `snapshot.js` 的 `shots` 中修改取样时刻。每项依次指定场景函数、0 至 1 的镜头进度和时长秒数。只改一个场景时，例如执行 `node export.cjs airport`，其余已有 GLB 可继续使用。导出保留网格和纹理，省略动画、光晕精灵及网页后期特效。字体与显卡会影响渲染效果。
+在 `snapshot.js` 的 `shots` 中修改取样时刻。每项依次指定场景函数、0 至 1 的镜头进度和时长秒数。只改磁共振两个场景时，可执行 `node export.cjs scanner imaging`，其余已有 GLB 可继续使用。导出保留网格和纹理，省略动画、光晕精灵及网页后期特效。字体与显卡会影响渲染效果。
 
 [ECNU-ICALK](https://github.com/ECNU-ICALK/ECNU-3D-Blender) 原创代码采用 MIT，原创模型和渲染采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。

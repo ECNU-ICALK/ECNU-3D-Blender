@@ -4,7 +4,7 @@ import bpy,sys
 from pathlib import Path
 def check():
     scene_count=len(bpy.data.scenes)
-    assert scene_count==13 and len(bpy.data.cameras)==26
+    assert scene_count==15 and len(bpy.data.cameras)==30
     assert not bpy.data.libraries and not bpy.data.actions
     for path in bpy.utils.blend_paths(absolute=False,packed=True):
         if path:assert path.startswith('//'),path
@@ -12,10 +12,15 @@ def check():
         if img.type in ('RENDER_RESULT','COMPOSITING'):continue
         assert img.packed_file and img.filepath.startswith('//'),img.name
     print('AUDIT',scene_count,'scenes',len(bpy.data.meshes),'meshes',len(bpy.data.images),'images',len(bpy.data.materials),'materials',flush=True)
+    keys=[s['镜头代号'] for s in bpy.data.scenes]
+    assert len(set(keys))==scene_count and keys[-2:]==['scanner','imaging']
     for s in bpy.data.scenes:
         assert s.camera and sum(o.type=='CAMERA' for o in s.objects)==2
         print('PASS',s.name,len(s.objects),s.camera.name,flush=True)
-        if '--preview' in sys.argv:
+        if s['镜头代号'] in ('scanner','imaging'):
+            assert len([o for o in s.objects if o.type=='MESH'])>5
+            assert any(o.type=='LIGHT' for o in s.objects)
+        if '--preview' in sys.argv or ('--mri' in sys.argv and s['镜头代号'] in ('scanner','imaging')):
             bpy.context.window.scene=s
             s.render.resolution_x=480
             s.render.resolution_y=225

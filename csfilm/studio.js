@@ -11,7 +11,9 @@ import {create as chronicle} from './chronicle.js'
 import {create as years} from './millenium.js'
 import {create as rail} from './metro.js'
 import {create as contest} from './contest.js'
-const get=id=>['terminal','database','school'].includes(id)?chronicle:
+import {create as scanner} from './imaging.js'
+const get=id=>['scanner','imaging'].includes(id)?scanner:
+ ['terminal','database','school'].includes(id)?chronicle:
  ['training','whiteboard','dhaka','solved'].includes(id)?contest:
  ['hotline','airport'].includes(id)?years:
  ['platform','metro'].includes(id)?rail:

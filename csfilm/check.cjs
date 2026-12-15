@@ -3,7 +3,7 @@
 const {chromium}=require('playwright-core')
 const path=require('node:path'),{pathToFileURL}=require('node:url')
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-history-2026-12-15/'
+const release='https://github.com/ECNU-ICALK/ECNU-3D-Blender/releases/download/ecnu-cs-focus-2026-12-15/'
 const arg=process.argv[2]||path.join(process.env.OUT4||path.join(__dirname,'release'),'ECNU-CS.html')
 const url=/^(?:file|https?):/.test(arg)?arg:pathToFileURL(path.resolve(arg)).href
 const remote=!url.startsWith('file:'),dir=process.env.SHOTS_DIR
@@ -11,8 +11,8 @@ const files=['.mp4','-Share.mp4','-Study.blend','-Source.zip','-Score.wav','.srt
 const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8')
 const points=[...read('chapters.txt').matchAll(/START=(\d+)/g)].map(a=>Number(a[1]))
 const shots=JSON.parse(read('shots.json'))
-const stories=['math','115','dhaka','research']
-const storyFrames=['math','lecture','dhaka','lab'].map(id=>shots.find(s=>s.id===id).start)
+const stories=['math','metro','dhaka','research']
+const storyFrames=['math','school','dhaka','scanner'].map(id=>shots.find(s=>s.id===id).start)
 async function check(){
  const b=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--no-first-run','--disable-background-networking']})
  try{
@@ -49,7 +49,7 @@ async function check(){
    }
   }
   console.log('OK: 13 chapters, 4 stories, 8 downloads, 9 viewport widths')
-  assert.equal(await p.locator('#history article').count(),6)
+  assert.equal(await p.locator('#history article').count(),8)
   await p.click('#history summary')
   assert(await p.locator('#history .events').isVisible())
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
